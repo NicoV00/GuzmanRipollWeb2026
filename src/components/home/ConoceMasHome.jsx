@@ -66,7 +66,7 @@ export default function ConoceMasHome({ sharedBackground = false }) {
   /* Párrafo grande (estructura de propagande: fila de etiquetas arriba y la frase a todo el ancho).
      Mezcla al cirujano con la clínica: especialidad, lugar y cómo se trabaja. */
   const statement =
-    "El Dr. Guzmán Ripoll es cirujano plástico especializado en cirugía mamaria estética y reconstructiva en Punta del Este. Unimos criterio médico, simulación 3D y tecnología de vanguardia para acompañarte de la primera consulta al alta.";
+    "Somos la clínica del Dr. Guzmán Ripoll, cirujano plástico en Punta del Este enfocado en cirugía mamaria estética y reconstructiva. Unimos criterio médico, simulación 3D y tecnología para acompañarte hasta el alta.";
 
   // Reveal por líneas (mismo efecto de máscara que el hero/contacto):
   // cada línea entra desde abajo dentro de su propia línea, al scrollear.

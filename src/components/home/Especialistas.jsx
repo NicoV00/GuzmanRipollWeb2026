@@ -95,7 +95,7 @@ export default function Especialistas() {
             }}
           >
             Especialistas en
-            <Box component="span" sx={{ display: "block", color: "#7FA8FF" }}>cirugía mamaria</Box>
+            <Box component="span" sx={{ display: "block", color: "rgba(245,247,251,0.5)" }}>cirugía mamaria</Box>
           </Typography>
 
           <Box component="ol" sx={{ listStyle: "none", m: 0, p: 0, borderBottom: `1px solid ${RULE}` }}>

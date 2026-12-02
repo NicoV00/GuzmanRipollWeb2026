@@ -340,7 +340,7 @@ export default function IntroHome({ sharedBackground = false }) {
             textTransform: 'uppercase',
             maxWidth: { xs: '92%', sm: '100%', md: '90%' },
             '& strong': { fontWeight: 'inherit' },
-            '@media (max-width:599.95px)': { fontSize: phoneShader ? 'clamp(16px, 4.6vw, 19px)' : '16px', lineHeight: phoneShader ? '1.18' : '24px',  fontWeight: 600, letterSpacing: '-0.015em', color: '#fff', maxWidth: '100%', marginBottom: '0px', '& strong': { fontWeight: 600, color: phoneShader ? '#fff' : '#26262b' } },
+            '@media (max-width:599.95px)': { fontSize: phoneShader ? '18px' : '16px', lineHeight: phoneShader ? '1.18' : '24px',  fontWeight: 600, letterSpacing: '0px', color: '#fff', maxWidth: '100%', marginBottom: '0px', '& strong': { fontWeight: 600, color: phoneShader ? '#fff' : '#26262b' } },
           }}
         >
           <>Cirugía plástica y estética<br />Punta del Este, Uruguay</>
@@ -353,7 +353,9 @@ export default function IntroHome({ sharedBackground = false }) {
           sx={{
             display: 'block',
             textAlign: 'left',
-            fontSize: { xs: 'clamp(16px, 4.6vw, 19px)', md: '18px', lg: '20px' },
+            // teléfono: 18px, igual que "Menú" y "Contacto" (todas las mayúsculas del hero del mismo tamaño)
+            fontSize: { xs: '18px', md: '18px', lg: '20px' },
+            '@media (max-width:599.95px)': { letterSpacing: '0px' },
             lineHeight: 1.18,
             
             fontWeight: 600,
@@ -376,7 +378,7 @@ export default function IntroHome({ sharedBackground = false }) {
           <Box component={RouterLink} to="/" aria-label="Inicio" sx={{ display: 'flex', minWidth: '44px', minHeight: '44px', alignItems: 'center' }}>
             <Box component="img" src="/images/GR_9_Isologo_Blanco.png" alt="Guzmán Ripoll" sx={{ width: '72px', height: 'auto' }} />
           </Box>
-          <Box component={RouterLink} to="/contacto" sx={{ color: '#fff', textDecoration: 'none', fontFamily: 'Poppins, sans-serif', fontSize: '18px', fontWeight: 600,  minHeight: '44px', display: 'inline-flex', alignItems: 'center', touchAction: 'manipulation' }}>Contacto</Box>
+          <Box component={RouterLink} to="/contacto" sx={{ color: '#fff', textDecoration: 'none', fontFamily: 'Poppins, sans-serif', fontSize: '18px', fontWeight: 600, textTransform: 'uppercase', minHeight: '44px', display: 'inline-flex', alignItems: 'center', touchAction: 'manipulation' }}>Contacto</Box>
         </Box>
       )}
 
