@@ -2,6 +2,7 @@ import { Box, Typography } from "@mui/material";
 import { Suspense, lazy, useEffect, useState } from "react";
 import useSEO from "../hooks/useSEO";
 import { PAGE_SEO } from "../seo/seo";
+import GrainFlowBackground from "../components/UI/GrainFlowBackground";
 import IntroHome from "../components/home/IntroHome";
 import ConoceMasHome from "../components/home/ConoceMasHome";
 // Variantes de prueba (?look=tech / ?look=frame): en chunks aparte para no sumar peso a la home real
@@ -89,15 +90,14 @@ export default function Home({ toggleTheme }) {
         maxWidth: '100vw',
       }}
     >
-      {/* Hero flows naturally so the framed video stays accessible on small screens. */}
-      <Box sx={{ position: 'relative', zIndex: 0 }}>
-        <IntroHome />
+      <Box sx={{ position: 'relative', isolation: 'isolate', overflow: 'hidden' }}>
+        <Box aria-hidden="true" sx={{ position: 'absolute', inset: 0, zIndex: -1, pointerEvents: 'none' }}>
+          <GrainFlowBackground poster="/images/hero-shader-poster.webp" coverHero="#hero-home" lightSpread={1} announce dimOnScroll dimLevel={isPhone ? 0.48 : 0.38} />
+        </Box>
+        <IntroHome sharedBackground />
+        <ConoceMasHome sharedBackground />
       </Box>
-
-      {/* Content scrolling over the Hero */}
       <Box sx={{ position: 'relative', zIndex: 10, backgroundColor: '#FAFFFF' }}>
-        <ConoceMasHome />
-
         {/* Mientras carga, reserva alto para que el scroll no salte */}
         {belowFoldReady ? (
           <Suspense fallback={<Box sx={{ minHeight: "100vh" }} />}>

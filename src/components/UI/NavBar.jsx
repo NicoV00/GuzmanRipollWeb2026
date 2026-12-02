@@ -12,6 +12,40 @@ export default function NavBar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isMenuEffectiveOpen, setIsMenuEffectiveOpen] = useState(false)
   const [isInHero, setIsInHero] = useState(false)
+  const navRootRef = useRef(null)
+  // mayúscula solo sobre fondo oscuro (hero, secciones con shader); en fondo claro va en minúscula
+  const [navOnDark, setNavOnDark] = useState(true)
+  useEffect(() => {
+    const check = () => {
+      const stack = document.elementsFromPoint(window.innerWidth / 2, 44)
+      const nav = navRootRef.current
+      let dark = false
+      for (const el of stack) {
+        if (nav && nav.contains(el)) continue
+        if (el.tagName === 'CANVAS') { dark = true; break }
+        let node = el, found = false
+        while (node && node !== document.documentElement) {
+          if (node.tagName === 'CANVAS') { dark = true; found = true; break }
+          const bg = getComputedStyle(node).backgroundColor
+          const m = bg.match(/[\d.]+/g)
+          if (m && (m.length < 4 || parseFloat(m[3]) > 0.5)) {
+            dark = (m[0] * 299 + m[1] * 587 + m[2] * 114) / 1000 < 128
+            found = true
+            break
+          }
+          node = node.parentElement
+        }
+        if (found) break
+      }
+      setNavOnDark(dark)
+    }
+    check()
+    window.addEventListener('scroll', check, { passive: true })
+    window.addEventListener('resize', check)
+    const id = setInterval(check, 800) // cambios de ruta / contenido que carga después
+    return () => { window.removeEventListener('scroll', check); window.removeEventListener('resize', check); clearInterval(id) }
+  }, [])
+  const navCase = navOnDark ? 'uppercase' : 'none'
   const menuBtnRef = useRef(null)
   const [menuOrigin, setMenuOrigin] = useState(null)
   const location = useLocation()
@@ -203,28 +237,28 @@ export default function NavBar() {
 
   return (
     <>
-      <header style={navbarStyle}>
+      <header ref={navRootRef} style={navbarStyle}>
         <Box component="nav" sx={{
           margin: '0 auto',
           display: 'grid',
-          gridTemplateColumns: 'repeat(12, 1fr)',
+          gridTemplateColumns: 'repeat(12, minmax(0, 1fr))',
           alignItems: 'center',
           gap: '20px',
-          paddingLeft: { xs: '20px', md: '70px' },
-          paddingRight: { xs: '20px', md: '70px' },
-          paddingTop: '30px',
+          paddingLeft: { xs: '16px', md: '70px' },
+          paddingRight: { xs: '16px', md: '70px' },
+          paddingTop: { xs: '12px', sm: '24px', md: '28px', lg: '32px' },
           paddingBottom: '30px',
           fontFamily: "'Poppins', sans-serif",
-          fontWeight: '500',
+          fontWeight: '600',
           fontSize: '20px',
           lineHeight: '1.2',
           letterSpacing: '0px',
-          textTransform: 'none'
+          textTransform: navCase
         }}>
           {/* Logo */}
           <Box sx={{
             gridColumn: { xs: '1 / 7', lg: '1 / 3' },
-            display: 'flex',
+            display: { xs: (location.pathname === '/' || location.pathname === '/inicio') ? 'none' : 'flex', sm: 'flex' },
             alignItems: 'center'
           }}>
             <Link to="/" style={{
@@ -233,18 +267,15 @@ export default function NavBar() {
               textDecoration: 'none'
             }}>
               <img
-                src={
-                  isMobile
-                    ? (isMenuEffectiveOpen ? "/images/GR_9_Isologo.png" : ((isDarkBackground || isInHero) ? "/images/GR_9_Isologo_Blanco.png" : "/images/GR_9_Isologo.png"))
-                    : ((isDarkBackground || isInHero) ? "/images/GR_6_Iso+Nombre_Blanco.png" : "/images/GR_6_Iso+Nombre.png")
-                }
+                src="/images/GR_9_Isologo_Blanco.png"
                 alt="Guzmán Ripoll Logo"
                 style={{
                   height: 'auto',
                   width: 'auto',
-                  maxHeight: isMobile ? '40px' : '43px',
+                  maxHeight: isMobile ? '40px' : (isInHero ? '68px' : '43px'),
+                  transform: isInHero && !isMobile ? 'translateY(-5px)' : undefined,
                   opacity: (isMenuOpen && isMobile) ? 0 : 1,
-                  transition: 'opacity 0.2s ease'
+                  transition: 'opacity 0.2s ease, max-height 0.2s ease'
                 }}
               />
             </Link>
@@ -252,7 +283,9 @@ export default function NavBar() {
 
           {/* Navegación Principal */}
           <Box sx={{
-            gridColumn: '3 / 9',
+            gridColumn: '7 / 12',
+            gridRow: 1,
+            alignSelf: 'start',
             display: { xs: 'none', lg: 'flex' },
             gap: '0px',
             alignItems: 'center',
@@ -262,6 +295,7 @@ export default function NavBar() {
             <div ref={navRef} style={{
               position: 'relative',
               display: 'flex',
+              gap: '24px',
               alignItems: 'center'
             }}>
               {menuLinks.map((link, index) => {
@@ -280,13 +314,13 @@ export default function NavBar() {
                         textDecoration: 'none',
                         position: 'relative',
                         fontFamily: "'Poppins', sans-serif",
-                        fontWeight: '500',
+                        fontWeight: '600',
                         fontSize: '18px',
                         lineHeight: '1.2',
                         letterSpacing: '0px',
-                        textTransform: 'none',
+                        textTransform: navCase,
                         transition: 'opacity 0.3s ease',
-                        padding: '8px 0',
+                        padding: '0',
                         opacity: opacity
                       }}
                       onMouseEnter={(e) => {
@@ -298,9 +332,7 @@ export default function NavBar() {
                     >
                       {link.name}
                     </Link>
-                    {index < menuLinks.length - 1 && (
-                      <span style={{ color: 'inherit', marginRight: '6px', marginLeft: '0px', opacity: isHome ? 1 : 0.5 }}>,</span>
-                    )}
+
                   </React.Fragment>
                 );
               })}
@@ -309,16 +341,19 @@ export default function NavBar() {
 
           {/* Hora y Ubicación */}
           <Box sx={{
-            gridColumn: '9 / 12',
+            gridColumn: '3 / 6',
+            gridRow: 1,
+            alignSelf: 'start',
             display: { xs: 'none', lg: 'flex' },
-            justifyContent: 'flex-end',
+            justifyContent: 'flex-start',
+            flexDirection: 'row',
             whiteSpace: 'nowrap',
-            alignItems: 'center',
+            alignItems: 'flex-start',
             gap: '12px',
             paddingRight: '0px',
             fontFamily: "'Poppins', sans-serif",
             fontSize: '18px',
-            fontWeight: '500',
+            fontWeight: '600',
           }}>
             <Box component="span" sx={{ color: isInHero ? '#fff' : 'rgba(255, 255, 255, 0.6)' }}>
               {timeParts.hour}
@@ -333,6 +368,8 @@ export default function NavBar() {
           {/* Contacto */}
           <Box sx={{
             gridColumn: '12 / 13',
+            gridRow: 1,
+            alignSelf: 'start',
             display: { xs: 'none', lg: 'flex' },
             justifyContent: 'flex-end',
             alignItems: 'center'
@@ -344,11 +381,11 @@ export default function NavBar() {
                 color: 'inherit',
                 textDecoration: 'none',
                 fontFamily: "'Poppins', sans-serif",
-                fontWeight: '500',
+                fontWeight: '600',
                 fontSize: '18px',
                 lineHeight: '1.2',
                 letterSpacing: '0px',
-                textTransform: 'none',
+                textTransform: navCase,
                 transition: 'opacity 0.3s ease',
               }}
               onMouseEnter={(e) => {
@@ -380,20 +417,20 @@ export default function NavBar() {
                 background: 'none',
                 border: 'none',
                 cursor: 'pointer',
-                padding: '8px',
+                padding: '0px',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 color: isMenuOpen ? 'black' : 'inherit',
                 fontFamily: "'Poppins', sans-serif",
-                fontWeight: '500',
-                fontSize: '16px',
+                fontWeight: '600',
+                fontSize: '18px',
                 letterSpacing: '0px',
-                textTransform: 'none',
+                textTransform: navCase,
                 position: 'relative',
                 overflow: 'hidden',
-                width: '60px',
-                height: '30px'
+                minWidth: 'auto',
+                height: '44px'
               }}
               aria-label="Toggle menu"
             >

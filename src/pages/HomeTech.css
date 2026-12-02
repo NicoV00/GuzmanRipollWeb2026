@@ -504,10 +504,36 @@ html.tl-mode::-webkit-scrollbar-thumb, html.tl-mode body::-webkit-scrollbar-thum
 }
 @media (max-width: 899.95px) { .tl-home-foot .tf::before { left: 24px; right: 24px; } }
 @media (min-width: 900px) {
-  .tl-home-foot .tf__cols { display: flex; justify-content: center; gap: clamp(40px, 6vw, 96px); padding: 88px 0 24px; }
+  /* columnas sobre la grilla de 12 (gutter 20px): cada bloque ocupa 3 columnas */
+  /* columnas equidistantes: la primera arranca en el margen, la última termina en el margen y el aire entre ellas es igual */
+  /* columnas: nacen y mueren donde la firma "Guzmán Ripoll" (mismo ancho y centradas) */
+  .tl-home-foot .tf__cols { display: flex; justify-content: space-between; gap: 40px; padding: 88px 0 24px; width: min(calc((100vw - 140px) * 7.604 / 8.3), 1673px); margin-inline: auto; }
   .tl-home-foot .tf__col { flex: 0 0 auto; min-width: 0; }
   .tl-home-foot .tf__col * { font-size: 13.5px; }
-  .tl-home-foot .tf .tf__sig { margin: 56px auto 48px; font-size: min(calc((100vw - 140px) / 7.75), 132px); }
+  /* firma de margen a margen (ancho de la grilla) */
+  .tl-home-foot .tf .tf__sig { margin: 64px auto 48px; font-size: min(calc((100vw - 140px) / 8.3), 220px); }
 }
 /* Abajo: © a la izquierda y "Datos y privacidad" a la derecha, en la misma línea también en teléfono */
 .tf .tf__bottom { flex-direction: row; align-items: center; justify-content: space-between; }
+
+/* Footer con el mismo estilo que la nav: Poppins 600 (en fondo claro va en minúscula, como la nav) */
+.tf .tf__title { font-weight: 600; letter-spacing: -0.01em; }
+.tf .tf__link { font-weight: 600; letter-spacing: -0.01em; }
+@media (min-width: 900px) {
+  .tl-home-foot .tf__col * { font-size: 15px; }
+  .tl-home-foot .tf__col .tf__title { margin-bottom: 8px; }
+}
+/* versión sobre shader (laboratorio /footer-lab): letra clara y firma en blanco tenue */
+.tf--shader { background: transparent !important; position: relative; isolation: isolate; }
+.tf--shader .tf__title { color: rgba(245, 247, 251, 0.5) !important; }
+.tf--shader .tf__link { color: #F5F7FB !important; }
+.tf--shader .tf__link:hover { color: #fff !important; }
+.tf--shader .tf__bottom, .tf--shader .tf__legal .tf__link { color: rgba(245, 247, 251, 0.55) !important; }
+.tf--shader .tf__word { -webkit-text-stroke-color: rgba(245, 247, 251, 0.42) !important; }
+.tf--shader .tf__iso { filter: grayscale(1) brightness(6); opacity: 0.32 !important; }
+.tf--shader .tf__guide { --line: rgba(245, 247, 251, 0.14) !important; }
+.tf--shader::before { background: rgba(245, 247, 251, 0.14) !important; }
+
+/* firma un poco más visible */
+.tl-home-foot .tf__word { -webkit-text-stroke-color: #c8cad1; }
+.tl-home-foot .tf__iso { opacity: 0.22; }

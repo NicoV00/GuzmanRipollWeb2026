@@ -76,16 +76,16 @@ export const PurposeSection = () => {
             }}>
                 <Typography sx={{
                     fontFamily: "Poppins, sans-serif",
-                    fontSize: { xs: "36px", md: "76px" },
+                    fontSize: { xs: "clamp(25px, 6.8vw, 30px)", sm: "34px", md: "clamp(36px, 3.9vw, 72px)" },
                     fontWeight: 500,
-                    lineHeight: { xs: 1.1, md: 1.1 },
-                    letterSpacing: "-0.05em",
+                    lineHeight: { xs: 1.08, md: 1.0 },
+                    letterSpacing: "-0.04em",
                     color: "black",
                     textAlign: "left",
                     overflow: "hidden"
                 }}>
                     {words.map((word, i) => (
-                        <Box component="span" key={i} sx={{ display: "inline-block", overflow: "hidden", verticalAlign: "bottom", mr: "0.25em" }}>
+                        <Box component="span" key={i} sx={{ display: "inline-block", overflow: "hidden", verticalAlign: "bottom", mr: "0.25em", pb: "0.14em", mb: "-0.14em" }}>
                             <Box component="span" className="headline-word" sx={{ display: "inline-block", willChange: "transform" }}>
                                 {word}
                             </Box>
@@ -144,9 +144,11 @@ export const PurposeSection = () => {
                 }}>
                 <Typography sx={{
                     fontFamily: "Poppins, sans-serif",
-                    fontSize: { xs: "21px", md: "26px" },
-                    lineHeight: 1.3,
-                    color: "#000",
+                    fontSize: { xs: "clamp(20px, 5.5vw, 25px)", md: "18px", lg: "20px" },
+                    lineHeight: { xs: 1.3, md: 1.4 },
+                    letterSpacing: "-0.01em",
+                    textWrap: "pretty",
+                    color: "#26262b",
                     fontWeight: 500,
                     textAlign: "left",
                 }}>

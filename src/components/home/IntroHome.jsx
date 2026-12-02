@@ -5,7 +5,6 @@ import { Link as RouterLink } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import { gsap } from "gsap";
 import GrainFlowBackground from "../UI/GrainFlowBackground";
-import { phoneBtn, phoneBtnPrimary, phoneBtnSecondary, phoneBtnPrimaryLight } from "../UI/phoneButtons";
 import "../UI/GlassButton.css";
 
 /* Variantes de prueba, solo para esa visita (no se guardan):
@@ -25,16 +24,16 @@ function heroParam(name) {
 }
 
 /* Mismos botones planos que el CTA final (radio 6px, sin brillo ni vidrio grueso) */
-const deskBtnSize = { height: "44px", px: "20px", fontSize: "15px" };
+
 /* Secundario del hero: el shader tiene zonas muy claras, el vidrio blanco se pierde ahí.
    Vidrio azul noche translúcido: se lee igual sobre la zona clara y la oscura. */
 /* Secundario como link de texto con flecha: sin caja, así no compite con el primario
    ni depende de si cae sobre la zona clara u oscura del shader. Mismo alto para alinear. */
 /* Secundario de vidrio: mismo material que la barra flotante de teléfono (GlassButton.css) */
-const heroBtnSecondary = phoneBtn;
+
 import { useHeroMix } from "./MixHeroVisual";
 
-export default function IntroHome() {
+export default function IntroHome({ sharedBackground = false }) {
   const [isPinned, setIsPinned] = useState(true);
   const biasVideoRef = useRef(null);
   const videoRef = useRef(null);
@@ -46,7 +45,6 @@ export default function IntroHome() {
   /* ?hero=mix: en teléfono copy original sobre el fondo de la home tech (gris + rieles) */
   const phoneShader = isPhone && heroParam("mhero") !== "grid";
   const mix = useHeroMix() && isPhone && !phoneShader;
-  const noButtons = heroParam("hero") === "sinbotones";
   /* color de texto en teléfono: oscuro sobre el gris accessgrid, claro sobre el shader */
   const phoneInk = phoneShader ? undefined : "#26262b";
 
@@ -130,13 +128,13 @@ export default function IntroHome() {
         display: { xs: "flex", sm: "grid" },
         flexDirection: "column",
         gridTemplateColumns: "repeat(12, 1fr)",
-        paddingX: { xs: "24px", sm: "30px", md: "50px", lg: "70px" },
+        paddingX: { xs: phoneShader ? "16px" : "24px", sm: "30px", md: "50px", lg: "70px" },
         columnGap: { xs: "15px", sm: "20px" },
         /* teléfono con shader: hero de pantalla completa, título arriba y bajada + botones abajo */
-        ...(phoneShader && { minHeight: "100svh", justifyContent: "space-between" }),
-        paddingTop: { xs: mix ? "120px" : phoneShader ? "124px" : "132px", sm: "140px", md: "160px", lg: "180px", xl: "200px" },
+        ...(phoneShader && { minHeight: "100svh", justifyContent: "flex-start", gap: "32px" }),
+        paddingTop: { xs: mix ? "120px" : phoneShader ? "24px" : "132px", sm: "140px", md: "160px", lg: "180px", xl: "200px" },
         /* abajo = mismo margen que los costados en cada tamaño (30 / 50 / 70) */
-        paddingBottom: { xs: mix ? "56px" : phoneShader ? "24px" : "96px", sm: "30px", md: "50px", lg: "70px" },
+        paddingBottom: { xs: mix ? "56px" : phoneShader ? "max(24px, env(safe-area-inset-bottom, 0px))" : "96px", sm: "24px", md: "28px", lg: "32px" },
         overflow: "hidden",
         marginBottom: { xs: "-1px", sm: 0 },
         "& > section": {
@@ -147,6 +145,7 @@ export default function IntroHome() {
         }
       }}
     >
+      {!sharedBackground && (<>
       {/* ── Background: shader + overlays + grain ── */}
       <Box
         sx={{
@@ -160,32 +159,6 @@ export default function IntroHome() {
             xs: mix || phoneShader ? "none" : "linear-gradient(180deg, #f7f7f8 0%, rgb(247,247,248) calc(100% - 140px), rgb(247,247,248) calc(100% - 120px), rgb(248,249,249) calc(100% - 100px), rgb(248,250,251) calc(100% - 80px), rgb(249,252,252) calc(100% - 60px), rgb(249,253,254) calc(100% - 40px), rgb(250,255,255) calc(100% - 20px), rgb(250,255,255) calc(100% - 0px))",
             sm: "none",
           },
-          /* color / gradient overlay */
-          "&::before": {
-            display: { xs: phoneShader ? "block" : "none", sm: "block" },
-            content: '""',
-            position: "absolute",
-            inset: 0,
-            /* teléfono con shader: la bajada cae abajo, sobre la zona clara; se oscurece la base para que se lea */
-            background: phoneShader
-              ? { xs: "linear-gradient(180deg, rgba(3, 8, 30, 0.30) 0%, rgba(3, 8, 30, 0.04) 30%, rgba(3, 8, 30, 0.10) 50%, rgba(3, 8, 30, 0.72) 82%, rgba(3, 8, 30, 0.80) 100%)",
-                  sm: "linear-gradient(180deg, rgba(3, 8, 30, 0.22) 0%, rgba(3, 8, 30, 0.04) 38%, rgba(3, 8, 30, 0.26) 100%)" }
-              : "linear-gradient(180deg, rgba(3, 8, 30, 0.22) 0%, rgba(3, 8, 30, 0.04) 38%, rgba(3, 8, 30, 0.26) 100%)",
-            zIndex: 1,
-            pointerEvents: "none"
-          },
-          /* radial glow + vignette */
-          "&::after": {
-            display: { xs: phoneShader ? "block" : "none", sm: "block" },
-            content: '""',
-            position: "absolute",
-            inset: 0,
-            background: `
-              radial-gradient(circle at 50% 50%, transparent 0%, rgba(4, 10, 36, 0.08) 62%, rgba(4, 10, 36, 0.45) 100%)
-            `,
-            zIndex: 2,
-            pointerEvents: "none"
-          },
           "& .shader-frame": {
             position: "absolute",
             inset: 0,
@@ -196,10 +169,12 @@ export default function IntroHome() {
         {mix && <Box className="mx-hero-ground" sx={{ position: "absolute", inset: 0 }} />}
         {(!isPhone || phoneShader) && (
           <Box className="shader-frame">
-            <GrainFlowBackground poster="/images/hero-shader-poster.webp" heroMasks announce dimOnScroll dimLevel={0.3} />
+            <GrainFlowBackground poster="/images/hero-shader-poster.webp" lightSpread={isPhone ? 0.55 : 0.88} announce dimOnScroll dimLevel={0.3} />
           </Box>
         )}
       </Box>
+
+      </>)}
 
       {/* ── Heading ── */}
       <Box
@@ -221,20 +196,29 @@ export default function IntroHome() {
           alignItems: { xs: 'flex-start', sm: 'flex-start', md: 'flex-start', lg: 'flex-start' },
           justifyContent: 'flex-start',
           marginBottom: { xs: '0px', sm: '40px', md: '50px' },
+          ...(phoneShader && { position: 'absolute', top: '50%', left: '16px', right: '16px', transform: 'translateY(-50%)', textAlign: 'left', alignItems: 'flex-start' }),
+          /* tablet y escritorio: el titular en UNA sola línea, centrado en el medio de todo el hero,
+             con la letra lo más grande que entra en el ancho de la grilla */
+          '@media (min-width:600px)': {
+            '--hp': '30px',
+            position: 'absolute', gridColumn: '1 / -1 !important', gridRow: 'auto !important',
+            top: '50px', bottom: 0, left: 0, right: 0, marginBottom: 0,   // top 50px: el área llega 50px antes del borde inferior; así queda centrado en el hero entero
+            flexDirection: 'row !important', alignItems: 'center !important', justifyContent: 'center !important', textAlign: 'center !important',
+            gap: '0.26em', whiteSpace: 'nowrap', pointerEvents: 'none',
+            fontSize: 'calc((100vw - 2 * var(--hp)) / 20.3)',
+            '@media (min-width:900px)': { '--hp': '50px' },
+            '@media (min-width:1200px)': { '--hp': '70px' },
+            '& > *': { width: 'auto !important', fontSize: 'inherit !important', letterSpacing: '-0.04em !important', lineHeight: '1.1 !important', whiteSpace: 'nowrap !important', flexWrap: 'nowrap !important', gap: '0.26em !important', justifyContent: 'center', textAlign: 'center' },
+          },
         }}
       >
         <Typography
           fontFamily={'Poppins'}
           sx={{
-            fontSize: {
-              xs: 'clamp(28px, 8.3vw, 33px)',
-              sm: 'clamp(40px, 7vw, 50px)',
-              md: 'clamp(48px, 6vw, 60px)',
-              lg: 'clamp(55px, 5vw, 65px)',
-              xl: 'clamp(60px, 4.5vw, 70px)'
-            },
+            fontSize: { xs: 'clamp(25px, 6.8vw, 30px)', sm: '34px', md: 'clamp(36px, 3.9vw, 72px)' },
+            fontWeight: 500,
             width: '100%',
-            color: 'textSecondary',
+            color: '#F5F7FB',
             letterSpacing: { xs: '-1.5px', sm: '-1.5px', md: '-2px', lg: '-2.5px', xl: '-3px' },
             lineHeight: { xs: 1.08, sm: 1.1 },
             alignItems: 'center',
@@ -242,7 +226,7 @@ export default function IntroHome() {
             flexWrap: 'wrap',
             whiteSpace: 'normal',
             gap: { xs: '4px', sm: '5px', md: '6px', lg: '7px', xl: '8px' },
-            '@media (max-width:599.95px)': { color: phoneInk, fontWeight: 500, letterSpacing: '-0.03em', fontSize: 'min(38px, calc((100vw - 48px) / 11.6))', lineHeight: 1.14, whiteSpace: 'nowrap' },
+            '@media (max-width:599.95px)': { color: phoneShader ? '#fff' : phoneInk, justifyContent: phoneShader ? 'flex-start' : undefined, fontWeight: 500, letterSpacing: '-0.03em', fontSize: phoneShader ? 'min(44px, 8.2vw, calc((100vw - 32px) / 11.3))' : 'min(38px, calc((100vw - 48px) / 11.6))', lineHeight: 1.14, whiteSpace: 'nowrap' },
           }}
         >
           Conexión{' '}
@@ -252,12 +236,12 @@ export default function IntroHome() {
             fontFamily={'Poppins'}
             sx={{
               fontSize: 'inherit',
-              color: 'textAccent',
+              color: '#F5F7FB',
               letterSpacing: 'inherit',
-              fontWeight: 'semibold',
+              fontWeight: 500,
               lineHeight: 1.2,
               whiteSpace: 'normal',
-              '@media (max-width:599.95px)': { color: phoneShader ? undefined : '#2b64f8', fontWeight: 500 },
+              '@media (max-width:599.95px)': { color: '#F5F7FB', fontWeight: 500 },
             }}
           >
             humana,
@@ -267,18 +251,13 @@ export default function IntroHome() {
         <Typography
           fontFamily={'Poppins'}
           sx={{
-            fontSize: {
-              xs: 'clamp(28px, 8.3vw, 33px)',
-              sm: 'clamp(40px, 7vw, 50px)',
-              md: 'clamp(48px, 6vw, 60px)',
-              lg: 'clamp(55px, 5vw, 65px)',
-              xl: 'clamp(60px, 4.5vw, 70px)'
-            },
+            fontSize: { xs: 'clamp(25px, 6.8vw, 30px)', sm: '34px', md: 'clamp(36px, 3.9vw, 72px)' },
+            fontWeight: 500,
             width: '100%',
-            color: 'textSecondary',
+            color: '#F5F7FB',
             letterSpacing: { xs: '-1.5px', sm: '-1.5px', md: '-2px', lg: '-2.5px', xl: '-3px' },
             lineHeight: 1.1,
-            '@media (max-width:599.95px)': { color: phoneInk, fontWeight: 500, letterSpacing: '-0.03em', fontSize: 'min(38px, calc((100vw - 48px) / 11.6))', lineHeight: 1.14, whiteSpace: 'nowrap' },
+            '@media (max-width:599.95px)': { color: phoneShader ? '#fff' : phoneInk, justifyContent: phoneShader ? 'flex-start' : undefined, fontWeight: 500, letterSpacing: '-0.03em', fontSize: phoneShader ? 'min(44px, 8.2vw, calc((100vw - 32px) / 11.3))' : 'min(38px, calc((100vw - 48px) / 11.6))', lineHeight: 1.14, whiteSpace: 'nowrap' },
           }}
         >
           innovación tecnológica
@@ -300,7 +279,7 @@ export default function IntroHome() {
         }}
       >
         <Typography
-          fontFamily={'Red Hat Display'}
+          fontFamily={'Poppins'}
           sx={{
             fontSize: {
               xs: 'clamp(14px, 4vw, 16px)',
@@ -324,8 +303,8 @@ export default function IntroHome() {
           gridColumn: {
             xs: '1 / 13',
             sm: '1 / 13',
-            md: '1 / 6',
-            lg: '1 / 5'
+            md: '6 / 11',
+            lg: '6 / 10'
           },
           gridRow: { xs: '2', md: '2' },
           display: 'flex',
@@ -333,7 +312,10 @@ export default function IntroHome() {
           flexDirection: 'column',
           alignItems: { xs: 'flex-start', sm: 'flex-start', md: 'flex-start' },
           justifyContent: 'flex-start',
-          marginTop: { xs: '24px', sm: '-30px', md: 'auto' },
+          alignSelf: { sm: 'end' },
+          '@media (min-width:600px)': { position: 'absolute', gridColumn: '1 / -1 !important', gridRow: 'auto !important', left: 0, bottom: '24px', width: 'min(540px, 58%)', marginTop: 0, '& .intro-animate': { whiteSpace: 'nowrap', maxWidth: '100%', fontSize: '18px' }, '@media (min-width:900px)': { bottom: '28px' }, '@media (min-width:1200px)': { bottom: '32px' } },
+          marginTop: { xs: phoneShader ? '0px' : '24px', sm: '-30px', md: 'auto' },
+          ...(phoneShader && { width: 'calc(100% - 80px)' }),
           marginBottom: { xs: '0px', md: '0px' },
         }}
       >
@@ -350,16 +332,18 @@ export default function IntroHome() {
               lg: 'clamp(18px, 1.8vw, 20px)'
             },
             textAlign: { xs: 'left', sm: 'left', md: 'left' },
-            marginBottom: { xs: '28px', sm: '18px', md: '20px' },
+            marginBottom: 0,
             letterSpacing: { xs: '-0.2px', sm: '-0.3px', md: '-0.5px', lg: '-0.8px' },
-            lineHeight: { xs: 1.5, sm: 1.5 },
-            fontWeight: 400,
+            lineHeight: 1.18,
+            
+            fontWeight: 600,
+            textTransform: 'uppercase',
             maxWidth: { xs: '92%', sm: '100%', md: '90%' },
             '& strong': { fontWeight: 'inherit' },
-            '@media (max-width:599.95px)': { fontSize: '16px', lineHeight: '24px', letterSpacing: '-0.015em', color: phoneShader ? 'rgba(236,238,244,0.82)' : '#4d4e57', maxWidth: '100%', marginBottom: '0px', '& strong': { fontWeight: 600, color: phoneShader ? '#fff' : '#26262b' } },
+            '@media (max-width:599.95px)': { fontSize: phoneShader ? 'clamp(16px, 4.6vw, 19px)' : '16px', lineHeight: phoneShader ? '1.18' : '24px',  fontWeight: 600, letterSpacing: '-0.015em', color: '#fff', maxWidth: '100%', marginBottom: '0px', '& strong': { fontWeight: 600, color: phoneShader ? '#fff' : '#26262b' } },
           }}
         >
-          Cirugía Plástica, Estética y Reconstructiva en <strong>Punta del Este, Uruguay</strong>
+          <>Cirugía plástica y estética<br />Punta del Este, Uruguay</>
         </Typography>
 
         {/* Solo teléfono: segundo párrafo, como en el hero de referencia */}
@@ -367,55 +351,36 @@ export default function IntroHome() {
           className="intro-animate"
           fontFamily={'Poppins'}
           sx={{
-            display: { xs: 'block', sm: 'none' },
+            display: 'block',
             textAlign: 'left',
-            fontSize: '16px',
-            lineHeight: '24px',
+            fontSize: { xs: 'clamp(16px, 4.6vw, 19px)', md: '18px', lg: '20px' },
+            lineHeight: 1.18,
+            
+            fontWeight: 600,
+            textTransform: 'uppercase',
             letterSpacing: '-0.015em',
-            color: phoneShader ? 'rgba(236,238,244,0.82)' : '#4d4e57',
+            color: '#fff',
             marginTop: mix ? '20px' : '24px',
-            marginBottom: mix ? '32px' : '28px',
+            marginBottom: 0,
             textWrap: 'pretty',
           }}
         >
-          Cirugía mamaria, lipoescultura VASER y tratamientos no invasivos.
+          <>Cirugía mamaria y VASER<br />Tratamientos no invasivos</>
         </Typography>
 
-        {!(noButtons && !isPhone) && (
-        <Box
-          className="intro-animate"
-          sx={{
-            display: 'flex',
-            gap: { xs: '12px', sm: '12px', md: '14px' },
-            flexWrap: 'nowrap',
-            justifyContent: 'flex-start',
-            alignItems: 'center',
-            width: 'auto',
-            flexDirection: 'row',
-          }}
-        >
-          {isPhone ? (
-            <>
-              <Box component={RouterLink} to="/contacto" sx={phoneShader ? phoneBtnPrimaryLight : phoneBtnPrimary}>
-                Agendar consulta
-              </Box>
-              <Box component={RouterLink} to="/procedimientos" className={phoneShader ? "glass-btn" : undefined} sx={phoneShader ? heroBtnSecondary : phoneBtnSecondary}>
-                Ver procedimientos
-              </Box>
-            </>
-          ) : (
-            <>
-              <Box component={RouterLink} to="/contacto" sx={{ ...phoneBtnPrimaryLight, ...deskBtnSize }}>
-                Agendar consulta
-              </Box>
-              <Box component={RouterLink} to="/procedimientos" className="glass-btn" sx={{ ...heroBtnSecondary, ...deskBtnSize }}>
-                Ver procedimientos
-              </Box>
-            </>
-          )}
-        </Box>
-        )}
+
       </Box>
+
+      {phoneShader && (
+        <Box sx={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: '24px', position: 'relative', zIndex: 1, mt: 'auto', pt: '64px' }}>
+          <Box component={RouterLink} to="/" aria-label="Inicio" sx={{ display: 'flex', minWidth: '44px', minHeight: '44px', alignItems: 'center' }}>
+            <Box component="img" src="/images/GR_9_Isologo_Blanco.png" alt="Guzmán Ripoll" sx={{ width: '72px', height: 'auto' }} />
+          </Box>
+          <Box component={RouterLink} to="/contacto" sx={{ color: '#fff', textDecoration: 'none', fontFamily: 'Poppins, sans-serif', fontSize: '18px', fontWeight: 600,  minHeight: '44px', display: 'inline-flex', alignItems: 'center', touchAction: 'manipulation' }}>Contacto</Box>
+        </Box>
+      )}
+
+      <Typography sx={{ display: { xs: 'none', sm: 'block' }, position: 'absolute', left: { sm: 'calc(30px + (100% - 60px) * 0.32)', md: 'calc(50px + (100% - 100px) * 0.32)', lg: 'calc(50% + 10px)' }, bottom: { sm: '24px', md: '28px', lg: '32px' }, color: '#fff', fontFamily: 'Poppins, sans-serif', fontWeight: 600, fontSize: { sm: '16px', md: '18px', lg: '20px' }, lineHeight: 1.18 }}>/01</Typography>
 
       {/* ── Scroll indicator ── */}
       <Box
@@ -434,15 +399,14 @@ export default function IntroHome() {
           fontFamily={'Poppins'}
           sx={{
             fontSize: {
-              xs: 'clamp(14px, 4vw, 16px)',
-              sm: 'clamp(16px, 3.5vw, 18px)',
-              md: 'clamp(18px, 2vw, 20px)'
+              xs: '16px', sm: '16px', md: '18px', lg: '20px'
             },
-            fontWeight: 300,
+            fontWeight: 600,
+            lineHeight: 1.18,
             letterSpacing: '0.5px'
           }}
         >
-          (Scroll)
+          SCROLL
         </Typography>
       </Box>
     </Box>

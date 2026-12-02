@@ -1,4 +1,4 @@
-import { Box, Typography } from "@mui/material";
+import { Box, Typography, useMediaQuery } from "@mui/material";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -12,9 +12,9 @@ gsap.registerPlugin(ScrollTrigger);
 // los dos párrafos comparten tamaño, peso y color; el subtítulo solo cambia el peso.
 const bodySx = {
   fontFamily: "Poppins, sans-serif",
-  fontSize: { xs: "15px", md: "17px", lg: "18px" },
+  fontSize: { xs: "clamp(20px, 5.5vw, 25px)", md: "18px", lg: "20px" },
   fontWeight: 600,
-  lineHeight: { xs: 1.4, md: 1.36 },
+  lineHeight: { xs: 1.3, md: 1.4 },
   letterSpacing: "-0.01em",
   color: "#26262b",
   textAlign: "left",
@@ -59,8 +59,9 @@ const AnimatedBorderBox = styled(Box)(({ theme }) => ({
   "a:hover &::after": { transform: "translateX(0)" }
 }));
 
-export default function ConoceMasHome() {
+export default function ConoceMasHome({ sharedBackground = false }) {
   const rootRef = useRef(null);
+  const isPhone = useMediaQuery("(max-width:599.95px)", { noSsr: true });
 
   /* Párrafo grande (estructura de propagande: fila de etiquetas arriba y la frase a todo el ancho).
      Mezcla al cirujano con la clínica: especialidad, lugar y cómo se trabaja. */
@@ -190,23 +191,25 @@ export default function ConoceMasHome() {
         zIndex: 1,
         isolation: "isolate",
         overflow: "hidden",
-        backgroundColor: "#030a19",
+        backgroundColor: sharedBackground ? "transparent" : "#030a19",
         color: WHITE,
         px: { xs: "16px", md: "70px" },
-        pt: { xs: "44px", md: "56px" },
+        pt: { xs: "24px", sm: "24px", md: "28px", lg: "32px" },   // = distancia del texto del hero a la línea (arriba), así es simétrico
         pb: { xs: "64px", md: "104px" },
       }}
     >
       {/* Continuación del hero: misma tela, mismo tiempo; se apaga de a poco en los primeros ~900px */}
+      {!sharedBackground && (<>
       <Box aria-hidden="true" sx={{ position: "absolute", inset: 0, zIndex: -1, pointerEvents: "none" }}>
         {/* fadeLen corto: la luz del hero se apaga en los primeros ~240px; antes (620) el texto caía todavía sobre la tela encendida */}
-        <GrainFlowBackground muted level={0.3} heroMasks continueFrom="#hero-home" fadeLen={240} dimOnScroll />
+        <GrainFlowBackground muted level={0.3} lightSpread={isPhone ? 0.55 : 0.88} continueFrom="#hero-home" fadeLen={240} dimOnScroll />
         {/* el hero tiene un velo oscuro abajo; acá arranca igual y se disuelve */}
-        <Box sx={{ position: "absolute", inset: 0, background: "radial-gradient(55% 340px at 0% 0%, rgba(4, 10, 36, 0.4), rgba(4, 10, 36, 0) 100%), radial-gradient(55% 340px at 100% 0%, rgba(4, 10, 36, 0.4), rgba(4, 10, 36, 0) 100%), linear-gradient(180deg, rgba(3, 8, 30, 0.26) 0%, rgba(3, 8, 30, 0) 320px)" }} />
       </Box>
 
+      </>)}
+
       {/* Filete de borde a borde, como la referencia */}
-      <Box aria-hidden="true" sx={{ position: "absolute", top: { xs: "20px", md: "28px" }, left: 0, right: 0, height: "1px", bgcolor: "rgba(245,247,251,0.18)" }} />
+      <Box aria-hidden="true" sx={{ position: "absolute", top: 0, left: 0, right: 0, height: "1px", bgcolor: "rgba(245,247,251,0.18)" }} />
 
       {/* Fila de etiquetas: número · sección · foto del cirujano (en el lugar de la bajada de la referencia) */}
       <Box
@@ -221,27 +224,17 @@ export default function ConoceMasHome() {
         }}
       >
         <Typography sx={{ ...label, gridColumn: { xs: "1 / 2", md: "1 / 4" }, color: "rgba(245,247,251,0.45)", fontVariantNumeric: "tabular-nums" }}>
-          /01
+          /02
         </Typography>
-        <Typography sx={{ ...label, gridColumn: { xs: "2 / 5", md: "4 / 7" } }}>Clínica</Typography>
-        <Box
-          sx={{
-            gridColumn: { xs: "1 / -1", md: "8 / 10" },
-            aspectRatio: "4 / 3",
-            borderRadius: "6px",
-            overflow: "hidden",
-            bgcolor: "#0b1633",
-          }}
-        >
-          <Box
-            component="img"
-            src="/images/Paper Texture@2160p.webp"
-            alt="Dr. Guzmán Ripoll en el quirófano"
-            loading="lazy"
-            decoding="async"
-            sx={{ display: "block", width: "100%", height: "100%", objectFit: "cover" }}
-          />
+        <Typography sx={{ ...label, gridColumn: { xs: "2 / -1", md: "4 / 7" }, textAlign: { xs: "right", md: "left" } }}>Clínica</Typography>
+
+        <Box sx={{ display: { xs: "none", md: "block" }, gridColumn: "8 / 10" }}>
+          <Typography sx={label}>Especialista en cirugía mamaria</Typography>
         </Box>
+        <Box sx={{ display: { xs: "none", md: "block" }, gridColumn: "11 / 13", aspectRatio: "4 / 3", borderRadius: "6px", overflow: "hidden" }}>
+          <Box component="img" src="/images/Paper Texture@2160p.webp" alt="Dr. Guzmán Ripoll en el quirófano" loading="lazy" decoding="async" sx={{ display: "block", width: "100%", height: "100%", objectFit: "cover" }} />
+        </Box>
+
       </Box>
 
       {/* La frase, a todo el ancho */}
@@ -261,30 +254,60 @@ export default function ConoceMasHome() {
           textAlign: "left",
           textWrap: "pretty",
           m: 0,
-          mt: { xs: "56px", md: "96px" },
+          mt: { xs: "64px", md: "96px" },
           maxWidth: "1640px",
         }}
       >
         {statement}
       </Typography>
 
+      <Box sx={{ display: { xs: "block", md: "none" }, mt: { xs: "64px", md: "96px" }, maxWidth: { md: "720px" }, mx: { md: "auto" } }}>
+        <Typography data-fade-reveal component="h2" sx={{ ...label, fontSize: { xs: "clamp(20px, 5.5vw, 25px)", md: "18px", lg: "20px" }, letterSpacing: "-0.025em", textTransform: "uppercase", mb: "20px" }}>
+          Especialista en cirugía mamaria
+        </Typography>
+        <Box
+          sx={{
+            width: "100%",
+            aspectRatio: { xs: "4 / 5", md: "4 / 3" },
+            borderRadius: "6px",
+            overflow: "hidden",
+            bgcolor: "#0b1633",
+          }}
+        >
+          <Box
+            component="img"
+            src="/images/Paper Texture@2160p.webp"
+            alt="Dr. Guzmán Ripoll en el quirófano"
+            loading="lazy"
+            decoding="async"
+            sx={{ display: "block", width: "100%", height: "100%", objectFit: "cover" }}
+          />
+        </Box>
+      </Box>
+
       {/* Bloque chico: etiqueta | texto */}
       <Box
         sx={{
-          mt: { xs: "44px", md: "72px" },
+          mt: { xs: "88px", md: "160px" },
           display: "grid",
-          gridTemplateColumns: { xs: "1fr", md: "repeat(12, minmax(0, 1fr))" },
+          gridTemplateColumns: { xs: "1fr 1fr", md: "repeat(12, minmax(0, 1fr))" },
           columnGap: "20px",
           rowGap: "10px",
           alignItems: "start",
         }}
       >
-        <Typography data-line-reveal component="h3" sx={{ ...subSx, color: WHITE, gridColumn: { md: "4 / 7" } }}>
-          Cirugía plástica y estética
+        <Typography sx={{ ...label, gridColumn: { xs: "1", md: "1 / 4" }, color: "rgba(245,247,251,0.45)", fontVariantNumeric: "tabular-nums", textAlign: "left" }}>/03</Typography>
+        <Typography component="h3" sx={{ ...label, gridColumn: { xs: "2", md: "4 / 7" }, textAlign: { xs: "right", md: "left" }, m: 0 }}>
+          Cirugía
         </Typography>
-        <Typography data-line-reveal sx={{ ...bodySx, color: "rgba(245,247,251,0.66)", fontWeight: 500, gridColumn: { md: "7 / 11" } }}>
-          Abarcamos desde tratamientos no quirúrgicos hasta procedimientos altamente especializados. Lo que nos distingue es el enfoque humano: acompañamiento cercano y cuidado integral en todo el proceso.
-        </Typography>
+        <Box sx={{ gridColumn: { xs: "1 / -1", md: "7 / 12" }, display: "grid", gap: { xs: "24px", md: "28px" } }}>
+          <Typography data-line-reveal sx={{ ...bodySx, fontSize: { xs: "clamp(20px, 5.5vw, 25px)", md: "20px", lg: "22px" }, color: "rgba(245,247,251,0.82)", fontWeight: 400 }}>
+            Cada persona tiene su historia y su propia manera de sentirse bien. Por eso, empezamos por escucharte: conocer tus expectativas, resolver tus dudas y definir con vos un tratamiento que respete tu cuerpo y tus decisiones.
+          </Typography>
+          <Typography data-line-reveal sx={{ ...bodySx, fontSize: { xs: "clamp(20px, 5.5vw, 25px)", md: "20px", lg: "22px" }, color: "rgba(245,247,251,0.82)", fontWeight: 400 }}>
+            Combinamos experiencia en cirugía mamaria, simulación 3D y tecnología aplicada a cada caso. La innovación nos ayuda a planificar; la cercanía de nuestro equipo, a acompañarte desde la primera consulta hasta los cuidados después de la cirugía.
+          </Typography>
+        </Box>
       </Box>
     </Box>
   );

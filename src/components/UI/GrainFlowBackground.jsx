@@ -85,6 +85,8 @@ uniform float u_grainSeed;
 uniform sampler2D u_trail;
 uniform float u_debug;
 uniform float u_level;    // intensidad de la luz (1 = hero; ~0.4 = secciones apagadas, como propagande)
+uniform float u_cover; // continuous field over the shared hero and clinic canvas
+uniform float u_lightSpread; // width of the moving light ribbons
 uniform float u_hero;     // 1: sombras detrás del titular y la bajada del hero
 uniform float u_center;   // sombra suave al centro (textos centrados: CTA)
 uniform float u_fine;     // 0 hero · 1 secciones apagadas: trama más chica y suave, grano que se sigue sintiendo
@@ -99,6 +101,7 @@ uniform float u_gray;     // 0 azul de la rampa · 1 gris neutro
 uniform vec3 u_shape;     // forma de la tela: frecuencia de las franjas · deformación · velocidad de avance (1,1,1 = hero)
 uniform vec4 u_lp;       // logo: empuje de la estela · dispersión · viento · granos que se apagan
 uniform vec4 u_rep;      // repulsión: cursor (xy, uv) · radio (en altos) · fuerza
+uniform vec2 u_repV;     // repulsión: hacia dónde se mueve el cursor (uv, suavizado): arrastra la arena
 uniform vec4 u_rep2;     // repulsión: hueco · presencia del cursor (0..1) · borde de arena · grano de la repulsión
 uniform float u_scrollOn;  // 1: el apagado también sigue al scroll (cambio de luz al salir del hero)
 uniform float u_scrollDim; // 0 arriba de todo · 1 ya pasado el hero
@@ -190,7 +193,7 @@ void main() {
     // cinta 1: banda empinada que baja en curva (la que cruza la pantalla de arriba hacia abajo-izq.)
     float a = 1.02; vec2 r = vec2(q.x * cos(a) + q.y * sin(a), -q.x * sin(a) + q.y * cos(a));
     float c = 0.02 + 0.06 * sin(t * 0.08) + 0.16 * sin(r.x * 1.5 + t * 0.15) + 0.05 * sin(r.x * 3.1 - t * 0.11 + 1.3);
-    float w = 0.2 * (1.0 + 0.45 * sin(r.x * 1.9 - t * 0.13 + 0.7));
+    float w = 0.2 * u_lightSpread * (1.0 + 0.45 * sin(r.x * 1.9 - t * 0.13 + 0.7));
     float k = (1.0 - smoothstep(w * 0.05, w * 1.6, abs(r.y - c))) * 0.95;
     L = 1.0 - (1.0 - L) * (1.0 - k);
   }
@@ -198,14 +201,14 @@ void main() {
     // cinta 2: cuerpo ancho y bajo, casi horizontal, que se abre hacia la derecha
     float a = 0.14; vec2 r = vec2(q.x * cos(a) + q.y * sin(a), -q.x * sin(a) + q.y * cos(a));
     float c = -0.1 + 0.05 * sin(t * 0.07 + 2.0) + 0.12 * sin(r.x * 1.25 - t * 0.14 + 2.1) + 0.04 * sin(r.x * 2.9 + t * 0.1);
-    float w = 0.25 * (1.0 + 0.4 * sin(r.x * 1.6 + t * 0.11 + 1.9));
+    float w = 0.25 * u_lightSpread * (1.0 + 0.4 * sin(r.x * 1.6 + t * 0.11 + 1.9));
     float k = (1.0 - smoothstep(w * 0.05, w * 1.6, abs(r.y - c))) * 0.85;
     L = 1.0 - (1.0 - L) * (1.0 - k);
   }
   {
     // resplandor ancho y tenue que se pasea (sin cruzar como cinta): suma volumen donde cae
     vec2 gc = vec2(0.45 * sin(t * 0.07 + 1.0), -0.05 + 0.18 * sin(t * 0.09 + 3.0));
-    float g = exp(-dot((q - gc) * vec2(0.9, 1.4), (q - gc) * vec2(0.9, 1.4)) / 0.09) * 0.45;
+    float g = exp(-dot((q - gc) * vec2(0.9, 1.4), (q - gc) * vec2(0.9, 1.4)) / (0.09 * u_lightSpread * u_lightSpread)) * 0.45;
     L = 1.0 - (1.0 - L) * (1.0 - g);
   }
   // un respiro muy leve adentro de la masa (la luz no es un plano), sin romper el borde
@@ -269,7 +272,11 @@ void main() {
     vec2 dm = (uv - u_rep.xy) * asp;
     float rr = length(dm) / max(u_rep.z, 1e-4);
     float fall = exp(-rr * rr) * u_rep2.y;
-    vec2 src = uv + disp - (dm / asp) * fall * u_rep.w;
+    // cada grano tiene su propio peso: unos vuelan más lejos que otros (partículas, no una lupa)
+    float gw = 0.55 + 0.9 * hash(fc * 2.31 + 1.7);
+    vec2 src = uv + disp - (dm / asp) * fall * u_rep.w * gw;
+    // estela: al moverse, la arena se arrastra en la dirección del cursor (se toma de atrás)
+    src -= u_repV * fall * 1.6 * gw;
     // cada grano se corre distinto: el borde del hueco no es un círculo limpio, es arena
     src += gj * fall * u_rep2.w * 0.06 / asp;
     vec2 luv = (src - u_logoBox.xy) / u_logoBox.zw + 0.5;
@@ -279,6 +286,15 @@ void main() {
     float hole = 1.0 - u_rep2.x * u_rep2.y * smoothstep(0.62, 0.0, rr + (hash(fc * 1.7) - 0.5) * 0.35);
     // la arena empujada se junta en el borde y brilla un poco más
     lm *= hole * (1.0 + u_rep2.z * fall * smoothstep(0.3, 0.8, rr));
+    // granos sueltos: la arena que salió del hueco cae alrededor, como polvo, del lado hacia donde va el cursor
+    vec2 inw = uv - (dm / asp) * 0.5;
+    vec2 luv2 = (inw - u_logoBox.xy) / u_logoBox.zw + 0.5;
+    float in2 = step(0.0, luv2.x) * step(luv2.x, 1.0) * step(0.0, luv2.y) * step(luv2.y, 1.0);
+    float d0 = texture2D(u_logo, luv2).a * in2;
+    float ring = smoothstep(0.5, 0.95, rr) * smoothstep(1.9, 1.05, rr) * u_rep2.y;
+    float lead = 0.6 + 0.8 * clamp(dot(normalize(dm + 1e-5), normalize(u_repV * asp + 1e-5)) * step(1e-4, length(u_repV)), 0.0, 1.0);
+    float spray = step(hash(fc * 3.17 + 7.7), d0 * ring * 0.32 * lead * u_rep2.w);
+    lm = max(lm, spray * (0.8 + 0.4 * hash(fc * 1.9 + 2.0)));
     float drop = max(storm, fall * 0.6) * u_lp.w;
     float keep = step(hash(fc + 41.7 + floor(t * 12.0)), 1.0 - 0.7 * drop);
     lm *= mix(1.0, keep, drop);
@@ -301,6 +317,13 @@ void main() {
   amp = mix(amp, max(amp * 0.5, 0.075), fz);
 
   vec3 col = ramp(L + n * amp);
+  if (u_cover > 0.5) {
+    // Compress concentrated highlights without flattening the darker moving fabric.
+    col = col / (vec3(1.0) + 0.62 * col);
+    // A restrained brand-blue layer lives in the midtones, beneath the grain.
+    float blueLayer = smoothstep(0.12, 0.38, L) * (1.0 - smoothstep(0.62, 0.95, L));
+    col = mix(col, col * vec3(0.68, 1.06, 1.18), blueLayer * 0.38);
+  }
   // en secciones apagadas el gris entra junto con el apagado (sin corte de color contra el hero)
   col = mix(col, vec3(dot(col, vec3(0.299, 0.587, 0.114))), u_gray * ((u_fine > 0.5 || u_scrollOn > 0.5) ? fz : 1.0));
   gl_FragColor = vec4(col, 1.0);
@@ -358,7 +381,7 @@ function makeTarget(gl, w, h) {
 // continuar el dibujo del hero sin desfasarse (aunque haya estado pausada fuera de pantalla)
 const CLOCK0 = typeof performance !== "undefined" ? performance.now() : 0;
 
-export default function GrainFlowBackground({ poster, className = "", style = {}, muted = false, level = muted ? 0.22 : 1, heroMasks = false, center = 0, announce = false, timeOffset = 0, desktopOnly = false, continueFrom = null, fadeLen = 900, logo = null, trailScale = 1, gray = 0, dimOnScroll = false, dimLevel = 0.14, live = null, shape = null }) {
+export default function GrainFlowBackground({ poster, className = "", style = {}, muted = false, level = muted ? 0.22 : 1, heroMasks = false, lightSpread = 1, center = 0, announce = false, timeOffset = 0, desktopOnly = false, continueFrom = null, coverHero = null, fadeLen = 900, logo = null, trailScale = 1, gray = 0, dimOnScroll = false, dimLevel = 0.14, live = null, shape = null }) {
   const canvasRef = useRef(null);
 
   useEffect(() => {
@@ -384,10 +407,10 @@ export default function GrainFlowBackground({ poster, className = "", style = {}
     const U = (p, n) => gl.getUniformLocation(p, n);
     const u = {
       vres: U(prog, "u_vres"), offset: U(prog, "u_offset"), fadeLen: U(prog, "u_fadeLen"),
-      level: U(prog, "u_level"), fine: U(prog, "u_fine"), hero: U(prog, "u_hero"), center: U(prog, "u_center"),
+      cover: U(prog, "u_cover"), lightSpread: U(prog, "u_lightSpread"), level: U(prog, "u_level"), fine: U(prog, "u_fine"), hero: U(prog, "u_hero"), center: U(prog, "u_center"),
       res: U(prog, "u_res"), debug: U(prog, "u_debug"), time: U(prog, "u_time"), seed: U(prog, "u_grainSeed"), trail: U(prog, "u_trail"),
       tPrev: U(trailProg, "u_prev"), tRes: U(trailProg, "u_res"), tA: U(trailProg, "u_a"), tB: U(trailProg, "u_b"),
-      logo: U(prog, "u_logo"), logoOn: U(prog, "u_logoOn"), logoBox: U(prog, "u_logoBox"), logoAmt: U(prog, "u_logoAmt"), gray: U(prog, "u_gray"), lp: U(prog, "u_lp"), shape: U(prog, "u_shape"), rep: U(prog, "u_rep"), rep2: U(prog, "u_rep2"),
+      logo: U(prog, "u_logo"), logoOn: U(prog, "u_logoOn"), logoBox: U(prog, "u_logoBox"), logoAmt: U(prog, "u_logoAmt"), gray: U(prog, "u_gray"), lp: U(prog, "u_lp"), shape: U(prog, "u_shape"), rep: U(prog, "u_rep"), rep2: U(prog, "u_rep2"), repV: U(prog, "u_repV"),
       scrollOn: U(prog, "u_scrollOn"), scrollDim: U(prog, "u_scrollDim"), dimLevel: U(prog, "u_dimLevel"),
       tAspect: U(trailProg, "u_aspect"), tRadius: U(trailProg, "u_radius"), tForce: U(trailProg, "u_force"), tTime: U(trailProg, "u_time"),
     };
@@ -460,7 +483,9 @@ export default function GrainFlowBackground({ poster, className = "", style = {}
       // más rápido → trazo más ancho y más fuerte (gesto lento = marca leve, como la referencia)
       // live: objeto que se lee en cada frame (el lab lo cambia con sliders)
       const LV = live || {};
-      const radius = 0.038 * (LV.trailScale ?? trailScale) * (0.4 + 0.6 * Math.min(vel / 1.2, 1));   // trazo fino
+      const trailHost = coverHero ? document.querySelector(coverHero) : null;
+      const trailHeightScale = trailHost ? trailHost.clientHeight / Math.max(canvas.clientHeight, 1) : 1;
+      const radius = 0.038 * trailHeightScale * (LV.trailScale ?? trailScale) * (0.4 + 0.6 * Math.min(vel / 1.2, 1));   // trazo fino
       gl.useProgram(trailProg);
       gl.uniform1f(u.tAspect, canvas.width / canvas.height);
       gl.uniform1i(u.tPrev, 0);
@@ -490,15 +515,17 @@ export default function GrainFlowBackground({ poster, className = "", style = {}
       gl.uniform1i(u.trail, 0);
       gl.uniform2f(u.res, canvas.width, canvas.height);
       // continuación: la tela mide lo que el hero y este canvas va pegado debajo
-      const host = continueFrom ? document.querySelector(continueFrom) : null;
+      const host = (continueFrom || coverHero) ? document.querySelector(continueFrom || coverHero) : null;
       const k = canvas.width / Math.max(canvas.clientWidth, 1);
       const vh = host ? host.clientHeight * k : canvas.height;
       gl.uniform2f(u.vres, canvas.width, vh);
-      gl.uniform2f(u.offset, 0, host ? -canvas.height : 0);
+      gl.uniform2f(u.offset, 0, host ? (coverHero ? vh - canvas.height : -canvas.height) : 0);
       gl.uniform1f(u.fadeLen, host ? fadeLen * k : 0);
       gl.uniform1f(u.time, t);
       gl.uniform1f(u.debug, debugTrail ? 1 : 0);
       gl.uniform1f(u.level, LV.level ?? level);
+      gl.uniform1f(u.cover, coverHero ? 1 : 0);
+      gl.uniform1f(u.lightSpread, lightSpread);
       gl.uniform1f(u.hero, heroMasks ? 1 : 0);
       gl.uniform1f(u.center, center);
       gl.uniform1f(u.fine, muted ? 1 : 0);
@@ -516,12 +543,19 @@ export default function GrainFlowBackground({ poster, className = "", style = {}
         const inside = cur.has && cur.x >= 0 && cur.x <= 1 && cur.y >= 0 && cur.y <= 1;
         if (rep.p < 0.01 && inside) { rep.x = cur.x; rep.y = cur.y; }
         const fol = R.follow ?? 0.25;
+        // dirección del gesto (lo que el cursor le lleva de ventaja al centro de la repulsión), suavizada y con tope
+        let vx = (cur.x - rep.x), vy = (cur.y - rep.y);
+        const vl = Math.hypot(vx, vy), vmax = 0.06;
+        if (vl > vmax) { vx *= vmax / vl; vy *= vmax / vl; }
+        rep.vx = (rep.vx || 0) + (vx - (rep.vx || 0)) * 0.2;
+        rep.vy = (rep.vy || 0) + (vy - (rep.vy || 0)) * 0.2;
         rep.x += (cur.x - rep.x) * fol;
         rep.y += (cur.y - rep.y) * fol;
         rep.p += ((inside ? 1 : 0) - rep.p) * (R.fade ?? 0.12);
         gl.uniform4f(u.lp, R.trailPush ?? 1, R.scatter ?? 1, R.wind ?? 1, R.dropout ?? 1);
         gl.uniform4f(u.rep, rep.x, rep.y, R.radius ?? 0.28, R.strength ?? 0.55);
         gl.uniform4f(u.rep2, R.hole ?? 0.6, rep.p, R.rim ?? 0.5, R.grain ?? 0.6);
+        gl.uniform2f(u.repV, rep.vx * rep.p, rep.vy * rep.p);
       }
       gl.uniform1f(u.gray, LV.gray ?? gray);
       const SH = { ...(shape || {}), ...LV };

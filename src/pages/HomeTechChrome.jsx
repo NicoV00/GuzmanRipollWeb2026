@@ -392,14 +392,14 @@ const FootLink = ({ to, href, children }) =>
     </Link>
   );
 
-export function TechFooter() {
+export function TechFooter({ onShader = false } = {}) {
   const reduce = useReducedMotion();
   const markRef = useRef(null);
   const markIn = useInView(markRef, { once: true, margin: "0px 0px -10% 0px" });
   const word = "Guzmán Ripoll";
 
   return (
-    <footer className="tf">
+    <footer className={onShader ? "tf tf--shader" : "tf"}>
       <div className="tl-wrap">
         <div className="tf__cols">
           {FOOT_COLS.map((c) => (

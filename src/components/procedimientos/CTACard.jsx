@@ -11,7 +11,7 @@ gsap.registerPlugin(ScrollTrigger);
 /* Valores del fondo y del logo de arena (se afinan en /logo-lab) */
 export const CTA_SAND = {
   // fondo: azul noche del branding (poco gris), una sola onda grande que avanza como impulso
-  level: 0.3, gray: 0.2, freq: 0.3, warp: 1.8, flow: 5,
+  level: 0.45, gray: 0, freq: 0.3, warp: 1.8, flow: 5,   // más luz y azul (antes 0.3 + gris: se veía casi negro)
   // logo
   amount: 0.8,
   // estela del cursor sobre el logo
@@ -90,9 +90,9 @@ export default function CTACard({
           textDecoration: "none",
           color: "white",
           boxShadow: "0 20px 40px -10px rgba(11, 21, 40, 0.4)",
-          minHeight: { xs: "240px", md: "180px" },
+          minHeight: { xs: "300px", md: "280px" },
           px: { xs: 4, md: 10 },
-          py: { xs: 4, md: 5 },
+          py: { xs: 6, md: 8 },
           textAlign: { xs: "center", md: "left" },
         }}
       >

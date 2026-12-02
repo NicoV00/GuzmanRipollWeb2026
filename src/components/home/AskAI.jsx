@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Box } from "@mui/material";
 import { ArrowUpRight, Sparkles } from "lucide-react";
+import GrainFlowBackground from "../UI/GrainFlowBackground";
+import "../UI/GlassButton.css";
 import { attributionParams, procedureFromPath, trackEvent } from "../../lib/ga4";
 
 /* "Preguntale a tu IA": arma un prompt con contexto (llms.txt del sitio) y lo abre en el
@@ -61,10 +63,14 @@ export default function AskAI({ procedimiento }) {
 
   /* Mismo bloque que el look frame: caja gris con borde fino, campo blanco y botones chicos */
   return (
-    <Box sx={{ textAlign: "left", mt: { xs: "32px", md: "40px" }, maxWidth: 420, p: "6px", borderRadius: "14px", bgcolor: "#f5f6f8", boxShadow: "0 0 0 1px rgba(16,26,59,0.07)", fontFamily: font }}>
+    <Box className="glass-soft" sx={{ textAlign: "left", mt: { xs: "32px", md: "40px" }, maxWidth: 420, p: "6px", borderRadius: "14px", fontFamily: font }}>
       <Box sx={{ display: "flex", gap: "12px", alignItems: "flex-start", p: "12px 12px 14px" }}>
-        <Box component="span" sx={{ flex: "0 0 auto", width: 28, height: 28, display: "grid", placeItems: "center", borderRadius: "8px", color: "#fff", background: "linear-gradient(135deg, #1b2a7a, #2b64f8 60%, #1f8fd6)" }}>
-          <Sparkles size={14} strokeWidth={1.8} />
+        <Box component="span" sx={{ position: "relative", flex: "0 0 auto", width: 28, height: 28, display: "grid", placeItems: "center", borderRadius: "8px", overflow: "hidden", isolation: "isolate", color: "#fff", backgroundColor: "#1b2a5a", boxShadow: "inset 0 0 0 0.5px rgba(255,255,255,0.35), 0 1px 2px rgba(16,26,59,0.25)" }}>
+          {/* el shader de la home en miniatura, más metálico: luz alta y poco color */}
+          <Box aria-hidden="true" sx={{ position: "absolute", inset: 0, zIndex: -1, filter: "contrast(1.15)" }}>
+            <GrainFlowBackground level={1} gray={0.55} timeOffset={31} />
+          </Box>
+          <Sparkles size={14} strokeWidth={1.8} style={{ filter: "drop-shadow(0 0 2px rgba(3,10,25,0.6))" }} />
         </Box>
         <Box>
           <Box component="strong" sx={{ display: "block", fontSize: "14px", fontWeight: 500, color: ink, letterSpacing: "-0.01em" }}>
@@ -102,8 +108,9 @@ export default function AskAI({ procedimiento }) {
             rel="noopener noreferrer"
             sx={{
               display: "inline-flex", alignItems: "center", gap: "4px", height: 30, px: "10px", borderRadius: "6px",
-              font: `500 12.5px/1 ${font}`, color: ink, textDecoration: "none", bgcolor: "#fff",
-              boxShadow: "0 0 0 1px rgba(16,26,59,0.1), 0 1px 2px rgba(16,26,59,0.06)",
+              font: `500 12.5px/1 ${font}`, color: ink, textDecoration: "none", bgcolor: "rgba(255,255,255,0.55)",
+              WebkitBackdropFilter: "blur(12px)", backdropFilter: "blur(12px)",
+              boxShadow: "0 0 0 0.5px rgba(16,26,59,0.12), inset 1px 1px 0 rgba(255,255,255,0.9), 0 1px 2px rgba(16,26,59,0.06)",
               transition: "background-color 160ms ease-out, transform 160ms ease-out",
               "& svg": { color: "#9497a8", transition: "transform 200ms cubic-bezier(0.23,1,0.32,1), color 200ms ease-out" },
               "&:active": { transform: "scale(0.97)" },

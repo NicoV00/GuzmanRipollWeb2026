@@ -9,7 +9,7 @@ export const procedures = [
     name: "CIRUGIA MAMARIA",
     to: procedimientoPath("01"),
     subtitle: "Aumento, mastopexia y reconstrucción",
-    image: "/images/bias.webp", // foto plana (sin el círculo dibujado)
+    image: "/images/mama.webp", // foto plana (sin el círculo dibujado)
     col: { xs: "auto", md: "1 / 5" },
     row: 1,
     height: { xs: "290px", sm: "330px", md: "50%" },

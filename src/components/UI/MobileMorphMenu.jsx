@@ -63,7 +63,7 @@ export default function MobileMorphMenu({ open, origin, links, subLinks, onClose
       right: 8,
       width,
       height: contentH,
-      borderRadius: 14,
+      borderRadius: 4,
       opacity: 1,
       transition: reduce
         ? { duration: 0.18 }
@@ -143,7 +143,7 @@ export default function MobileMorphMenu({ open, origin, links, subLinks, onClose
         >
           <motion.div className="mm-head" variants={item}>
             <Link to="/" className="mm-logo" onClick={onNavigate} aria-label="Inicio">
-              <img src="/images/GR_9_Isologo.png" alt="Guzmán Ripoll" />
+              <img src="/images/GR_9_Isologo_Blanco.png" alt="Guzmán Ripoll" />
             </Link>
             <button ref={closeRef} type="button" className="mm-close" onClick={onClose} aria-label="Cerrar menú">
               <X size={20} strokeWidth={2.1} />

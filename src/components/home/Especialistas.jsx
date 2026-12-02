@@ -42,7 +42,7 @@ export default function Especialistas() {
       <Box sx={{ flex: { md: "1 1 0" }, position: "relative", overflow: "hidden", height: { xs: "62vh", md: "auto" } }}>
         <Box
           component="img"
-          src="/images/mama.webp"
+          src="/images/bias.webp"
           alt="Cirugía mamaria"
           loading="lazy"
           decoding="async"
@@ -64,7 +64,7 @@ export default function Especialistas() {
           flexDirection: "column",
           justifyContent: "space-between",
           gap: { xs: "72px", md: "96px" },
-          px: { xs: "24px", md: "48px", lg: "56px" },
+          px: { xs: "16px", md: "48px", lg: "56px" },
           py: { xs: "40px", md: "48px", lg: "56px" },
         }}
       >
@@ -73,12 +73,10 @@ export default function Especialistas() {
         </Box>
 
         {/* Fila de etiquetas, como un índice */}
-        <Box sx={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1.4fr)", columnGap: "24px", borderTop: `1px solid ${RULE}`, pt: "16px" }}>
-          <Typography sx={{ ...label, color: WHITE }}>
-            <Box component="span" sx={{ color: FAINT, mr: "10px", fontVariantNumeric: "tabular-nums" }}>/03</Box>
-            Especialidad
-          </Typography>
-          <Typography sx={{ ...label, color: MUTED }}>
+        <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", columnGap: "24px", rowGap: "20px", borderTop: `1px solid ${RULE}`, pt: "16px" }}>
+          <Typography sx={{ ...label, fontSize: { xs: "16px", md: "18px" }, fontWeight: 600, color: WHITE, textAlign: "left", fontVariantNumeric: "tabular-nums" }}>/03</Typography>
+          <Typography sx={{ ...label, fontSize: { xs: "16px", md: "18px" }, fontWeight: 600, color: WHITE, textAlign: "right" }}>Especialidad</Typography>
+          <Typography sx={{ ...label, color: MUTED, gridColumn: { xs: "1 / -1", md: "2" } }}>
             Historia clínica, simulación 3D y técnicas de vanguardia en cada paso.
           </Typography>
         </Box>

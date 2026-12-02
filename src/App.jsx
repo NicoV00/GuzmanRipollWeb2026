@@ -14,6 +14,7 @@ const ProcedimientoDetalle = lazy(() => import("./pages/ProcedimientoDetalle"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const GlassLab = lazy(() => import("./pages/GlassLab"));
 const LogoLab = lazy(() => import("./pages/LogoLab"));
+const FooterLab = lazy(() => import("./pages/FooterLab"));
 const GlassTune = lazy(() => import("./pages/GlassTune"));
 const PoliticaPrivacidad = lazy(() => import("./pages/PoliticaPrivacidad"));
 const ProcesamientoDatos = lazy(() => import("./pages/ProcesamientoDatos"));
@@ -164,6 +165,7 @@ function AppShell({ toggleTheme }) {
             <Route path="/research" element={<Research />} /> */}
             <Route path="/glass-lab" element={<GlassLab />} />
             <Route path="/logo-lab" element={<LogoLab />} />
+            <Route path="/footer-lab" element={<FooterLab />} />
             <Route path="/glass-lab/tune" element={<GlassTune />} />
             <Route path="/contacto" element={<ContactSection />} />
             <Route path="/preguntas" element={<Preguntas />} />

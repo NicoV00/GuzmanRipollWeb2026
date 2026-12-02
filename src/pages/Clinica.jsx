@@ -126,11 +126,13 @@ export default function Clinica({ id }) {
             variant="h1"
             sx={{
               fontFamily: "Poppins, sans-serif",
-              fontSize: { xs: "36px", md: "76px" },
+              // misma escala que la frase grande de la home (hero y "Clínica")
+              fontSize: { xs: "clamp(25px, 6.8vw, 30px)", sm: "34px", md: "clamp(36px, 3.9vw, 72px)" },
               fontWeight: 500,
-              lineHeight: 1.1,
+              lineHeight: { xs: 1.08, md: 1.0 },
               mb: { xs: "40px", md: "40px" },
               letterSpacing: "-0.04em",
+              textWrap: "pretty",
               maxWidth: "1100px",
               textAlign: "left",
               opacity: 0,
@@ -157,9 +159,12 @@ export default function Clinica({ id }) {
             >
               <Typography sx={{
                 fontFamily: "Poppins, sans-serif",
-                fontSize: { xs: "18px", md: "24px" },
-                lineHeight: 1.3,
-                color: "#000",
+                // mismo texto secundario que la home
+                fontSize: { xs: "clamp(20px, 5.5vw, 25px)", md: "18px", lg: "20px" },
+                lineHeight: { xs: 1.3, md: 1.4 },
+                letterSpacing: "-0.01em",
+                textWrap: "pretty",
+                color: "#26262b",
                 fontWeight: 500,
                 textAlign: "left",
                 maxWidth: { md: "520px" }
