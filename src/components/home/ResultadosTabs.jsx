@@ -122,7 +122,7 @@ export default function ResultadosTabs({ variant = "classic", infos } = {}) {
       {/* Fondo: el shader del hero en versión apagada (menos luz, trama más fina, mismo grano) */}
       {!tech && (
         <Box aria-hidden="true" sx={{ position: "absolute", inset: 0, zIndex: 0, pointerEvents: "none" }}>
-          <GrainFlowBackground muted timeOffset={24} desktopOnly />
+          <GrainFlowBackground muted timeOffset={24} />
         </Box>
       )}
       <Box

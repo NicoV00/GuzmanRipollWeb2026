@@ -78,8 +78,9 @@ export const PurposeSection = () => {
                     fontFamily: "Poppins, sans-serif",
                     fontSize: { xs: "clamp(25px, 6.8vw, 30px)", sm: "34px", md: "clamp(36px, 3.9vw, 72px)" },
                     fontWeight: 500,
-                    lineHeight: { xs: 1.08, md: 1.0 },
+                    lineHeight: { xs: 1.1, md: 1.08 },
                     letterSpacing: "-0.04em",
+                    pb: "0.14em",   // la "g" de la última línea no se corta (el contenedor recorta lo que sobresale)
                     color: "black",
                     textAlign: "left",
                     overflow: "hidden"

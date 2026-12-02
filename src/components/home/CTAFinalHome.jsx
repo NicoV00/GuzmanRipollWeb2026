@@ -83,7 +83,7 @@ export default function CTAFinalHome() {
       >
         {/* El shader del hero (no el video): sombra al centro para que el titular se lea */}
         <Box sx={{ position: "absolute", inset: 0, zIndex: 0 }}>
-          <GrainFlowBackground muted level={0.3} center={0.6} timeOffset={41} desktopOnly />
+          <GrainFlowBackground muted level={0.3} center={0.6} timeOffset={41} />
         </Box>
 
         <CornerMark position={{ top: "18px", left: "18px" }} />

@@ -69,7 +69,7 @@ export default function Especialistas() {
         }}
       >
         <Box aria-hidden="true" sx={{ position: "absolute", inset: 0, zIndex: -1, pointerEvents: "none" }}>
-          <GrainFlowBackground muted timeOffset={63} desktopOnly />
+          <GrainFlowBackground muted timeOffset={63} />
         </Box>
 
         {/* Fila de etiquetas, como un índice */}

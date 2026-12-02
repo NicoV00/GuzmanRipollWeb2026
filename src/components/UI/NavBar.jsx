@@ -1,5 +1,6 @@
 import React from "react"
 import { useState, useEffect, useRef, useCallback } from "react"
+import "./GlassButton.css"
 import { useLocation, Link } from "react-router-dom"
 import { useLenis } from "lenis/dist/lenis-react"
 import { Box, useMediaQuery } from "@mui/material"
@@ -46,6 +47,17 @@ export default function NavBar() {
     return () => { window.removeEventListener('scroll', check); window.removeEventListener('resize', check); clearInterval(id) }
   }, [])
   const navCase = navOnDark ? 'uppercase' : 'none'
+  /* Variante de prueba ?nav=chips (se recuerda en la pestaña; ?nav=classic vuelve): links como fichas de
+     vidrio (gris sobre oscuro, esmerilado blanco sobre claro) y la activa en ficha sólida */
+  const [navChips] = useState(() => {
+    if (typeof window === 'undefined') return false
+    const q = new URLSearchParams(window.location.search).get('nav')
+    try {
+      if (q === 'chips') sessionStorage.setItem('gr-nav', 'chips')
+      if (q === 'classic') sessionStorage.removeItem('gr-nav')
+      return sessionStorage.getItem('gr-nav') === 'chips'
+    } catch { return q === 'chips' }
+  })
   const menuBtnRef = useRef(null)
   const [menuOrigin, setMenuOrigin] = useState(null)
   const location = useLocation()
@@ -205,8 +217,10 @@ export default function NavBar() {
     backgroundColor: 'transparent',
     // Over the hero the bar is plain solid white (difference turned it grey on the light bands of
     // the shader); below the hero it inverts against the page as before.
-    mixBlendMode: ((isMenuOpen && isMobile) || isInHero) ? 'normal' : 'difference',
-    color: 'white'
+    // con fichas de vidrio no puede ir en "difference" (invertiría el vidrio): el color sale del fondo detectado
+    mixBlendMode: (navChips || (isMenuOpen && isMobile) || isInHero) ? 'normal' : 'difference',
+    color: navChips && !navOnDark ? '#0b0b0f' : 'white',
+    transition: 'color 200ms ease-out'
   }
 
   useEffect(() => {
@@ -275,7 +289,8 @@ export default function NavBar() {
                   maxHeight: isMobile ? '40px' : (isInHero ? '68px' : '43px'),
                   transform: isInHero && !isMobile ? 'translateY(-5px)' : undefined,
                   opacity: (isMenuOpen && isMobile) ? 0 : 1,
-                  transition: 'opacity 0.2s ease, max-height 0.2s ease'
+                  filter: navChips && !navOnDark ? 'invert(1)' : undefined,
+                  transition: 'opacity 0.2s ease, max-height 0.2s ease, filter 0.2s ease'
                 }}
               />
             </Link>
@@ -295,7 +310,7 @@ export default function NavBar() {
             <div ref={navRef} style={{
               position: 'relative',
               display: 'flex',
-              gap: '24px',
+              gap: navChips ? '6px' : '24px',
               alignItems: 'center'
             }}>
               {menuLinks.map((link, index) => {
@@ -309,7 +324,25 @@ export default function NavBar() {
                       to={link.path}
                       data-link={link.name}
                       onClick={(e) => onNavClick(e, link.path)}
-                      style={{
+                      className={navChips && !isActive ? (navOnDark ? 'glass-btn' : 'glass-soft') : undefined}
+                      style={navChips ? {
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        height: '34px',
+                        padding: '0 12px',
+                        borderRadius: '6px',
+                        textDecoration: 'none',
+                        fontFamily: "'Poppins', sans-serif",
+                        fontWeight: '600',
+                        fontSize: '15px',
+                        lineHeight: 1,
+                        letterSpacing: '-0.01em',
+                        textTransform: 'none',
+                        color: isActive ? (navOnDark ? '#0b0b0f' : '#fff') : (navOnDark ? '#fff' : '#0b0b0f'),
+                        background: isActive ? (navOnDark ? '#fff' : '#0b0b0f') : undefined,
+                        boxShadow: isActive ? '0 1px 2px rgba(0,0,0,0.2), 0 8px 20px -12px rgba(0,0,0,0.4)' : undefined,
+                        transition: 'background-color 200ms ease-out, color 200ms ease-out, transform 160ms ease-out',
+                      } : {
                         color: 'inherit',
                         textDecoration: 'none',
                         position: 'relative',
@@ -324,10 +357,10 @@ export default function NavBar() {
                         opacity: opacity
                       }}
                       onMouseEnter={(e) => {
-                        e.target.style.opacity = '1';
+                        if (!navChips) e.target.style.opacity = '1';
                       }}
                       onMouseLeave={(e) => {
-                        e.target.style.opacity = opacity;
+                        if (!navChips) e.target.style.opacity = opacity;
                       }}
                     >
                       {link.name}
@@ -355,12 +388,12 @@ export default function NavBar() {
             fontSize: '18px',
             fontWeight: '600',
           }}>
-            <Box component="span" sx={{ color: isInHero ? '#fff' : 'rgba(255, 255, 255, 0.6)' }}>
+            <Box component="span" sx={{ color: navChips && !navOnDark ? 'rgba(11, 11, 15, 0.5)' : (isInHero ? '#fff' : 'rgba(255, 255, 255, 0.6)') }}>
               {timeParts.hour}
               <Box component="span" sx={{ animation: 'blinkColon 1s infinite', display: 'inline-block', margin: '0 2px' }}>:</Box>
               {timeParts.minute}
             </Box>
-            <Box component="span" sx={{ color: 'white' }}>
+            <Box component="span" sx={{ color: navChips && !navOnDark ? '#0b0b0f' : 'white' }}>
               Punta del Este, UY
             </Box>
           </Box>

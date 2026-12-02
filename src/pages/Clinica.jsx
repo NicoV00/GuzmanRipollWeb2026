@@ -82,14 +82,16 @@ export default function Clinica({ id }) {
     { src: '/images/alam-logo.webp', alt: 'ALAM — Asociación Latinoamericana de Microcirugía', size: 78 },
   ];
 
+  /* Grano fino y fijo como el del shader (mismo carácter de arena) + un velo azul noche muy suave:
+     lleva la foto hacia la estética del resto del sitio sin que se note como filtro */
   const imageGrainSx = {
     position: "absolute",
     inset: 0,
     pointerEvents: "none",
-    opacity: 0.13,
-    mixBlendMode: "multiply",
-    backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.45'/%3E%3C/svg%3E")`,
-    backgroundSize: "140px 140px",
+    backgroundImage: `linear-gradient(180deg, rgba(3, 10, 25, 0.06), rgba(3, 10, 25, 0.12)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")`,
+    backgroundSize: "100% 100%, 160px 160px",
+    mixBlendMode: "overlay",
+    opacity: 0.32,
   };
 
   return (
@@ -127,9 +129,10 @@ export default function Clinica({ id }) {
             sx={{
               fontFamily: "Poppins, sans-serif",
               // misma escala que la frase grande de la home (hero y "Clínica")
-              fontSize: { xs: "clamp(25px, 6.8vw, 30px)", sm: "34px", md: "clamp(36px, 3.9vw, 72px)" },
-              fontWeight: 500,
-              lineHeight: { xs: 1.08, md: 1.0 },
+              // teléfono: más grande y con más peso para que la frase tenga presencia
+              fontSize: { xs: "clamp(32px, 9.4vw, 40px)", sm: "38px", md: "clamp(36px, 3.9vw, 72px)" },
+              fontWeight: { xs: 600, md: 500 },   // escritorio igual que la home
+              lineHeight: { xs: 1.1, md: 1.08 },   // 1.0 hacía que la "g" tocara la línea de abajo
               mb: { xs: "40px", md: "40px" },
               letterSpacing: "-0.04em",
               textWrap: "pretty",
@@ -157,7 +160,9 @@ export default function Clinica({ id }) {
                 order: { xs: 2, md: 0 }, // Subtext last on mobile
               }}
             >
-              <Typography sx={{
+              <Typography component="div" sx={{
+                "& p": { m: 0 },
+                "& p + p": { mt: "1em" },
                 fontFamily: "Poppins, sans-serif",
                 // mismo texto secundario que la home
                 fontSize: { xs: "clamp(20px, 5.5vw, 25px)", md: "18px", lg: "20px" },
@@ -169,9 +174,13 @@ export default function Clinica({ id }) {
                 textAlign: "left",
                 maxWidth: { md: "520px" }
               }}>
-                Como expertos en cirugía mamaria, ofrecemos tratamientos personalizados que combinan
-                precisión tecnológica con un cuidado humano excepcional. Trabajamos con planificación cuidadosa y atención al detalle en cada etapa.
-                Creamos un entorno cómodo, profesional y serio, con contención y orientación constante desde la primera consulta hasta el postoperatorio.
+                <p>
+                  Como expertos en cirugía mamaria, ofrecemos tratamientos personalizados que combinan
+                  precisión tecnológica con un cuidado humano excepcional. Trabajamos con planificación cuidadosa y atención al detalle en cada etapa.
+                </p>
+                <p>
+                  Creamos un entorno cómodo, profesional y serio, con contención y orientación constante desde la primera consulta hasta el postoperatorio.
+                </p>
               </Typography>
             </Box>
 
@@ -186,7 +195,7 @@ export default function Clinica({ id }) {
             >
               <Box sx={{
                 width: "100%",
-                height: { xs: "400px", md: "800px" }, // Reduced height as requested
+                height: { xs: "380px", md: "740px" },
                 overflow: "hidden",
                 borderRadius: "2px",
                 position: "relative"

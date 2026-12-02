@@ -55,7 +55,13 @@ void main() {
   vec2 nv = vec2(fbm(np + vec2(0.0, u_time * 0.08)), fbm(np + vec2(13.7, 4.2) - vec2(u_time * 0.08, 0.0)));
   vec2 dir = (nv - 0.5) * 2.4;
   float sp = mix(0.3, 1.2, nv.x);
-  vec2 q = uv + dir * sp * 0.4 * o;
+  // la estela envejece en humo: cuanto más vieja (más tenue), más la arrastra y la ondula una turbulencia
+  // fina, así el trazo deja de ser una línea recta y se abre en volutas al irse
+  float m0 = texture2D(u_prev, uv).r;
+  vec2 tp = uv * vec2(u_aspect, 1.0) * 7.0;
+  vec2 tw = vec2(fbm(tp + vec2(u_time * 0.55, 1.3)), fbm(tp + vec2(5.1, -u_time * 0.5))) - 0.5;
+  float age = 1.0 - smoothstep(0.15, 0.85, m0);   // 0 recién estampada · 1 casi apagada
+  vec2 q = uv + dir * sp * 0.4 * o + tw * mix(0.6, 3.2, age) * o;
   float m = texture2D(u_prev, q).r;
   float g = max(max(texture2D(u_prev, q + vec2(o.x, 0.0)).r, texture2D(u_prev, q - vec2(o.x, 0.0)).r),
                 max(texture2D(u_prev, q + vec2(0.0, o.y)).r, texture2D(u_prev, q - vec2(0.0, o.y)).r));
@@ -64,6 +70,10 @@ void main() {
   // intensidad (g * k < g), así el borde se diluye solo y nunca llena la pantalla
   float k = mix(0.86, 0.955, hs);
   float v = max(m, g * k);
+  // difuminado: lo viejo se promedia con sus vecinos (se ablanda y se esfuma), lo nuevo mantiene el trazo
+  float avg = (m + texture2D(u_prev, q + vec2(o.x, o.y)).r + texture2D(u_prev, q - vec2(o.x, o.y)).r
+             + texture2D(u_prev, q + vec2(o.x, -o.y)).r + texture2D(u_prev, q - vec2(o.x, -o.y)).r) * 0.2;
+  v = mix(v, max(avg * 1.04, m * 0.97), 0.55 * age);
   // el -0.006 garantiza que llegue a cero (en 8 bits los restos chicos redondean hacia arriba y no mueren)
   // nunca crece en promedio: siempre termina de apagarse aunque se mueva mucho el cursor
   v = max(v * 0.995 * mix(0.965, 1.0, hs) - 0.001, 0.0);
@@ -308,7 +318,8 @@ void main() {
   // En las luces vuelve a ser parejo.
   float hn = hash(fc + u_grainSeed * 61.7);
   float skewAmt = 1.0 - 0.75 * smoothstep(0.55, 0.9, L);
-  float n = mix(hn - 0.5, (hn * hn - 0.3333) * 0.97, skewAmt);   // 0.97: misma dispersión que el ruido parejo
+  // granos más separados: más píxeles quedan en la base y los destellos claros aparecen sueltos (cúbico)
+  float n = mix(hn - 0.5, (hn * hn * hn - 0.25) * 1.12, skewAmt);
   // Curva ajustada a 5 puntos medidos en la referencia (desvío del grano por nivel de luz)
   float amp = (0.12 + 1.05 * L - 0.35 * L * L) * (0.94 - 0.21 * exp(-pow((L - 0.27) / 0.14, 2.0)));
   // los destellos se juntan en los nudos del tejido y entre nudos queda más oscuro (como la referencia)
@@ -445,7 +456,9 @@ export default function GrainFlowBackground({ poster, className = "", style = {}
     let targets = [];
 
     const resize = () => {
-      const w = Math.min(canvas.clientWidth, 1920);
+      // canvas chicos (íconos): se dibujan a la densidad real de la pantalla para que el grano tenga definición
+      const dpr = canvas.clientWidth < 240 ? Math.min(window.devicePixelRatio || 1, 3) * 2 : 1;
+      const w = Math.min(Math.round(canvas.clientWidth * dpr), 1920);
       const h = Math.round(canvas.clientHeight * (w / Math.max(canvas.clientWidth, 1)));
       // targets vacío también: en StrictMode el segundo montaje encuentra el canvas ya dimensionado
       if (canvas.width !== w || canvas.height !== h || !targets.length) {

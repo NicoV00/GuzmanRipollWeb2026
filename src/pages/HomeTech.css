@@ -534,6 +534,3 @@ html.tl-mode::-webkit-scrollbar-thumb, html.tl-mode body::-webkit-scrollbar-thum
 .tf--shader .tf__guide { --line: rgba(245, 247, 251, 0.14) !important; }
 .tf--shader::before { background: rgba(245, 247, 251, 0.14) !important; }
 
-/* firma un poco más visible */
-.tl-home-foot .tf__word { -webkit-text-stroke-color: #c8cad1; }
-.tl-home-foot .tf__iso { opacity: 0.22; }
