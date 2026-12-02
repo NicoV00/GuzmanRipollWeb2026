@@ -1,9 +1,58 @@
 import React, { useState, useRef, useEffect } from 'react';
+import ReviewSummary from "./ReviewSummary";
 import { Box, Typography } from '@mui/material';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-gsap.registerPlugin(ScrollTrigger);
+
+// Card de testimonio: la cita y el autor dentro de la card, radio corto y borde fino.
+function TestimonioCard({ testimonio }) {
+  return (
+    <Box
+      sx={{
+        height: '100%',
+        boxSizing: 'border-box',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        textAlign: 'left',
+        /* sin altura mínima: la card mide lo que su texto (las del carrusel igualan
+           al más alto); un poco más de aire arriba que abajo */
+        p: { xs: '30px 24px 22px', md: '32px 28px 24px' },
+        borderRadius: '8px',
+        /* gris frío (no crema): degradé suave de arriba a abajo, sin borde dibujado */
+        background: 'linear-gradient(180deg, #F2F3F6 0%, #E9EBEF 100%)',
+        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.7), 0 0 0 1px rgba(15,23,42,0.03)',
+        transition: 'box-shadow 200ms ease-out',
+        '@media (hover: hover) and (pointer: fine)': {
+          '&:hover': { boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.7), 0 0 0 1px rgba(15,23,42,0.06), 0 8px 24px -16px rgba(15,23,42,0.25)' },
+        },
+      }}
+    >
+      <Box
+        component="p"
+        sx={{
+          m: 0,
+          fontFamily: 'Poppins',
+          fontSize: { xs: '17px', md: '17.5px' },
+          fontWeight: 500,
+          lineHeight: 1.5,
+          letterSpacing: '-0.012em',
+          color: '#1C1C21',
+        }}
+      >
+        “{testimonio.testimonio}”
+      </Box>
+
+      <Box sx={{ mt: '24px', pt: '14px', borderTop: '1px solid rgba(15,23,42,0.06)' }}>
+        <Box sx={{ fontFamily: 'Poppins', fontSize: '15px', fontWeight: 500, color: '#111827', lineHeight: 1.3 }}>
+          {testimonio.author}
+        </Box>
+        <Box sx={{ fontFamily: 'Poppins', fontSize: '13px', color: '#6B7280', mt: '2px' }}>
+          Paciente
+        </Box>
+      </Box>
+    </Box>
+  );
+}
 
 const TestimoniosCarousel = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -15,75 +64,10 @@ const TestimoniosCarousel = () => {
   const [cardsToShow, setCardsToShow] = useState(3);
   const sectionRef = useRef(null);
   const isMobile = window.innerWidth < 768;
+  const sidePad = isMobile ? 20 : 70;
 
-  // GSAP Animation setup
-  useEffect(() => {
-    if (!sectionRef.current) return;
-
-    const ctx = gsap.context(() => {
-      // Animate header
-      gsap.fromTo(".testimonios-header", 
-        { 
-          opacity: 0, 
-          y: 50 
-        },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 1,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: ".testimonios-header",
-            start: "top 80%",
-            end: "bottom 60%",
-            toggleActions: "play none none reverse"
-          }
-        }
-      );
-
-      // Animate carousel
-      gsap.fromTo(".testimonios-carousel", 
-        { 
-          opacity: 0, 
-          y: 60 
-        },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 1.2,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: ".testimonios-carousel",
-            start: "top 85%",
-            end: "bottom 60%",
-            toggleActions: "play none none reverse"
-          }
-        }
-      );
-
-      // Animate progress bar
-      gsap.fromTo(".testimonios-progress", 
-        { 
-          opacity: 0, 
-          y: 30 
-        },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.8,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: ".testimonios-progress",
-            start: "top 90%",
-            end: "bottom 60%",
-            toggleActions: "play none none reverse"
-          }
-        }
-      );
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, []);
+  /* La entrada la hace <ScrollReveal> en Home: el GSAP con ScrollTrigger calculaba posiciones
+     antes de que cargara el contenido de arriba y en teléfono dejaba el carrusel invisible. */
 
   const testimonios = [
     {
@@ -218,7 +202,9 @@ const TestimoniosCarousel = () => {
   // Calculate the transform value
   const getTransformValue = () => {
     if (!containerRef.current) return 0;
-    const containerWidth = containerRef.current.offsetWidth;
+    // El contenedor sale hasta el borde de la pantalla (margen negativo + padding):
+    // las cards se miden contra el ancho útil, sin ese padding.
+    const containerWidth = containerRef.current.clientWidth - 2 * sidePad;
     // En móvil, el ancho de cada card incluye el margin de 16px
     const cardWidth = isMobile ? containerWidth + 16 : containerWidth / cardsToShow;
     // Calculate the desired offset based on currentIndex and drag
@@ -244,6 +230,7 @@ const TestimoniosCarousel = () => {
   return (
     <Box
       ref={sectionRef}
+      id="testimonios-home"
       sx={{
         padding: { xs: '80px 0 40px 0', md: '80px 0' },
         width: '100%',
@@ -284,33 +271,23 @@ const TestimoniosCarousel = () => {
             </Typography>
           </Box>
           <Typography
-            color="#1F2937"
-            fontFamily={'Poppins'}
-            fontSize={{ xs: '45px', md: '45px', xl: '70px' }}
-            sx={{ 
-              width: '100%', 
-              lineHeight: { xs: '1.2', md: '1.1' },
-              letterSpacing: { xs: '-0.5px', md: '-1px' },
+            component="h2"
+            sx={{
+              fontFamily: 'Poppins',
+              fontSize: { xs: 'clamp(30px, 8.4vw, 36px)', md: '44px', xl: '58px' },
+              lineHeight: 1.08,
+              letterSpacing: { xs: '-1px', md: '-2px' },
               fontWeight: 400,
-              marginBottom: '16px'
+              color: '#1F2937',
+              marginBottom: '16px',
             }}
           >
-            <Typography 
-              component="span" 
-              fontFamily={'Poppins'} 
-              fontSize={{ xs: '45px', md: '45px', xl: '70px' }} 
-              sx={{ 
-                color: 'textAccent', 
-                letterSpacing: { xs: '-0.5px', md: '-1px' },
-                fontWeight: 400
-              }}
-            >
-              Confianza {" "}
-            </Typography>
-            en cada proceso
+            Confianza en
+            <Box component="span" sx={{ display: 'block', color: 'textAccent' }}>
+              cada proceso
+            </Box>
           </Typography>
-       
-          
+
           <Typography sx={{ 
             width: '100%', 
             fontSize: { xs: '16px', md: '18px' },
@@ -321,16 +298,21 @@ const TestimoniosCarousel = () => {
           }}>
             Cercanía y profesionalismo en cada etapa.
           </Typography>
+
+          <ReviewSummary />
         </Box>
 
         {/* Carousel Container */}
         <div className="testimonios-carousel" style={{ position: 'relative', marginBottom: '48px' }}>
           <div 
             ref={containerRef}
-            style={{ 
+            style={{
               overflow: 'hidden',
               position: 'relative',
-              width: '100%'
+              /* full-bleed: al deslizar, las cards llegan al borde de la pantalla en vez de cortarse en el margen */
+              marginInline: -sidePad,
+              paddingInline: sidePad,
+              boxSizing: 'content-box',
             }}
             onMouseDown={handleMouseDown}
             onMouseMove={handleMouseMove}
@@ -358,73 +340,12 @@ const TestimoniosCarousel = () => {
                   style={{
                     width: isMobile ? '100%' : `${100 / cardsToShow}%`,
                     flex: 'none',
-                    minHeight: '310px',
                     padding: isMobile ? '0' : '0 12px',
                     boxSizing: 'border-box',
                     marginRight: isMobile && index < testimonios.length - 1 ? '16px' : '0'
                   }}
                 >
-                  <div
-                    style={{
-                      height: 'auto',
-                      minHeight: window.innerWidth < 768 ? '340px' : '280px',
-                      borderRadius: '16px',
-                      padding: window.innerWidth < 768 ? '28px' : '32px',
-                      display: 'flex',
-                      textAlign: 'left',
-                      flexDirection: 'column',
-                      justifyContent: 'center',
-                      backgroundColor: '#EBEDEF',
-                      boxShadow: '0 2px 10px rgba(0, 0, 0, 0.05)',
-                      transition: 'all 0.3s ease',
-                      position: 'relative',
-                      border: '1px solid rgba(229, 231, 235, 0.3)',
-                      maxWidth: isMobile ? 'none' : '500px',
-                      width: '100%',
-                      maxHeight: window.innerWidth < 768 ? 'none' : '280px',
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.transform = 'translateY(-2px)';
-                      e.currentTarget.style.boxShadow = '0 8px 25px rgba(0, 0, 0, 0.08)';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.transform = 'translateY(0)';
-                      e.currentTarget.style.boxShadow = '0 2px 10px rgba(0, 0, 0, 0.05)';
-                    }}
-                  >
-                    {/* Quote */}
-                    <div style={{ marginBottom: '24px' }}>
-                      <p style={{
-                        fontSize: window.innerWidth < 768 ? '16px' : '16px',
-                        color: '#374151',
-                        lineHeight: '1.7',
-                        margin: 0,
-                        fontFamily: 'Poppins',
-                        fontWeight: 400,
-                        letterSpacing: '0.01em'
-                      }}>
-                        "{testimonio.testimonio}"
-                      </p>
-                    </div>
-                    
-                    {/* Author */}
-                    <div style={{ 
-                      textAlign: 'left',
-                      borderTop: '1px solid #F3F4F6',
-                      paddingTop: '20px'
-                    }}>
-                      <p style={{ 
-                        fontWeight: '500',
-                        fontSize: window.innerWidth < 768 ? '14px' : '15px',
-                        color: '#75909F',
-                        margin: 0,
-                        fontFamily: 'Poppins',
-                        letterSpacing: '0.02em'
-                      }}>
-                        {testimonio.author}
-                      </p>
-                    </div>
-                  </div>
+                  <TestimonioCard testimonio={testimonio} />
                 </div>
               ))}
             </div>

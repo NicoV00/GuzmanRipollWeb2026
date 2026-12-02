@@ -1,10 +1,11 @@
-import React, { useEffect, useId, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { Box } from '@mui/material';
 import { Link as RouterLink, useLocation } from 'react-router-dom';
 import { MessageCircle, Sparkles, X } from 'lucide-react';
 import { DialRoot, useDialKit } from 'dialkit';
 import 'dialkit/styles.css';
-import { GlassFilter, makeHaloMap, makeLensMap } from './glassMaps.jsx';
+import GlassCopy from './GlassCopy.jsx';
+import { GlassFilter, dataUrlToBlobUrl, makeHaloMap, makeLensMap } from './glassMaps.jsx';
 import './ContactFloatingBar.css';
 
 const navItems = [
@@ -24,34 +25,40 @@ const SIZES = {
    [valor, mín, máx, paso]. Con persist:true tus ajustes sobreviven al recargar. */
 const buildDial = (collapsed) => ({
   luz: {
-    angulo: [135, 0, 360, 1],
-    intensidad: [1.25, 0, 1.5, 0.01],
+    angulo: [112, 0, 360, 1],
+    intensidad: [0.8, 0, 1.5, 0.01],
     grosor: [0.8, 0.4, 3, 0.05],
     grosorGris: [0.5, 0.25, 2, 0.05],
-    alcance: [1.45, 0.4, 1.6, 0.05],
-    rebote: [1.3, 0, 1.5, 0.01],
-    bordeOscuro: [0.3, 0, 0.7, 0.01],
-    brilloInterior: [0.28, 0, 0.8, 0.01],
+    alcance: [1.05, 0.4, 1.6, 0.05],
+    rebote: [0.45, 0, 1.5, 0.01],
+    bordeOscuro: [0.22, 0, 0.7, 0.01],
+    brilloInterior: [0.05, 0, 0.8, 0.01],
   },
   vidrio: {
     _collapsed: collapsed,
-    velo: [0.46, 0, 1, 0.01],
-    blur: [8, 0, 30, 0.5],
-    saturacion: [165, 100, 300, 5],
-    brillo: [1.08, 0.8, 1.4, 0.01],
-    relleno: [0.22, 0, 0.9, 0.01],
-    volumen: [0.6, 0, 1.6, 0.01],
-    tinta: '#0e1624',
+    velo: [0.48, 0, 1, 0.01], /* 0.42 de la referencia; 0.48 para que el blanco se lea sobre fotos claras */
+    blur: [30, 0, 40, 0.5],
+    saturacion: [120, 100, 300, 5],
+    brillo: [1, 0.6, 1.4, 0.01],
+    relleno: [0.08, 0, 0.9, 0.01],
+    volumen: [0.3, 0, 1.6, 0.01],
+    color: '#808080',
+    tinta: '#ffffff',
   },
   refraccion: {
     _collapsed: collapsed,
-    lente: [50, 0, 100, 1],
-    biselLente: [32, 6, 48, 1],
-    aberracion: [0.05, 0, 0.4, 0.01],
-    halo: [12, 0, 40, 0.5],
-    anchoHalo: [16, 0, 28, 1],
+    lente: [30, 0, 100, 1],
+    biselLente: [20, 6, 48, 1],
+    aberracion: [0.02, 0, 0.4, 0.01],
+    halo: [6, 0, 40, 0.5],
+    anchoHalo: [18, 0, 28, 1],
   },
 });
+const hexToRgb = (hex) => {
+  const h = String(hex || '').replace('#', '');
+  if (h.length !== 6) return '34, 40, 54';
+  return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)).join(', ');
+};
 const DIAL_COLLAPSED = buildDial(true);
 const DIAL_OPEN = buildDial(false);
 
@@ -79,17 +86,28 @@ export default function ContactFloatingBar({ embedded = false, preset = null }) 
   const [maps, setMaps] = useState(null);
   /* backdrop-filter:url(#svg) solo existe en Chromium. Si no hay soporte, la regla
      entera sería inválida y se perdería también el blur: por eso se detecta. */
-  const [canRefract, setCanRefract] = useState(false);
+  const navRef = useRef(null);
+  /* Modo: 'backdrop' (Chromium: backdrop-filter con SVG), 'copy' (Safari/Firefox/iOS:
+     copia del fondo + filter), 'blur' (solo vidrio sin refracción).
+     Forzable con ?glass=backdrop|copy|blur para probar. */
+  const [mode, setMode] = useState('blur');
   useEffect(() => {
-    setCanRefract(
+    const forced = new URLSearchParams(window.location.search).get('glass');
+    if (['backdrop', 'copy', 'blur'].includes(forced)) {
+      setMode(forced);
+      return;
+    }
+    /* Se detecta el MOTOR, no el user-agent: el modo dispositivo de DevTools (y los
+       navegadores Chromium en Android) emulan un iPhone en el UA pero siguen siendo
+       Chromium y sí soportan el SVG en backdrop-filter. Safari/iOS: vendor "Apple". */
+    const chromium =
       typeof CSS !== 'undefined' &&
-        (CSS.supports('backdrop-filter', 'url(#a) blur(2px)') || CSS.supports('-webkit-backdrop-filter', 'url(#a) blur(2px)')) &&
-        /Chrome|Chromium|Edg|Brave/.test(navigator.userAgent) &&
-        !/iPhone|iPad|iPod/.test(navigator.userAgent),
-    );
+      CSS.supports('backdrop-filter', 'url(#a) blur(2px)') &&
+      (typeof window.chrome === 'object' || navigator.vendor === 'Google Inc.');
+    setMode(chromium ? 'backdrop' : 'copy');
   }, []);
   const dial = useDialKit('Glass bar', embedded ? DIAL_OPEN : DIAL_COLLAPSED, {
-    id: 'glass-bar-v6',
+    id: 'glass-bar-v11-ios',
     persist: true,
     defaultCollapsed: !embedded,
   });
@@ -140,18 +158,28 @@ export default function ContactFloatingBar({ embedded = false, preset = null }) 
      Solo se regeneran si cambias bisel/ancho del halo en el panel (con debounce). */
   const { biselLente, anchoHalo } = refraccion;
   useEffect(() => {
-    const timer = setTimeout(() => {
+    if (mode === 'blur') return undefined;
+    let cancelled = false;
+    const created = [];
+    const timer = setTimeout(async () => {
       const next = {};
-      ['closed', 'open'].forEach((state) => {
-        next[state] = {
-          lens: makeLensMap(SIZES[state], { bezel: biselLente, n: 1.5 }),
-          halo: makeHaloMap(SIZES[state], anchoHalo),
-        };
-      });
-      setMaps(next);
+      for (const state of ['closed', 'open']) {
+        let lens = makeLensMap(SIZES[state], { bezel: biselLente, n: 1.5 });
+        let halo = mode === 'backdrop' ? makeHaloMap(SIZES[state], anchoHalo) : '';
+        if (mode === 'copy') {
+          lens = await dataUrlToBlobUrl(lens);
+          created.push(lens);
+        }
+        next[state] = { lens, halo };
+      }
+      if (!cancelled) setMaps(next);
     }, 120);
-    return () => clearTimeout(timer);
-  }, [biselLente, anchoHalo]);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      created.forEach((u) => URL.revokeObjectURL(u));
+    };
+  }, [biselLente, anchoHalo, mode]);
 
   /* El ángulo de la luz mueve el degradado del especular y el desfase de las
      sombras interiores (dirección del gradiente = (sin a, -cos a)). */
@@ -175,14 +203,17 @@ export default function ContactFloatingBar({ embedded = false, preset = null }) 
     '--pill-1': `rgba(255, 255, 255, ${vidrio.relleno})`,
     '--pill-2': `rgba(255, 255, 255, ${(vidrio.relleno * 0.55).toFixed(3)})`,
     '--glass-ink': vidrio.tinta,
+    '--glass-rgb': hexToRgb(vidrio.color),
     '--halo': `${anchoHalo}px`,
   };
 
   const state = isPanelOpen ? 'open' : 'closed';
-  const refractOn = Boolean(maps) && canRefract;
+  const refractOn = Boolean(maps) && mode !== 'blur';
+  const refractAttr = refractOn ? mode : 'false';
   const glassStyle = {
     ...lightVars,
-    ...(refractOn ? { '--glass-f': `url(#cfb-lens-${uid}-${state})`, '--halo-f': `url(#cfb-halo-${uid}-${state})` } : null),
+    ...(refractOn && mode === 'backdrop' ? { '--glass-f': `url(#cfb-lens-${uid}-${state})`, '--halo-f': `url(#cfb-halo-${uid}-${state})` } : null),
+    ...(refractOn && mode === 'copy' ? { '--copy-f': `url(#cfb-lens-${uid}-${state})` } : null),
   };
 
   return (
@@ -192,8 +223,10 @@ export default function ContactFloatingBar({ embedded = false, preset = null }) 
           <defs>
             {['closed', 'open'].map((s) => (
               <React.Fragment key={s}>
-                <GlassFilter id={`cfb-lens-${uid}-${s}`} href={maps[s].lens} scale={refraccion.lente} ca={refraccion.aberracion} />
-                <GlassFilter id={`cfb-halo-${uid}-${s}`} href={maps[s].halo} scale={refraccion.halo} ca={0} />
+                <GlassFilter id={`cfb-lens-${uid}-${s}`} href={maps[s].lens} scale={refraccion.lente} ca={refraccion.aberracion} single={mode === 'copy'} />
+                {mode === 'backdrop' && (
+                  <GlassFilter id={`cfb-halo-${uid}-${s}`} href={maps[s].halo} scale={refraccion.halo} ca={0} />
+                )}
               </React.Fragment>
             ))}
           </defs>
@@ -206,7 +239,7 @@ export default function ContactFloatingBar({ embedded = false, preset = null }) 
         data-open={isPanelOpen ? 'true' : 'false'}
         data-visible={isVisible ? 'true' : 'false'}
         data-embedded={embedded ? 'true' : undefined}
-        data-refract={refractOn ? 'true' : 'false'}
+        data-refract={refractAttr}
         style={glassStyle}
       />
 
@@ -216,10 +249,17 @@ export default function ContactFloatingBar({ embedded = false, preset = null }) 
         data-open={isPanelOpen ? 'true' : 'false'}
         data-visible={isVisible ? 'true' : 'false'}
         className="mobile-glass-nav"
+        ref={navRef}
         data-embedded={embedded ? 'true' : undefined}
-        data-refract={refractOn ? 'true' : 'false'}
+        data-refract={refractAttr}
         style={glassStyle}
       >
+        {refractOn && mode === 'copy' && (
+          <>
+            <GlassCopy navRef={navRef} active={isVisible} version={location.pathname} />
+            <div className="mobile-glass-tint" aria-hidden="true" />
+          </>
+        )}
         <div className="mobile-glass-rim" aria-hidden="true" />
 
         <div className="mobile-glass-compact" aria-hidden={isPanelOpen}>
@@ -292,7 +332,7 @@ export default function ContactFloatingBar({ embedded = false, preset = null }) 
       </Box>
 
       {/* Panel de ajuste en vivo; en producción solo con ?dial en la URL */}
-      {!preset && <DialRoot productionEnabled={import.meta.env.DEV || (typeof window !== 'undefined' && window.location.search.includes('dial'))} />}
+      {!preset && <DialRoot position={embedded ? 'top-right' : 'bottom-left'} productionEnabled={import.meta.env.DEV || (typeof window !== 'undefined' && window.location.search.includes('dial'))} />}
     </>
   );
 }

@@ -3,6 +3,7 @@
 // cada URL salga con su <head> y su contenido en el HTML inicial). JS plano: sin JSX ni alias.
 import { procedimientosData, procedimientoPath } from "../data/procedimientos.js"
 import { faqItems } from "../data/faq.js"
+import { preguntasAprobadas, PREGUNTAS_PUBLICADA } from "../data/preguntas.js"
 
 export const SITE_URL = "https://www.guzmanripoll.com"
 export const DOCTOR_NAME = "Dr. Guzmán Ripoll"
@@ -14,6 +15,7 @@ export const SAME_AS = [
   "https://www.instagram.com/dr.guzmanripoll/",
   "https://www.facebook.com/dr.guzmanripoll",
   "https://www.linkedin.com/in/guzmanripoll/",
+  "https://www.crisalix.com/en/directory/guzman-ripoll",
 ]
 
 const abs = (path) => (path.startsWith("http") ? path : `${SITE_URL}${path}`)
@@ -38,6 +40,7 @@ const clinicEntity = {
   email: EMAIL,
   medicalSpecialty: "PlasticSurgery",
   isAcceptingNewPatients: true,
+  knowsAbout: ["Aumento mamario", "Mastopexia", "Reducción mamaria", "Reconstrucción mamaria", "Ginecomastia", "Lipoescultura VASER", "Abdominoplastia", "Mommy makeover", "Simulación 3D Crisalix", "Morpheus8", "INDIBA", "DEKA DuoGlide"],
   address: {
     "@type": "PostalAddress",
     streetAddress: "Av. Franklin Delano Roosevelt esq. Mónaco, Clínica Select",
@@ -302,6 +305,28 @@ export const PAGE_SEO = {
     {
       pageType: "ContactPage",
       nodes: [breadcrumbs([["Inicio", "/"], ["Contacto", "/contacto"]])],
+    }
+  ),
+  // Guía del paciente. Con respuestas pendientes de aprobación sale con noindex y fuera del
+  // sitemap; el FAQPage solo lleva las respuestas aprobadas.
+  "/preguntas": page(
+    "/preguntas",
+    "Preguntas sobre Cirugía Plástica en Punta del Este | Dr. Guzmán Ripoll",
+    "Respuestas claras antes de operarte: consulta, costos, recuperación, seguridad, tecnología VASER, implantes y cómo operarte en Punta del Este si venís de otra ciudad.",
+    {
+      nodes: [
+        breadcrumbs([["Inicio", "/"], ["Preguntas", "/preguntas"]]),
+        {
+          "@type": "FAQPage",
+          "@id": `${SITE_URL}/preguntas#faq`,
+          mainEntity: preguntasAprobadas.map((f) => ({
+            "@type": "Question",
+            name: f.q,
+            acceptedAnswer: { "@type": "Answer", text: f.a },
+          })),
+        },
+      ],
+      fields: PREGUNTAS_PUBLICADA ? {} : { robots: "noindex, follow" },
     }
   ),
   "/politica-privacidad": page(

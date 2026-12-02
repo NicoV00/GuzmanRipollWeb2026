@@ -1,167 +1,115 @@
 "use client"
 
 import { useState } from "react";
-import { Plus } from "lucide-react";
-import {
-  Box,
-  Typography,
-  IconButton,
-  Divider,
-  Collapse
-} from "@mui/material";
+import { ChevronRight } from "lucide-react";
+import { Box, Typography, Collapse } from "@mui/material";
 import { faqItems } from "../../data/faq";
+import AskAI from "./AskAI";
 
 // Por defecto muestra el FAQ de la home; las páginas de procedimiento pasan sus propias preguntas.
-export default function Faq({ items = faqItems, number = "05", title = "Tenes dudas?", subtitle = "Tenemos respuestas", compact = false }) {
+// Home: título a la izquierda (sticky) + preguntas a la derecha. compact: una columna.
+export default function Faq({ items = faqItems, number = "05", title = "¿Tenés dudas?", subtitle = "Tenemos respuestas", compact = false, askAI }) {
   const [expandedItem, setExpandedItem] = useState(1);
+  const toggleItem = (id) => setExpandedItem(expandedItem === id ? null : id);
 
-
-
-  const toggleItem = (id) => {
-    setExpandedItem(expandedItem === id ? null : id);
+  const titleSx = {
+    fontWeight: 400,
+    fontFamily: "Poppins, sans-serif",
+    fontSize: compact ? { xs: "26px", md: "34px", xl: "40px" } : { xs: "clamp(30px, 8.5vw, 40px)", md: "48px", xl: "60px" },
+    letterSpacing: "-0.04em",
+    lineHeight: 1.04,
   };
 
   return (
-    <Box sx={{
-      display: 'grid',
-      gridTemplateColumns: 'repeat(12, 1fr)',
-      mx: 'auto',
+    <Box id={compact ? undefined : "faq-home"} sx={{
+      display: "grid",
+      gridTemplateColumns: "repeat(12, 1fr)",
+      columnGap: { md: "20px" },
+      mx: "auto",
       p: 3,
-      pt: compact ? { xs: '40px', md: '64px' } : { xs: '64px', md: '120px' },
-      // compacto: mismos márgenes laterales que el resto de la página de procedimiento
-      ...(compact && { px: { xs: '20px', md: '70px' } }),
-      bgcolor: '#FAFFFF'
+      pt: compact ? { xs: "40px", md: "64px" } : { xs: "64px", md: "120px" },
+      pb: compact ? undefined : { xs: "48px", md: "96px" },
+      /* mismos márgenes que el resto de la home (20px teléfono, 70px escritorio) */
+      px: { xs: "20px", md: "70px" },
+      bgcolor: "#FAFFFF",
+      textAlign: "left",
     }}>
       <Box sx={{
-        gridColumn: '1 / 13',
-        gridRow: '1 / 1',
-        mx: compact ? 0 : { xs: 1, md: 4 },
+        gridColumn: compact ? "1 / 13" : { xs: "1 / 13", md: "1 / 6" },
+        gridRow: "1 / 1",
+        ...(!compact && { position: { md: "sticky" }, top: { md: "112px" } }),
+        mb: compact ? { xs: "32px", md: "48px" } : { xs: "40px", md: 0 },
+        ...(!compact && { alignSelf: "start" }),
       }}>
-
-        <Box sx={{
-          mb: compact ? { xs: "32px", md: "48px" } : "80px",
-          textAlign: 'start',
-        }}>
-          {/* Eyebrow numerado — consistente con el resto de la home */}
-          <Box sx={{ display: 'flex', alignItems: 'baseline', gap: '10px', mb: { xs: '20px', md: '24px' } }}>
-            {number && (
-            <Typography component="span" sx={{
-              fontFamily: "Poppins, sans-serif", fontSize: { xs: "16px", md: "18px" },
-              fontWeight: 600, color: "rgba(0,0,0,0.42)", lineHeight: 1,
-            }}>
+        <Box sx={{ display: "flex", alignItems: "baseline", gap: "10px", mb: { xs: "20px", md: "24px" } }}>
+          {number && (
+            <Typography component="span" sx={{ fontFamily: "Poppins, sans-serif", fontSize: { xs: "16px", md: "18px" }, fontWeight: 600, color: "rgba(0,0,0,0.42)", lineHeight: 1 }}>
               {number}
             </Typography>
-            )}
-            <Typography component="span" sx={{
-              fontFamily: "Poppins, sans-serif", fontSize: { xs: "16px", md: "18px" }, fontWeight: 500,
-              textTransform: "uppercase", color: "#000000", letterSpacing: "0.03em", lineHeight: 1,
-            }}>
-              FAQ
-            </Typography>
-          </Box>
-          <Typography
-            variant="h2"
-            component="h2"
-            sx={{
-              fontWeight: 400,
-              fontFamily: 'Poppins, sans-serif',
-              color: 'text.primary',
-              fontSize: compact ? { xs: '26px', md: '34px', xl: '40px' } : { xs: 'clamp(28px, 8vw, 38px)', md: '45px', xl: '70px' },
-              mb: 1
-            }}
-          >
-            {title}
-          </Typography>
-          <Typography
-            variant="h2"
-            component="h2"
-            sx={{
-              fontWeight: 400,
-              fontFamily: 'Poppins, sans-serif',
-              color: 'textAccent',
-              fontSize: compact ? { xs: '26px', md: '34px', xl: '40px' } : { xs: 'clamp(28px, 8vw, 38px)', md: '45px', xl: '70px' },
-              mb: 2
-            }}
-          >
-            {subtitle}
-          </Typography>
-          <Typography variant="body" color="background" sx={{}}>
-            En cualquier caso, te sugerimos comunicarte con nosotros si tienes alguna consulta.
+          )}
+          <Typography component="span" sx={{ fontFamily: "Poppins, sans-serif", fontSize: { xs: "16px", md: "18px" }, fontWeight: 500, textTransform: "uppercase", color: "#000", letterSpacing: "0.03em", lineHeight: 1 }}>
+            FAQ
           </Typography>
         </Box>
+        <Typography variant="h2" component="h2" sx={{ ...titleSx, color: "text.primary" }}>{title}</Typography>
+        <Typography variant="h2" component="p" sx={{ ...titleSx, color: "textAccent", mb: "20px" }}>{subtitle}</Typography>
+        <Typography sx={{ fontFamily: "Poppins, sans-serif", fontSize: "15px", lineHeight: 1.6, color: "rgba(15,23,42,0.6)", maxWidth: 380 }}>
+          Si tu consulta no figura aquí, nuestro equipo te responde de forma personalizada.
+        </Typography>
+        {/* Home: bloque general. Procedimientos: askAI={{ title, path }} arma un prompt propio */}
+        {(!compact || askAI) && <AskAI procedimiento={askAI} />}
       </Box>
 
-
       <Box sx={{
-        gridColumn: '1 / 13',
-        gridRow: '2 / 2',
-        mx: compact ? 0 : { xs: 1, md: 4 },
+        gridColumn: compact ? "1 / 13" : { xs: "1 / 13", md: "6 / 13" },
+        gridRow: compact ? "2 / 2" : { xs: "2 / 2", md: "1 / 1" },
         mb: { xs: 4, md: 6 },
+        alignSelf: "start",
+        /* minimal: solo líneas finas entre preguntas, sin cajas */
+        borderTop: "1px solid rgba(15,23,42,0.08)",
       }}>
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          {items.map((item) => (
-            <Box key={item.id}>
-              <Divider />
-              <Box sx={{
-                display: 'flex',
-                alignItems: 'flex-start',
-                justifyContent: 'space-between',
-                py: 2
-              }}>
-                <Box sx={{ display: 'flex', gap: 2, flex: 1 }}>
-                  <Typography
-                    variant="body"
-                    color="textPrimary"
-                    sx={{ mt: 0.5, fontWeight: 'bold', marginLeft: '20px', fontSize: { xs: '20px', md: '24px' } }}
-                  >
-                    {item.id}.
-                  </Typography>
-                  <Box sx={{ width: '82%', marginLeft: 'auto', textAlign: 'start' }}>
-                    <Typography
-                      variant="h6"
-                      component="h3"
-                      sx={{ fontSize: { xs: '16px', md: '20px' }, fontWeight: 500, mb: 1 }}
-                    >
-                      {item.question}
-                    </Typography>
-                    <Collapse in={expandedItem === item.id}>
-                      <Typography
-                        variant="body1"
-                        color="textSecondary"
-                        sx={{
-                          fontSize: { xs: '16px', md: '20px' },
-                          lineHeight: 1.75,
-                          pb: 2,
-                          // Ancho de lectura cómodo (~60 caracteres por línea) en pantallas grandes
-                          maxWidth: { xs: '100%', md: 'min(calc(100% - 280px), 620px)' },
-                          textWrap: 'pretty',
-                        }}
-                      >
-                        {item.answer}
-                      </Typography>
-                    </Collapse>
-                  </Box>
+        {items.map((item, i) => {
+          const open = expandedItem === item.id;
+          return (
+            <Box key={item.id} sx={{ borderBottom: "1px solid rgba(15,23,42,0.08)" }}>
+              <Box
+                component="button"
+                type="button"
+                onClick={() => toggleItem(item.id)}
+                aria-expanded={open}
+                sx={{
+                  all: "unset", boxSizing: "border-box", cursor: "pointer", width: "100%",
+                  display: "flex", alignItems: "baseline", gap: "14px",
+                  py: { xs: "20px", md: "26px" },
+                  "&:focus-visible": { outline: "2px solid #0b1530", outlineOffset: 2 },
+                  "@media (hover:hover)": { "&:hover .faq-q": { color: "rgba(11,21,48,0.7)" } },
+                }}
+              >
+                <Box component="span" sx={{ alignSelf: "baseline", flexShrink: 0, minWidth: "20px", fontFamily: "Poppins, sans-serif", fontSize: "12px", fontWeight: 500, color: "textAccent", fontVariantNumeric: "tabular-nums" }}>
+                  {String(i + 1).padStart(2, "0")}
                 </Box>
-                <IconButton
-                  onClick={() => toggleItem(item.id)}
-                  aria-label={expandedItem === item.id ? `Cerrar respuesta: ${item.question}` : `Ver respuesta: ${item.question}`}
-                  aria-expanded={expandedItem === item.id}
-                  size="small"
-                  sx={{
-                    ml: 1,
-                    height: 32,
-                    width: 32,
-                    transition: 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                    transform: expandedItem === item.id ? 'rotate(45deg)' : 'rotate(0deg)',
-                    '&:hover': { backgroundColor: 'transparent' }
-                  }}
-                >
-                  <Plus size={18} strokeWidth={2} />
-                </IconButton>
+                <Typography component="h3" className="faq-q" sx={{ flex: 1, fontFamily: "Poppins, sans-serif", fontSize: { xs: "16px", md: "18px" }, fontWeight: 400, letterSpacing: "-0.015em", color: "#0b1530", transition: "color 160ms ease-out" }}>
+                  {item.question}
+                </Typography>
+                <Box component="span" sx={{
+                  display: "grid", placeItems: "center", flexShrink: 0, alignSelf: "center", color: "rgba(11,21,48,0.55)",
+                  transition: "transform 240ms cubic-bezier(0.23,1,0.32,1)", transform: open ? "rotate(90deg)" : "none",
+                }}>
+                  <ChevronRight size={16} strokeWidth={1.75} />
+                </Box>
               </Box>
+              <Collapse in={open}>
+                <Typography sx={{
+                  fontFamily: "Poppins, sans-serif", fontSize: { xs: "14.5px", md: "15px" }, lineHeight: 1.7,
+                  color: "rgba(15,23,42,0.6)", textWrap: "pretty",
+                  pl: "34px", pr: { xs: "24px", md: "48px" }, pb: { xs: "22px", md: "28px" }, mt: "-4px",
+                }}>
+                  {item.answer}
+                </Typography>
+              </Collapse>
             </Box>
-          ))}
-        </Box>
+          );
+        })}
       </Box>
     </Box>
   );

@@ -32,8 +32,60 @@
     <!-- Archivo (solo se usa en el footer): carga sin bloquear el render -->
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <noscript><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700&display=swap" rel="stylesheet"></noscript>
+    <!-- Pantalla de carga de la home (0 → 100). Va en el HTML para que sea lo primero que pinta:
+         así no se ve el fondo a medio cargar ni las animaciones del hero corriendo por detrás. -->
+    <style>
+      #boot-loader { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; background: #030a19; transition: opacity 520ms cubic-bezier(0.32, 0.72, 0, 1); }
+      #boot-loader.is-out { opacity: 0; pointer-events: none; }
+      #boot-num { font-family: Poppins, system-ui, sans-serif; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; color: rgba(255, 255, 255, 0.92); font-variant-numeric: tabular-nums; transition: opacity 320ms ease-out, transform 520ms cubic-bezier(0.32, 0.72, 0, 1); }
+      #boot-loader.is-out #boot-num { opacity: 0; transform: translateY(-6px); }
+    </style>
+    <noscript><style>#boot-loader { display: none; }</style></noscript>
   </head>
   <body>
+    <div id="boot-loader" aria-hidden="true"><span id="boot-num">0</span></div>
+    <script>
+      /* Solo en la home. Espera fuentes + carga de la página + primer frame del shader (evento
+         "grainflow:ready"), con un mínimo de 1 s para que el conteo se lea y un tope de 7 s.
+         Al terminar emite "boot:done": el hero arranca sus animaciones recién ahí. */
+      (function () {
+        var el = document.getElementById("boot-loader");
+        var num = document.getElementById("boot-num");
+        var q = location.search;
+        if (location.pathname !== "/" || /[?&]look=/.test(q)) { el.remove(); window.__boot = { done: true }; return; }
+        var needShader = window.innerWidth >= 600 || /[?&]mhero=shader/.test(q);
+        var need = { fonts: false, load: false, shader: !needShader };
+        var t0 = performance.now(), shown = 0, finishing = false;
+        var boot = window.__boot = { done: false };
+        function ready() { return need.fonts && need.load && need.shader; }
+        function mark(k) { need[k] = true; }
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { mark("fonts"); }); else mark("fonts");
+        if (document.readyState === "complete") mark("load"); else window.addEventListener("load", function () { mark("load"); });
+        window.addEventListener("grainflow:ready", function () { mark("shader"); });
+        function frame(now) {
+          var el_ = now - t0, done = 0;
+          for (var k in need) if (need[k]) done++;
+          // avanza solo hasta donde lo dejan las tareas terminadas; el tramo final espera a que esté todo
+          var cap = finishing ? 100 : Math.min(94, 12 + done * 16 + Math.min(el_ / 70, 40));
+          if (!finishing && ((ready() && el_ > 1000) || el_ > 7000)) finishing = true;
+          shown += Math.max((cap - shown) * (finishing ? 0.16 : 0.07), finishing ? 0.6 : 0);
+          if (shown > cap) shown = cap;
+          num.textContent = Math.round(shown);
+          if (finishing && shown >= 99.5) {
+            num.textContent = "100";
+            setTimeout(function () {
+              el.classList.add("is-out");
+              boot.done = true;
+              window.dispatchEvent(new Event("boot:done"));
+              setTimeout(function () { el.remove(); }, 600);
+            }, 180);
+            return;
+          }
+          requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

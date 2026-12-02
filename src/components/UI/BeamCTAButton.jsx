@@ -1,7 +1,13 @@
 import React from "react";
 import { Box } from "@mui/material";
 import { Link as RouterLink } from "react-router-dom";
-import { BorderBeam } from "border-beam";
+import "./BeamCTAButton.css";
+
+// Color de la luz del borde por tono: cola del haz + punta más clara.
+const beamColors = {
+  dark: { color: "#7fb2ff", tip: "rgba(235, 244, 255, 0.95)" },
+  light: { color: "#3275ff", tip: "#285df5" },
+};
 
 const toneStyles = {
   dark: {
@@ -46,24 +52,17 @@ export default function BeamCTAButton({
   const Component = isExternal ? "a" : RouterLink;
 
   return (
-    <BorderBeam
-      size="sm"
-      theme={tone === "light" ? "light" : "dark"}
-      colorVariant="ocean"
-      strength={0.42}
-      brightness={1.15}
-      saturation={1.05}
-      hueRange={12}
-      duration={2.8}
-      staticColors
+    <span
+      className="beam-cta"
       style={{
         display: fullWidth ? "flex" : "inline-flex",
         width: fullWidth ? "100%" : "fit-content",
-        borderRadius: 999,
-        overflow: "visible",
-        filter: tone === "light" ? "drop-shadow(0 0 10px rgba(123, 196, 255, 0.18))" : "drop-shadow(0 0 12px rgba(60, 156, 255, 0.14))",
+        "--beam-color": (beamColors[tone] ?? beamColors.dark).color,
+        "--beam-tip": (beamColors[tone] ?? beamColors.dark).tip,
+        // strength 0..1 de los props viejos → opacidad de la luz (mínimo visible 0.55)
+        "--beam-strength": Math.min(1, 0.55 + (beamProps.strength ?? 0.42)),
+        "--beam-duration": `${beamProps.duration ?? 3.2}s`,
       }}
-      {...beamProps}
     >
       <Box
         component={Component}
@@ -124,7 +123,6 @@ export default function BeamCTAButton({
           },
           ...sx,
         }}
-        className="gradient-border gradient-border-to-r gradient-border-from-zinc-200/50 gradient-border-via-zinc-300/50 gradient-border-to-zinc-200/50"
         {...rest}
       >
         <Box component="span" sx={{ position: "relative", zIndex: 1 }}>
@@ -147,6 +145,7 @@ export default function BeamCTAButton({
           </Box>
         ) : null}
       </Box>
-    </BorderBeam>
+      <span className="beam-cta__rim" aria-hidden="true" />
+    </span>
   );
 }

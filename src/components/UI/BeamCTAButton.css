@@ -1,0 +1,49 @@
+/* Luz que recorre solo el borde del botón: un anillo de 1px (máscara content-box XOR border-box)
+   con un conic-gradient que gira. Sin glow ni bloom por fuera, para que el borde se vea fino. */
+@property --beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.beam-cta {
+  position: relative;
+  display: inline-flex;
+  border-radius: 999px;
+}
+
+.beam-cta__rim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: var(--beam-width, 1px);
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--beam-strength, 0.9);
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 0deg,
+    transparent 220deg,
+    color-mix(in srgb, var(--beam-color) 0%, transparent) 240deg,
+    color-mix(in srgb, var(--beam-color) 70%, transparent) 310deg,
+    var(--beam-tip) 345deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: beam-cta-spin var(--beam-duration, 3.2s) linear infinite;
+}
+
+@keyframes beam-cta-spin {
+  to {
+    --beam-angle: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beam-cta__rim {
+    animation: none;
+    --beam-angle: 300deg;
+  }
+}

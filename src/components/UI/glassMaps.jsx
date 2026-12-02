@@ -93,8 +93,23 @@ export function makeHaloMap({ w, h, r }, halo) {
   return canvas.toDataURL('image/png');
 }
 
-export function GlassFilter({ id, href, scale, ca }) {
+/* WebKit no carga data: URIs dentro de feImage: hace falta una URL blob: */
+export async function dataUrlToBlobUrl(dataUrl) {
+  const res = await fetch(dataUrl);
+  return URL.createObjectURL(await res.blob());
+}
+
+/* single: una sola pasada (Safari/iOS: sin franja cromática para cuidar los fps) */
+export function GlassFilter({ id, href, scale, ca, single = false }) {
   const s = [scale * (1 + ca), scale, scale * (1 - ca)];
+  if (single) {
+    return (
+      <filter id={id} colorInterpolationFilters="sRGB" x="0" y="0" width="100%" height="100%">
+        <feImage href={href} preserveAspectRatio="none" result="map" />
+        <feDisplacementMap in="SourceGraphic" in2="map" scale={scale} xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    );
+  }
   return (
     <filter id={id} colorInterpolationFilters="sRGB" x="0" y="0" width="100%" height="100%">
       <feImage href={href} preserveAspectRatio="none" result="map" />

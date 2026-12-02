@@ -1,261 +1,132 @@
-import React from 'react';
-import { Box, Grid, Typography, Container } from '@mui/material';
-import { Sparkles, Brain, Zap, HeartHandshake, Activity, Shield } from 'lucide-react';
+import { Box, Typography } from "@mui/material";
+import GrainFlowBackground from "../UI/GrainFlowBackground";
+
+/* "Especialistas en cirugía mamaria": versión editorial.
+   Izquierda la foto; derecha un panel con el shader apagado de fondo (menos luz, trama fina, grano)
+   y el contenido como índice: etiqueta arriba, titular grande y filas numeradas con filete fino.
+   Sin íconos en círculos: la jerarquía la dan el número, el peso y el gris. */
+
+const font = "Poppins, sans-serif";
+const WHITE = "#F5F7FB";
+const MUTED = "rgba(245,247,251,0.56)";
+const FAINT = "rgba(245,247,251,0.38)";
+const RULE = "rgba(255,255,255,0.12)";
+
+const ITEMS = [
+  { n: "01", title: "Procedimientos personalizados", text: "Cada plan es único, como vos." },
+  { n: "02", title: "Cirugía inteligente", text: "Inteligencia artificial y simulación 3D para planificar cada caso." },
+  { n: "03", title: "Técnicas de vanguardia", text: "Métodos que cuidan el resultado y acortan la recuperación." },
+];
+
+const label = {
+  fontFamily: font,
+  fontSize: "12px",
+  fontWeight: 500,
+  letterSpacing: "0.06em",
+  textTransform: "uppercase",
+  lineHeight: 1.45,
+};
 
 export default function Especialistas() {
   return (
-    <Box sx={{ 
-      minHeight: '80vh', 
-      bgcolor: '#FAFFFF',
-      display: 'flex',
-      flexDirection: { xs: 'column', md: 'row' } // Responsive layout
-    }}>
-      {/* Left side - Image gallery grid */}
-      <Box sx={{
-        flex: 1,
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        position: 'relative',
-        overflow: 'hidden',
-        /* Capa de grain ultra sutil (estilo fotográfico) */
-        '&::after': {
-          content: '""',
-          position: 'absolute',
-          inset: 0,
-          pointerEvents: 'none',
-          zIndex: 2,
-          opacity: 0.07,
-          mixBlendMode: 'overlay',
-          backgroundImage:
-            "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")",
-          backgroundSize: '160px 160px',
-        }
-      }}>
-
-        <img src={"/images/bias.webp"} alt="Cirugía mamaria" loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+    <Box
+      component="section"
+      sx={{
+        minHeight: { md: "88vh" },
+        bgcolor: "#FAFFFF",
+        display: "flex",
+        flexDirection: { xs: "column", md: "row" },
+      }}
+    >
+      {/* Foto */}
+      <Box sx={{ flex: { md: "1 1 0" }, position: "relative", overflow: "hidden", height: { xs: "62vh", md: "auto" } }}>
+        <Box
+          component="img"
+          src="/images/mama.webp"
+          alt="Cirugía mamaria"
+          loading="lazy"
+          decoding="async"
+          sx={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
+        />
       </Box>
 
-      {/* Right side - Content */}
-      <Box sx={{
-        flex: 0.6,
-        bgcolor: '#0A0A0A', // Fondo más negro
-        color: 'white',
-        p: 4,
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
-      }}>
-        {/* Header text */}
-        <Box sx={{ mb: 4 }}>
-          <Typography
-            variant="overline"
-            sx={{
-              fontFamily: 'Red Hat Display',
-              color: '#E9E9E9',
-              letterSpacing: '0.08em',
-              fontSize: '0.8rem',
-              fontWeight: 500,
-              textAlign: 'left',
-              display: 'block',
-              maxWidth: '440px',
-              lineHeight: 1.5,
-            }}
-          >
-            HISTORIA CLÍNICA, SIMULACIONES 3D Y TÉCNICAS DE VANGUARDIA PARA ACOMPAÑARTE EN CADA PASO.
+      {/* Panel editorial con el shader apagado */}
+      <Box
+        sx={{
+          flex: { md: "0 0 46%" },
+          position: "relative",
+          overflow: "hidden",
+          isolation: "isolate",
+          backgroundColor: "#030a19",
+          color: WHITE,
+          textAlign: "left",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          gap: { xs: "72px", md: "96px" },
+          px: { xs: "24px", md: "48px", lg: "56px" },
+          py: { xs: "40px", md: "48px", lg: "56px" },
+        }}
+      >
+        <Box aria-hidden="true" sx={{ position: "absolute", inset: 0, zIndex: -1, pointerEvents: "none" }}>
+          <GrainFlowBackground muted timeOffset={63} desktopOnly />
+        </Box>
+
+        {/* Fila de etiquetas, como un índice */}
+        <Box sx={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1.4fr)", columnGap: "24px", borderTop: `1px solid ${RULE}`, pt: "16px" }}>
+          <Typography sx={{ ...label, color: WHITE }}>
+            <Box component="span" sx={{ color: FAINT, mr: "10px", fontVariantNumeric: "tabular-nums" }}>/03</Box>
+            Especialidad
+          </Typography>
+          <Typography sx={{ ...label, color: MUTED }}>
+            Historia clínica, simulación 3D y técnicas de vanguardia en cada paso.
           </Typography>
         </Box>
 
-      <Box>{/* Main heading */}
-        <Box sx={{ mb: 6 }}>
+        <Box>
           <Typography
-            variant="h2"
+            component="h2"
             sx={{
-              fontFamily: 'Poppins',
-              fontWeight: 400,  // Reducido de 500 a 400
-              lineHeight: 1.1,
-              textAlign: 'start',
-              fontSize: { xs: '2.5rem', md: '3.5rem' }
+              fontFamily: font,
+              fontWeight: 400,
+              fontSize: { xs: "clamp(34px, 9.4vw, 42px)", md: "clamp(44px, 3.6vw, 60px)" },
+              lineHeight: 1.04,
+              letterSpacing: "-0.04em",
+              m: 0,
+              mb: { xs: "40px", md: "56px" },
             }}
           >
             Especialistas en
+            <Box component="span" sx={{ display: "block", color: "#7FA8FF" }}>cirugía mamaria</Box>
           </Typography>
-          <Typography
-            variant="h2"
-            sx={{
-              fontFamily: 'Poppins',
-              fontWeight: 400,  // Reducido de 500 a 400
-              lineHeight: 1.1,
-              color: '#0081C7',
-              textAlign: 'start',
-              fontSize: { xs: '2.5rem', md: '3.5rem' }
-            }}
-          >
-            Cirugía Mamaria
-          </Typography>
-        </Box>
 
-        {/* Features section */}
-        <Box sx={{ 
-          display: 'flex', 
-          flexDirection: 'column', 
-          gap: 0,
-          
-        }}>
-          {/* Procedimientos personalizados */}
-            <Box sx={{ 
-              display: 'flex', 
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              gap: 3,
-              p: 2,
-              borderTop: '1px solid',
-              borderColor: 'rgba(255, 255, 255, 0.1)',
-              // Add this to create vertical separators
-              '& > *:not(:last-child)': {
-                borderRight: '1px solid',
-                borderColor: 'rgba(255, 255, 255, 0.08)',
-                paddingRight: 3,
-              }
-            }}>
-            <Box sx={{ width: "70%", textAlign: 'start' }}>
-              <Typography variant="h6" sx={{
-                fontFamily: 'Poppins',
-                fontWeight: 500,
-                mb: 0.5,
-                fontSize: '1.1rem'
-              }}>
-                Procedimientos personalizados
-              </Typography>
-              <Typography variant="body2" sx={{
-                fontFamily: 'Red Hat Display',
-                color: '#9CA3AF',
-                fontSize: '1.05rem'
-              }}>
-                Cada plan es único, como vos
-              </Typography>
-            </Box>
-            <Box sx={{ width: "30%", display: 'flex', justifyContent: 'center' }}>
-              <Box sx={{
-                flexShrink: 0,
-                width: 48,
-                height: 48,
-                border: '1px solid',
-                borderColor: 'rgba(0, 129, 199, 0.3)',
-                borderRadius: '50%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                background: 'linear-gradient(135deg, rgba(0, 129, 199, 0.05), rgba(0, 129, 199, 0.1))'
-              }}>
-                <HeartHandshake size={22} color="#0081C7" />
+          <Box component="ol" sx={{ listStyle: "none", m: 0, p: 0, borderBottom: `1px solid ${RULE}` }}>
+            {ITEMS.map((it) => (
+              <Box
+                key={it.n}
+                component="li"
+                sx={{
+                  display: "grid",
+                  gridTemplateColumns: { xs: "36px minmax(0, 1fr)", sm: "44px minmax(0, 0.9fr) minmax(0, 1.1fr)" },
+                  columnGap: { xs: "8px", sm: "20px" },
+                  rowGap: "4px",
+                  alignItems: "baseline",
+                  borderTop: `1px solid ${RULE}`,
+                  py: { xs: "18px", md: "22px" },
+                }}
+              >
+                <Typography sx={{ fontFamily: font, fontSize: "13px", fontWeight: 500, color: FAINT, fontVariantNumeric: "tabular-nums", lineHeight: "24px" }}>
+                  {it.n}
+                </Typography>
+                <Typography component="h3" sx={{ fontFamily: font, fontSize: { xs: "16px", md: "17px" }, fontWeight: 500, letterSpacing: "-0.015em", lineHeight: "24px", m: 0 }}>
+                  {it.title}
+                </Typography>
+                <Typography sx={{ gridColumn: { xs: "2", sm: "auto" }, fontFamily: font, fontSize: { xs: "14px", md: "15px" }, color: MUTED, lineHeight: 1.5, textWrap: "pretty" }}>
+                  {it.text}
+                </Typography>
               </Box>
-            </Box>
+            ))}
           </Box>
-
-          {/* Cirugía inteligente */}
-            <Box sx={{ 
-              display: 'flex', 
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              gap: 3,
-              p: 2,
-              borderTop: '1px solid',
-              borderColor: 'rgba(255, 255, 255, 0.1)',
-              // Add this to create vertical separators
-              '& > *:not(:last-child)': {
-                borderRight: '1px solid',
-                borderColor: 'rgba(255, 255, 255, 0.08)',
-                paddingRight: 3,
-              }
-            }}>
-            <Box sx={{ width: "70%", textAlign: 'start' }}>
-              <Typography variant="h6" sx={{
-                fontFamily: 'Poppins',
-                fontWeight: 500,
-                mb: 0.5,
-                fontSize: '1.1rem'
-              }}>
-                Cirugía inteligente
-              </Typography>
-              <Typography variant="body2" sx={{
-                fontFamily: 'Red Hat Display',
-                color: '#9CA3AF',
-                fontSize: '1.05rem'
-              }}>
-                Integramos inteligencia artificial y tecnología 3D.
-              </Typography>
-            </Box>
-            <Box sx={{ width: "30%", display: 'flex', justifyContent: 'center' }}>
-              <Box sx={{
-                flexShrink: 0,
-                width: 48,
-                height: 48,
-                border: '1px solid',
-                borderColor: 'rgba(0, 129, 199, 0.3)',
-                borderRadius: '50%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                background: 'linear-gradient(135deg, rgba(0, 129, 199, 0.05), rgba(0, 129, 199, 0.1))'
-              }}>
-                <Brain size={22} color="#0081C7" />
-              </Box>
-            </Box>
-          </Box>
-
-          {/* Técnicas de vanguardia */}
-            <Box sx={{ 
-              display: 'flex', 
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              gap: 3,
-              p: 2,
-              borderTop: '1px solid',
-              borderColor: 'rgba(255, 255, 255, 0.1)',
-              // Add this to create vertical separators
-              '& > *:not(:last-child)': {
-                borderRight: '1px solid',
-                borderColor: 'rgba(255, 255, 255, 0.08)',
-                paddingRight: 3,
-              }
-            }}>
-            <Box sx={{ width: "70%", textAlign: 'start' }}>
-              <Typography variant="h6" sx={{
-                fontFamily: 'Poppins',
-                fontWeight: 500,
-                mb: 0.5,
-                fontSize: '1.1rem'
-              }}>
-                Técnicas de vanguardia
-              </Typography>
-              <Typography variant="body2" sx={{
-                fontFamily: 'Red Hat Display',
-                color: '#9CA3AF',
-                fontSize: '1.05rem'
-              }}>
-                Métodos innovadores para optimizar tu recuperación.
-              </Typography>
-            </Box>
-            <Box sx={{ width: "30%", display: 'flex', justifyContent: 'center' }}>
-              <Box sx={{
-                flexShrink: 0,
-                width: 48,
-                height: 48,
-                border: '1px solid',
-                borderColor: 'rgba(0, 129, 199, 0.3)',
-                borderRadius: '50%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                background: 'linear-gradient(135deg, rgba(0, 129, 199, 0.05), rgba(0, 129, 199, 0.1))'
-              }}>
-                <Zap size={22} color="#0081C7" />
-              </Box>
-            </Box>
-          </Box>
-        </Box>
-        
         </Box>
       </Box>
     </Box>

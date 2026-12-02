@@ -1,19 +1,32 @@
 import { Box, Typography, useMediaQuery } from "@mui/material";
 import { useEffect, useState } from "react";
-import { Play, X } from "lucide-react";
+import { X } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
 
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { Link as RouterLink } from "react-router-dom";
 import BeamCTAButton from "../UI/BeamCTAButton";
+import { phoneBtnPrimary } from "../UI/phoneButtons";
 import VideoBackground from "../UI/VideoBackground";
+import {
+  SimulationIllustration,
+  IconSeal,
+  IconScanTorso,
+  IconLayers,
+  IconRecovery,
+} from "./CTAhomeIllustrations";
+import { SafetyIllustration, TechDevicesIllustration, RecoveryChatIllustration } from "./CTAhomeDevices";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const cards = [
+export const cards = [
   {
     title: "Confianza",
     number: "1",
     image: "/images/clinic1.webp",
+    Icon: IconSeal,
+    Illustration: SafetyIllustration,
     subtitle: "Tu seguridad es nuestra prioridad",
     text: "Nuestra sólida trayectoria y experiencia avalan cada procedimiento. Trabajamos con los más altos estándares de seguridad, brindándote total confianza desde la primera consulta.",
   },
@@ -21,6 +34,8 @@ const cards = [
     title: "Simulación",
     number: "2",
     image: "/images/maxi2.webp",
+    Icon: IconScanTorso,
+    Illustration: SimulationIllustration,
     subtitle: "Visualiza tu cambio antes de operar",
     text: "La tecnología Crisalix genera una simulación 3D detallada de tu procedimiento. Visualiza tu aspecto postoperatorio antes de tomar cualquier decisión.",
   },
@@ -28,6 +43,8 @@ const cards = [
     title: "Técnologia",
     number: "3",
     image: "/images/confianza.webp",
+    Icon: IconLayers,
+    Illustration: TechDevicesIllustration,
     subtitle: "Procedimientos de vanguardia",
     text: "Empleamos técnicas de última generación diseñadas a medida para cada paciente. Nuestro enfoque combina precisión técnica con criterio estético para resultados naturales.",
   },
@@ -35,14 +52,29 @@ const cards = [
     title: "Recuperación", // imagen placeholder de un video (se reemplazará por <video>)
     number: "4",
     image: "/images/recupera.webp",
+    Icon: IconRecovery,
+    Illustration: RecoveryChatIllustration,
     subtitle: "Cuidado integral post cirugía",
     text: "Contarás con un plan de seguimiento personalizado y asesoría continua. Nuestro equipo te acompaña en cada etapa para una recuperación óptima.",
   },
 ];
 
+// Entrada de cada feature (como accessgrid): sus partes llegan una tras otra,
+// asentandose desde 6px abajo y 4px de blur.
+const featureVariants = {
+  hidden: {},
+  shown: { transition: { delayChildren: 0.18, staggerChildren: 0.07 } },
+};
+const featurePart = {
+  hidden: { opacity: 0, y: 6, filter: "blur(4px)" },
+  shown: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.5, ease: [0.23, 1, 0.32, 1] } },
+};
+
 export default function CTAhome() {
   // Video en movimiento en desktop; frame fijo solo en mobile (ahi si pega en performance)
   const isMobileViewport = useMediaQuery('(max-width:768px)');
+  const isPhone = useMediaQuery('(max-width:599.95px)', { noSsr: true });
+  const reduceMotion = useReducedMotion();
 
   // Lightbox del video de Recuperacion (deka): se abre al click, con audio y controles
   const [dekaOpen, setDekaOpen] = useState(false);
@@ -113,9 +145,12 @@ export default function CTAhome() {
         flexDirection: { xs: "column", md: "row" },
         columnGap: { xs: "16px", md: "20px" },
         paddingInline: { xs: "18px", md: "70px" },
-        paddingTop: { xs: "22px", md: 0 },
+        paddingTop: { xs: "36px", md: 0 },
         paddingBottom: { xs: "44px", md: 0 },
         marginBottom: { xs: "6vh", md: "4vh" },
+        // Mobile: la seccion oscura flota como una card, con un margen fino a cada lado
+        marginInline: { xs: "6px", md: 0 },
+        borderRadius: { xs: "14px", md: 0 },
         backgroundColor: "#07111C",
       }}
     >
@@ -177,6 +212,7 @@ export default function CTAhome() {
       <Box
         sx={{
           marginTop: { xs: 0, md: "100px" },
+          '@media (max-width:599.95px)': { marginTop: "36px" },
           gridColumn: { xs: "1 / 13", md: "1 / 7" },
           gridRow: "1 / 1",
           position: "relative",
@@ -186,6 +222,7 @@ export default function CTAhome() {
           textAlign: "start",
           alignItems: "start",
           justifyContent: "start",
+          '@media (max-width:599.95px)': { textAlign: "center", alignItems: "center" },
         }}
       >
         <Box
@@ -194,6 +231,7 @@ export default function CTAhome() {
             alignItems: "baseline",
             gap: "10px",
             mb: 2,
+            '@media (max-width:599.95px)': { display: "none" },  // teléfono: sin "03 · RESULTADOS"
           }}
         >
           <Typography
@@ -204,6 +242,7 @@ export default function CTAhome() {
               fontWeight: 600,
               color: "rgba(255,255,255,0.42)",
               lineHeight: 1,
+              '@media (max-width:599.95px)': { color: "#ffffff", fontWeight: 500 },
             }}
           >
             03
@@ -217,6 +256,7 @@ export default function CTAhome() {
               color: "rgba(245,247,251,0.92)",
               letterSpacing: "0.03em",
               lineHeight: 1,
+              '@media (max-width:599.95px)': { color: "#ffffff" },
             }}
           >
             Resultados
@@ -231,51 +271,39 @@ export default function CTAhome() {
               justifyContent: "space-between",
               alignItems: "flex-start",
               mb: { xs: 3, md: 0 },
+              '@media (max-width:599.95px)': { justifyContent: "center", mb: "52px" },
             }}
           >
             <Typography
               sx={{
                 fontFamily: "Poppins",
-                fontSize: { xs: "clamp(40px, 10vw, 48px)", md: "48px", xl: "70px" },
+                fontSize: { xs: "clamp(30px, 8.4vw, 36px)", md: "44px", xl: "58px" },
                 fontWeight: 400,
                 color: "#F5F7FB",
                 lineHeight: { xs: 1.04, md: 1.1 },
-                letterSpacing: { xs: "-1.6px", md: "-3px" },
+                letterSpacing: { xs: "-1px", md: "-2px" },
                 textAlign: "left",
-                maxWidth: { xs: "90%", md: "unset" },
+                maxWidth: { xs: "100%", md: "unset" },
+                '@media (max-width:599.95px)': { textAlign: "center" },
               }}
             >
-              Diseñados para
-              <Box component="span" sx={{ display: "block" }}>
-                <Box
-                  component="span"
-                  sx={{ color: "#5C9DFF" }}
-                >
-                  maximizar
-                </Box>
-                {" "}tus
-                <Box component="span" sx={{ display: "block" }}>
-                  resultados
-                </Box>
+              Cirugía precisa,
+              <Box component="span" sx={{ display: "block", color: "#5C9DFF", '@media (max-width:599.95px)': { color: "#F5F7FB" } }}>
+                resultados naturales.
               </Box>
             </Typography>
           </Box>
 
-          <Typography
-            fontFamily="Poppins"
-            fontSize={{ xs: "14px", md: "16px", xl: "16px" }}
-            component="p"
-            sx={{
-              width: { xs: "76%", md: "80%" },
-              marginTop: "20px",
-              lineHeight: 1.22,
-              color: "rgba(245,247,251,0.82)",
-            }}
-          >
-            Tratamientos avanzados para procesos de recuperación más rápidos.
-          </Typography>
-
-          <Box sx={{ marginTop: "22px" }}>
+          <Box sx={{ marginTop: { xs: "4px", md: "28px" }, display: "flex", justifyContent: { xs: "center", md: "flex-start" }, '@media (max-width:599.95px)': { display: "none" } /* teléfono: sin botón aquí */ }}>
+            {isPhone ? (
+              <Box
+                component={RouterLink}
+                to="/contacto"
+                sx={{ ...phoneBtnPrimary, height: "52px", padding: "0 30px", fontSize: "16px", borderRadius: "8px", marginTop: "8px" }}
+              >
+                Agendar consulta
+              </Box>
+            ) : (
             <BeamCTAButton
               to="/contacto"
               tone="light"
@@ -297,6 +325,7 @@ export default function CTAhome() {
             >
               Agendar consulta
             </BeamCTAButton>
+            )}
           </Box>
         </div>
       </Box>
@@ -319,196 +348,78 @@ export default function CTAhome() {
         }}
       >
         {cards.map((card, index) => {
-          // Gráficas (Crisalix, BodyTite/Morpheus8) van sobre un campo claro;
-          // las fotos/video (Confianza, Recuperación) van a sangre completa.
-          const isPlateCard = card.title === "Simulación";
+          const { Icon, Illustration } = card;
           return (
-          <Box
-            key={index}
-            sx={{
-              width: "100%",
-              mb: { xs: 5, md: card.title === "Recuperación" ? 8 : 4 },
-              mr: { xs: 0, md: 20 },
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "space-between",
-              minHeight: { xs: "auto", md: "450px" },
-              alignItems: "flex-start",
-            }}
-          >
-            <Box sx={{ display: "flex", width: "100%", flexDirection: "column" }}>
-              <Box
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  width: "100%",
-                  borderTop: "1px solid rgba(255,255,255,0.16)",
-                  pt: 2,
-                  position: "relative",
-                }}
-              >
+            <Box
+              component={motion.div}
+              key={card.title}
+              initial={reduceMotion ? false : "hidden"}
+              whileInView="shown"
+              viewport={{ once: true, margin: "-12% 0px" }}
+              variants={featureVariants}
+              sx={{
+                width: "100%",
+                mb: { xs: 6, md: card.title === "Recuperación" ? 8 : 6 },
+                mr: { xs: 0, md: 20 },
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "flex-start",
+                textAlign: "left",
+              }}
+            >
+              {/* Icono + numero. En teléfono: solo el icono, más grande, sin número ni título (patrón accessgrid) */}
+              <Box component={motion.div} variants={featurePart} sx={{ display: "flex", alignItems: "center", gap: "12px", mb: { xs: 2.5, md: 2.5 } }}>
                 <Box
+                  role="img"
+                  aria-label={card.title}
                   sx={{
-                    bgcolor: "#FFFFFF",
-                    borderRadius: "50%",
-                    width: { xs: 28, md: 30 },
-                    height: { xs: 28, md: 30 },
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    position: "absolute",
-                    top: 15,
-                    left: 0,
-                  }}
-                >
-                  <Box sx={{ color: "#07111C", fontWeight: 700, fontSize: "14px" }}>
-                    {card.number}
-                  </Box>
-                </Box>
-                <Box
-                  sx={{
-                    ml: 4,
-                    marginLeft: "40px",
-                    fontSize: { xs: "1.35rem", md: "1.2rem" },
-                    fontWeight: { xs: 400, md: 200 },
                     color: "#F5F7FB",
-                    lineHeight: { xs: 1.3, md: 1.7 },
+                    display: "flex",
+                    lineHeight: 0,
+                    "& svg": {
+                      width: { xs: "32px", md: "26px" },
+                      height: { xs: "32px", md: "26px" },
+                      strokeWidth: { xs: 1.2, md: 1.3 },
+                    },
                   }}
                 >
-                  {card.title}
+                  <Icon />
+                </Box>
+                <Box sx={{ display: { xs: "none", md: "block" }, fontSize: "12px", fontWeight: 500, letterSpacing: "0.06em", textTransform: "uppercase", color: "rgba(245,247,251,0.5)" }}>
+                  {String(index + 1).padStart(2, "0")} · {card.title}
                 </Box>
               </Box>
 
+              {/* Lead en negrita + texto (patron accessgrid) */}
               <Box
+                component={motion.p}
+                variants={featurePart}
                 sx={{
-                  // Bloque de media unificado: todos con el mismo ancho (el de
-                  // la columna, alineado a la grid) y la misma altura.
-                  position: "relative",
-                  // La sección ocupa 5 columnas de la grid (8→13): el media
-                  // toma las 3 centrales (3 cols + 2 gutters de 20px) y deja
-                  // una columna libre a cada lado.
+                  m: 0,
                   width: { xs: "100%", md: "calc((100% - 80px) * 3 / 5 + 40px)" },
-                  mx: "auto",
-                  display: "flex",
-                  justifyContent: "center",
-                  alignItems: "center",
-                  mt: { xs: 4, md: 3 },
-                  mb: { xs: 4, md: 4 },
-                  height: { xs: "270px", md: "310px" },
-                  borderRadius: "16px",
-                  overflow: "hidden",
-                  backgroundColor: isPlateCard ? "#F4F5F7" : "transparent",
-                  p: isPlateCard ? { xs: "20px", md: "28px" } : 0,
-                  cursor: card.title === "Recuperación" ? "pointer" : "default",
-                }}
-                onClick={card.title === "Recuperación" ? () => setDekaOpen(true) : undefined}
-              >
-                {card.title === "Recuperación" ? (
-                  /* Video real (reemplaza la imagen placeholder + play hardcodeado).
-                     Mismo encuadre que la imagen: cover dentro de la card. */
-                  <Box
-                    component="video"
-                    ref={(el) => {
-                      if (el) {
-                        // React no setea el atributo muted de forma confiable;
-                        // sin el, iOS/Android bloquean el autoplay.
-                        el.muted = true;
-                        el.defaultMuted = true;
-                        el.setAttribute("muted", "");
-                      }
-                    }}
-                    autoPlay
-                    muted
-                    loop
-                    playsInline
-                    preload="metadata"
-                    poster={card.image}
-                    disablePictureInPicture
-                    disableRemotePlayback
-                    aria-hidden="true"
-                    sx={{
-                      width: "100%",
-                      height: "100%",
-                      maxWidth: "100%",
-                      objectFit: "cover",
-                      // Apenas mas abajo el encuadre para no cortar la cabeza
-                      objectPosition: "center 40%",
-                      pointerEvents: "none",
-                    }}
-                  >
-                    <source src="/videos/recupera.webm" type="video/webm" />
-                    <source src="/videos/recupera.mp4" type="video/mp4" />
-                  </Box>
-                ) : (
-                  <Box
-                    component="img"
-                    src={card.image}
-                    alt={card.title}
-                    loading="lazy"
-                    decoding="async"
-                    sx={{
-                      width: isPlateCard ? "auto" : "100%",
-                      height: isPlateCard ? "100%" : "100%",
-                      maxWidth: "100%",
-                      objectFit: isPlateCard ? "contain" : "cover",
-                      objectPosition: card.number === "3" ? "center 38%" : "center",
-                    }}
-                  />
-                )}
-
-                {/* Cue de interaccion: tocar para ver con audio */}
-                {card.title === "Recuperación" && (
-                  <Box
-                    sx={{
-                      position: "absolute",
-                      bottom: 12,
-                      right: 12,
-                      width: { xs: "40px", md: "44px" },
-                      height: { xs: "40px", md: "44px" },
-                      borderRadius: "50%",
-                      backgroundColor: "rgba(255,255,255,0.18)",
-                      backdropFilter: "blur(8px)",
-                      WebkitBackdropFilter: "blur(8px)",
-                      border: "1.5px solid rgba(255,255,255,0.7)",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      boxShadow: "0 6px 20px rgba(0,0,0,0.25)",
-                      pointerEvents: "none",
-                    }}
-                  >
-                    <Play size={17} color="#fff" fill="#fff" style={{ marginLeft: "2px" }} />
-                  </Box>
-                )}
-              </Box>
-            </Box>
-
-            <Box sx={{ mt: { xs: 0, md: 4 }, width: { xs: "100%", md: "80%" } }}>
-              <Box
-                sx={{
-                  fontWeight: 600,
-                  fontSize: { xs: "18px", md: "18px", xl: "18px" },
-                  color: "#F5F7FB",
-                  lineHeight: 1.1,
-                  textAlign: "start",
+                  fontSize: { xs: "0.92rem", md: "0.95rem" },
+                  fontWeight: 400,
+                  lineHeight: 1.55,
+                  color: "rgba(245,247,251,0.66)",
                 }}
               >
-                {card.subtitle}
-              </Box>
-              <Box
-                sx={{
-                  mt: 1,
-                  fontSize: { xs: "0.88rem", md: "0.9rem" },
-                  fontWeight: 500,
-                  color: "rgba(245,247,251,0.74)",
-                  lineHeight: { xs: 1.5, md: 1.5 },
-                  textAlign: "start",
-                }}
-              >
+                <Box component="strong" sx={{ fontWeight: 600, color: "#F5F7FB" }}>
+                  {card.subtitle}.
+                </Box>{" "}
                 {card.text}
               </Box>
+
+              <Box
+                component={motion.div}
+                variants={featurePart}
+                sx={{
+                  width: { xs: "100%", md: "calc((100% - 80px) * 3 / 5 + 40px)" },
+                  mt: { xs: 2.5, md: 3 },
+                }}
+              >
+                <Illustration poster={card.image} onOpen={() => setDekaOpen(true)} />
+              </Box>
             </Box>
-          </Box>
           );
         })}
       </Box>

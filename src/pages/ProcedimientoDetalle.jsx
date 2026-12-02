@@ -16,6 +16,7 @@ import ProcessSteps from "../components/procedimientos/ProcessSteps.tsx"
 import BeforeAfterSlider from "../components/procedimientos/BeforeAfterSlider"
 import HowWeEvaluate from "../components/procedimientos/HowWeEvaluate"
 import Faq from "../components/home/faq"
+import AskAI from "../components/home/AskAI"
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger)
@@ -191,60 +192,48 @@ export default function ProcedimientoDetalle() {
         pb: { xs: 6, md: 8 },
         px: { xs: "20px", md: "70px" },
       }}>
-        {/* ─── Procedure Nav (Clean Pills) ─────── */}
-        <Box className="hero-text-reveal" data-reveal-order="4" sx={{
+        {/* ─── Procedure Nav: pestañas de texto con subrayado (mismo patrón que Tecnología y el menú) ─── */}
+        <Box className="hero-text-reveal" data-reveal-order="4" component="nav" aria-label="Procedimientos" sx={{
           display: "flex",
-          flexWrap: "wrap",
-          gap: { xs: "8px", md: "10px" },
+          gap: { xs: "20px", md: "32px" },
           mb: { xs: 5, md: 6 },
+          borderBottom: "1px solid rgba(0,0,0,0.08)",
+          overflowX: "auto",
+          scrollbarWidth: "none",
+          "&::-webkit-scrollbar": { display: "none" },
         }}>
-          {procedimientos.map((proc) => (
-            <Box
-              key={proc.number}
-              component={RouterLink}
-              to={procedimientoPath(proc.number)}
-              sx={{
-                display: "inline-flex",
-                alignItems: "center",
-                px: { xs: "12px", md: "16px" },
-                py: { xs: "6px", md: "8px" },
-                position: "relative",
-                zIndex: 1,
-                cursor: "pointer",
-                borderRadius: "999px",
-                // Glass sólido con luz entrando por el borde superior-izquierdo (-45°).
-                backdropFilter: "blur(22px) saturate(105%)",
-                WebkitBackdropFilter: "blur(22px) saturate(105%)",
-                border: "1px solid",
-                borderColor: proc.number === parentId ? "rgba(255,255,255,0.14)" : "rgba(255,255,255,0.75)",
-                background: proc.number === parentId
-                  ? "linear-gradient(135deg, rgba(26,28,32,0.92) 0%, rgba(38,40,46,0.82) 100%)"
-                  : "linear-gradient(135deg, rgba(238,240,243,0.88) 0%, rgba(226,229,233,0.62) 100%)",
-                // Rim-light: highlight blanco arriba-izq, sombra sutil abajo-der = grosor de vidrio + drop shadow sólido.
-                boxShadow: proc.number === parentId
-                  ? "inset 1.5px 1.5px 1.5px rgba(255,255,255,0.28), inset -1.5px -1.5px 2px rgba(0,0,0,0.4), 0 8px 22px rgba(0,0,0,0.22)"
-                  : "inset 1.5px 1.5px 1.5px rgba(255,255,255,0.95), inset -1.5px -1.5px 2px rgba(0,0,0,0.05), 0 8px 22px rgba(0,0,0,0.10)",
-                textDecoration: "none",
-                fontFamily: "Poppins, sans-serif",
-                fontSize: { xs: "12px", md: "13px" },
-                fontWeight: proc.number === parentId ? 600 : 500,
-                color: proc.number === parentId ? "#fff" : "#111",
-                letterSpacing: "-0.01em",
-                transition: "transform 0.25s cubic-bezier(0.22,1,0.36,1), box-shadow 0.25s ease, background 0.25s ease",
-                "&:hover": {
-                  transform: "translateY(-1.5px)",
-                  boxShadow: proc.number === parentId
-                    ? "inset 1.5px 1.5px 1.5px rgba(255,255,255,0.35), inset -1.5px -1.5px 2px rgba(0,0,0,0.4), 0 12px 28px rgba(0,0,0,0.26)"
-                    : "inset 1.5px 1.5px 1.5px rgba(255,255,255,1), inset -1.5px -1.5px 2px rgba(0,0,0,0.06), 0 12px 28px rgba(0,0,0,0.14)"
-                },
-                "&:active": {
-                  transform: "translateY(0)"
-                }
-              }}
-            >
-              {proc.title}
-            </Box>
-          ))}
+          {procedimientos.map((proc) => {
+            const on = proc.number === parentId;
+            return (
+              <Box
+                key={proc.number}
+                component={RouterLink}
+                to={procedimientoPath(proc.number)}
+                aria-current={on ? "page" : undefined}
+                sx={{
+                  flexShrink: 0,
+                  pb: { xs: "12px", md: "14px" },
+                  mb: "-1px",
+                  borderBottom: "1px solid",
+                  borderColor: on ? "#111" : "transparent",
+                  textDecoration: "none",
+                  whiteSpace: "nowrap",
+                  fontFamily: "Poppins, sans-serif",
+                  fontSize: { xs: "14px", md: "15px" },
+                  fontWeight: 500,
+                  letterSpacing: "-0.01em",
+                  color: on ? "#111" : "rgba(0,0,0,0.45)",
+                  WebkitTapHighlightColor: "transparent",
+                  transition: "color 200ms ease-out, border-color 200ms ease-out",
+                  "@media (hover: hover) and (pointer: fine)": {
+                    "&:hover": { color: on ? "#111" : "rgba(0,0,0,0.75)" },
+                  },
+                }}
+              >
+                {proc.title}
+              </Box>
+            );
+          })}
         </Box>
 
         {/* Number & Category */}
@@ -919,7 +908,15 @@ export default function ProcedimientoDetalle() {
           title="Preguntas frecuentes"
           subtitle={`sobre ${procedimiento.title.toLowerCase()}`}
           compact
+          askAI={{ title: procedimiento.title, path: procedimientoPath(id) }}
         />
+      )}
+
+      {/* Sin FAQ cargado: el bloque de IA va solo, con el mismo margen que el FAQ compacto */}
+      {!(procedimiento.faq?.length > 0) && (
+        <Box sx={{ px: { xs: "20px", md: "70px" }, pb: { xs: "40px", md: "64px" }, bgcolor: "#FAFFFF" }}>
+          <AskAI procedimiento={{ title: procedimiento.title, path: procedimientoPath(id) }} />
+        </Box>
       )}
 
       <Footer backgroundColor="#FAFFFF" cardBackgroundColor="#EBEDEF" />

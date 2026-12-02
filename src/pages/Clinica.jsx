@@ -359,8 +359,11 @@ export default function Clinica({ id }) {
 
           <Conexion />
 
-          {/* Aire antes del footer */}
+          {/* Aire antes de Conexion (por su order 0 la grilla lo ubica antes de Conexion) */}
           <Box sx={{ gridColumn: "1 / -1", height: { xs: "180px", md: "320px" } }} />
+
+          {/* Aire antes del footer. order 3: Conexion usa order 1/2, así este queda al final */}
+          <Box sx={{ gridColumn: "1 / -1", order: 3, height: { xs: "120px", md: "200px" } }} />
         </Box>
       </Box>
 

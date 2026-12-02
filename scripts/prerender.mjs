@@ -16,6 +16,7 @@ import { fileURLToPath } from "node:url"
 import { PAGE_SEO, NOT_FOUND_SEO, SITE_URL, DOCTOR_NAME, DEFAULT_OG_IMAGE, procedimientoSEO } from "../src/seo/seo.js"
 import { procedimientosData, procedimientoPath } from "../src/data/procedimientos.js"
 import { faqItems } from "../src/data/faq.js"
+import { preguntasGrupos, PENDIENTE_LABEL } from "../src/data/preguntas.js"
 
 const DIST = join(dirname(fileURLToPath(import.meta.url)), "..", "dist")
 const template = readFileSync(join(DIST, "index.html"), "utf8")
@@ -150,6 +151,12 @@ const BODIES = {
   "/contacto": `<h1>Consultas: cirugía estética especializada y resultados naturales</h1>
   <p>Coordiná tu consulta con el ${DOCTOR_NAME} en Clínica Select, Av. Franklin Delano Roosevelt esq. Mónaco, Punta del Este (Maldonado 20100, Uruguay).</p>
   <p>Teléfono y WhatsApp: <a href="https://wa.me/59892566656">+598 92 566 656</a> · Email: <a href="mailto:info@guzmanripoll.com">info@guzmanripoll.com</a></p>`,
+  "/preguntas": `<h1>Preguntas antes de operarte</h1>
+  <p>Respuestas del ${DOCTOR_NAME}, cirujano plástico en Punta del Este, Uruguay.</p>
+  ${preguntasGrupos.map((g) => `<section id="${g.id}"><h2>${esc(g.title)}</h2>${g.items
+    .map((i) => `<h3>${esc(i.q)}</h3><p>${i.pendiente ? `[${PENDIENTE_LABEL}] ` : ""}${esc(i.a)}</p>`)
+    .join("")}</section>`).join("\n  ")}
+  <p><a href="/contacto">Agendá tu consulta</a> · WhatsApp <a href="https://wa.me/59892566656">+598 92 566 656</a></p>`,
   "/politica-privacidad": `<h1>Política de Privacidad</h1>`,
   "/procesamiento-datos": `<h1>Procesamiento de Datos</h1>`,
 }
@@ -197,6 +204,8 @@ const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${pages
   .filter((p) => !["/politica-privacidad", "/procesamiento-datos"].includes(p))
+  // Las páginas con noindex (ej. /preguntas mientras tenga respuestas pendientes) no van al sitemap
+  .filter((p) => !(PAGE_SEO[p]?.robots || "").includes("noindex"))
   .map((p) => `  <url><loc>${canonical(p)}</loc><lastmod>${today}</lastmod><priority>${priority(p)}</priority></url>`)
   .join("\n")}
 </urlset>

@@ -1,0 +1,126 @@
+/* Vidrio esmerilado tipo material de Apple, quieto: blur fuerte + saturación, tinte bajo,
+   filo de luz de 1px arriba, borde interior tenue. */
+.safe-glass {
+  position: absolute; left: 16px; bottom: 16px; max-width: calc(100% - 32px);
+  padding: 16px 20px 18px;
+  border-radius: 18px;
+  text-align: left;
+  isolation: isolate;
+  /* esmerilado liviano: deja pasar la foto, tinte blanco mínimo */
+  background: linear-gradient(160deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.06) 100%);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5) brightness(0.92);
+  backdrop-filter: blur(22px) saturate(1.5) brightness(0.92);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.10), 0 24px 48px -20px rgba(0,0,0,0.45);
+}
+/* luz opuesta: filo arriba-izquierda y abajo-derecha, se desvanece hacia el centro (no es un punto) */
+.safe-glass::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(135deg, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0.18) 22%, rgba(255,255,255,0) 42%, rgba(255,255,255,0) 60%, rgba(255,255,255,0.14) 80%, rgba(255,255,255,0.5) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+@media (min-width: 900px) { .safe-glass { left: 28px; bottom: 28px; padding: 20px 24px 22px; } }
+
+/* punto anotado: núcleo blanco + aro de vidrio */
+.safe-dot {
+  position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(255,255,255,0.22), 0 0 0 5px rgba(255,255,255,0.12), 0 2px 6px rgba(0,0,0,0.4);
+}
+/* etiqueta: vidrio chico, se apoya a la derecha del final de la guía */
+.safe-tag {
+  position: absolute; margin-top: -15px; /* sin transform: framer anima y */
+  display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 8px;
+  font-size: 12.5px; font-weight: 500; letter-spacing: -0.01em; color: #fff; white-space: nowrap;
+  background: rgba(140,142,150,0.40);
+  -webkit-backdrop-filter: blur(20px) grayscale(1);
+  backdrop-filter: blur(20px) grayscale(1);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), inset 0 0 0 1px rgba(255,255,255,0.12), 0 8px 20px -10px rgba(0,0,0,0.5);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .safe-glass, .safe-tag { background: rgba(96, 98, 106, 0.92); }
+}
+
+/* Tecnología: escenario con margen, tarjeta clara chica al centro */
+.tech-stage {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+}
+@media (max-width: 899.95px) { .tech-stage { inset: 0; gap: 14px; } }
+.tech-tabs { display: flex; gap: 28px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+.tech-tab {
+  appearance: none; border: 0; background: none; cursor: pointer; font: inherit;
+  padding: 0 0 10px; margin-bottom: -1px; border-bottom: 1px solid transparent;
+  font-size: 15px; font-weight: 500; letter-spacing: -0.01em; color: rgba(255,255,255,0.5);
+  transition: color 200ms ease-out, border-color 200ms ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+.tech-tab.on { color: #fff; border-bottom-color: #fff; }
+@media (hover: hover) and (pointer: fine) { .tech-tab:hover { color: rgba(255,255,255,0.8); } }
+.tech-card {
+  position: relative; height: min(460px, calc(100% - 104px)); max-width: calc(100% - 32px); aspect-ratio: 1 / 1; border-radius: 14px; overflow: hidden;
+  display: grid; place-items: center;
+  background: linear-gradient(180deg, #ffffff 0%, #eceef2 100%);
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(255,255,255,0.2), 0 24px 48px -24px rgba(0,0,0,0.6);
+}
+.tech-card img { grid-area: 1 / 1; width: 92%; height: 92%; object-fit: contain; mix-blend-mode: multiply; }
+/* equipos que se apoyan en el borde inferior de la tarjeta */
+.tech-card img.floor { height: 100%; align-self: end; object-position: 50% 100%; }
+.tech-note { position: relative; height: 22px; font-size: 15px; font-weight: 500; color: rgba(255,255,255,0.7); text-align: center; }
+.tech-note span { display: block; white-space: nowrap; }
+
+
+/* Recuperación: chat de seguimiento dentro del iPhone (mockup 1513x3005, pantalla 113,77 → 1401,2871).
+   Todo escala con el ancho de la pantalla (cqw). Teléfono entero, con aura de marca detrás. */
+.chat-stage { position: absolute; inset: 0; overflow: hidden; display: flex; justify-content: center; align-items: flex-start; padding-top: 28px; isolation: isolate; }
+/* luz de fondo: halo azul contenido y anillos finos concéntricos que se desvanecen (sin "piso" gris) */
+.chat-glow { position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(22% 30% at 50% 40%, rgba(120,160,255,0.20) 0%, transparent 70%),
+    radial-gradient(48% 60% at 50% 45%, rgba(47,98,236,0.12) 0%, transparent 72%); }
+.chat-glow::before { content: ""; position: absolute; inset: -20%;
+  background: repeating-radial-gradient(circle at 50% 46%, transparent 0 63px, rgba(255,255,255,0.07) 63px 64px);
+  -webkit-mask-image: radial-gradient(38% 42% at 50% 46%, #000 30%, transparent 75%);
+  mask-image: radial-gradient(38% 42% at 50% 46%, #000 30%, transparent 75%); }
+.chat-phone { position: relative; flex-shrink: 0; height: 122%; aspect-ratio: 1513 / 3005; filter: drop-shadow(0 40px 60px rgba(0,0,0,0.5)); }
+.chat-frame { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; user-select: none; }
+.chat-screen {
+  position: absolute; left: 7.47%; top: 2.56%; width: 85.15%; height: 92.98%; border-radius: 13% / 6.4%; overflow: hidden;
+  container-type: inline-size; display: flex; flex-direction: column; text-align: left;
+  background: linear-gradient(180deg, #fbfcfe 0%, #eef2fa 100%);
+}
+.chat-status { position: relative; display: flex; justify-content: space-between; align-items: center; padding: 0 7cqw 0 10cqw; height: 15cqw; flex-shrink: 0; color: #000; }
+.chat-time { font-size: 4.4cqw; font-weight: 600; letter-spacing: -0.01em; }
+.chat-island { position: absolute; left: 50%; top: 3.2cqw; width: 27cqw; height: 8cqw; transform: translateX(-50%); border-radius: 99px; background: #000; }
+.chat-sys { display: inline-flex; align-items: center; gap: 1.4cqw; }
+.chat-sys svg { height: 3cqw; width: auto; fill: #000; }
+.chat-bat { position: relative; width: 6.4cqw; height: 3.1cqw; border-radius: 1cqw; border: 0.35cqw solid rgba(0,0,0,0.4); padding: 0.35cqw; }
+.chat-bat::after { content: ""; position: absolute; right: -1cqw; top: 0.8cqw; width: 0.5cqw; height: 1.2cqw; border-radius: 0 1cqw 1cqw 0; background: rgba(0,0,0,0.4); }
+.chat-bat i { display: block; height: 100%; width: 78%; border-radius: 0.5cqw; background: #000; }
+.chat-head { position: relative; display: flex; justify-content: center; padding: 1cqw 5cqw 3cqw; flex-shrink: 0; }
+.chat-back { position: absolute; left: 4cqw; top: 3cqw; width: 9cqw; height: 9cqw; display: grid; place-items: center; border-radius: 50%; color: #1a1d26;
+  background: rgba(255,255,255,0.75); box-shadow: 0 0 0 0.3cqw rgba(255,255,255,0.9) inset, 0 1cqw 3cqw rgba(15,25,60,0.1); }
+.chat-back svg { width: 2.4cqw; }
+.chat-who { display: flex; flex-direction: column; align-items: center; gap: 1.2cqw; }
+.chat-avatar { width: 13cqw; height: 13cqw; border-radius: 50%; display: grid; place-items: center; background: #fff; box-shadow: 0 0 0 0.3cqw rgba(15,25,60,0.06), 0 1.2cqw 3cqw rgba(15,25,60,0.12); }
+.chat-avatar img { width: 8cqw; height: 8cqw; object-fit: contain; }
+.chat-who b { font-size: 3.4cqw; font-weight: 500; color: #1a1d26; padding: 0.8cqw 2.6cqw; border-radius: 99px; background: rgba(255,255,255,0.8); box-shadow: 0 0 0 0.3cqw rgba(255,255,255,0.9) inset, 0 0.8cqw 2.4cqw rgba(15,25,60,0.08); }
+.chat-list { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 1.6cqw; padding: 3cqw 4cqw 4cqw; overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 12cqw); mask-image: linear-gradient(180deg, transparent 0, #000 12cqw); }
+.chat-day { align-self: center; margin: 2cqw 0 0.5cqw; font-size: 2.9cqw; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: #a0a4ae; }
+.chat-bubble { max-width: 80%; padding: 2.6cqw 3.8cqw; border-radius: 5cqw; font-size: 4.6cqw; line-height: 1.32; font-weight: 400; letter-spacing: -0.005em; will-change: transform; }
+.chat-bubble.pat { align-self: flex-start; transform-origin: bottom left; color: #0b1530; background: #e6eaf1; border-bottom-left-radius: 1.4cqw; }
+.chat-bubble.team { align-self: flex-end; transform-origin: bottom right; color: #fff; background: linear-gradient(180deg, #4b7bff 0%, #2f62ec 100%); border-bottom-right-radius: 1.4cqw; }
+.chat-bubble.typing { display: inline-flex; gap: 1cqw; padding: 3cqw 3.6cqw; }
+.chat-bubble.typing span { width: 1.6cqw; height: 1.6cqw; border-radius: 50%; background: rgba(255,255,255,0.9); animation: chat-dot 1s ease-in-out infinite; }
+.chat-bubble.typing span:nth-child(2) { animation-delay: 0.15s; }
+.chat-bubble.typing span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes chat-dot { 0%, 60%, 100% { opacity: 0.35; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-0.6cqw); } }
+/* dock de entrada estilo iOS 27: píldoras de vidrio */
+.chat-dock { display: flex; align-items: center; gap: 2cqw; padding: 1cqw 4cqw 42cqw; flex-shrink: 0; }
+.chat-plus, .chat-field { background: rgba(255,255,255,0.75); backdrop-filter: blur(12px) saturate(1.6); -webkit-backdrop-filter: blur(12px) saturate(1.6);
+  box-shadow: 0 0 0 0.3cqw rgba(255,255,255,0.95) inset, 0 0 0 0.25cqw rgba(15,25,60,0.06), 0 1.4cqw 4cqw rgba(15,25,60,0.12); }
+.chat-plus { width: 10cqw; height: 10cqw; flex-shrink: 0; display: grid; place-items: center; border-radius: 50%; font-size: 6cqw; font-weight: 300; line-height: 1; color: #3b3f4a; }
+.chat-field { flex: 1; height: 10cqw; display: flex; align-items: center; justify-content: space-between; padding: 0 1.4cqw 0 4cqw; border-radius: 99px; font-size: 4cqw; color: #a0a4ae; }
+.chat-field i { width: 7.2cqw; height: 7.2cqw; border-radius: 50%; background: linear-gradient(180deg, #4b7bff 0%, #2f62ec 100%); }
+.chat-home { display: none;  align-self: center; flex-shrink: 0; width: 34cqw; height: 1.3cqw; margin: 0 0 2.4cqw; border-radius: 99px; background: #111; }
+@media (prefers-reduced-motion: reduce) { .chat-bubble.typing span { animation: none; } }

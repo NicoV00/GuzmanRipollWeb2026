@@ -3,9 +3,9 @@ import gsap from 'gsap';
 import { Send } from 'lucide-react';
 import { TurnstileWidget } from './TurnstileWidget.jsx';
 import useSEO from '../../hooks/useSEO.js';
-import { trackEvent } from '../../lib/ga4.js';
+import { trackEvent, attributionParams, getGaClientId, getGaSessionId, newLeadId } from '../../lib/ga4.js';
 import { PAGE_SEO } from "../../seo/seo.js";
-import { getTrafficSource } from '../../utils/trafficSource.js';
+import { getAttribution, getTrafficSource } from '../../utils/trafficSource.js';
 
 // Renderizar solo la variante (desktop o mobile) que corresponde al viewport:
 // evita duplicar el form + widget Turnstile (dos iframes) y reduce el costo
@@ -71,6 +71,14 @@ export function ContactSection({ id }) {
   const [status, setStatus] = useState('idle'); // idle | sending | sent | error
   const [errorMsg, setErrorMsg] = useState('');
 
+  // form_start: primera interacción con el formulario (embudo empezó → envió).
+  const formStarted = useRef(false);
+  const handleFormFocus = () => {
+    if (formStarted.current) return;
+    formStarted.current = true;
+    trackEvent('form_start', { form: 'contacto', page_path: window.location.pathname, ...attributionParams() });
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (status === 'sending') return;
@@ -86,19 +94,40 @@ export function ContactSection({ id }) {
     setErrorMsg('');
 
     try {
+      const leadId = newLeadId();
+      const { session, first } = getAttribution();
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...formData, token, trafficSource: getTrafficSource() }),
+        body: JSON.stringify({
+          ...formData,
+          token,
+          trafficSource: getTrafficSource(),
+          leadId,
+          attribution: { session, first },
+          formPage: window.location.pathname,
+          gaClientId: getGaClientId(),
+          gaSessionId: getGaSessionId(),
+          device: window.matchMedia('(max-width: 600px)').matches ? 'mobile' : isMobile ? 'tablet' : 'desktop',
+        }),
       });
 
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
         throw new Error(data.error || 'No se pudo enviar el mensaje.');
       }
 
       setStatus('sent');
-      trackEvent('generate_lead', { form: 'contacto', traffic_source: getTrafficSource() });
+      // Si el servidor ya lo mandó a GA4 (Measurement Protocol) no se duplica desde el navegador.
+      if (!data.serverTracked) {
+        trackEvent('generate_lead', {
+          lead_id: leadId,
+          form: 'contacto',
+          page_path: window.location.pathname,
+          traffic_source: getTrafficSource(),
+          ...attributionParams(),
+        });
+      }
       setFormData({ firstName: '', email: '', phone: '', message: '' });
     } catch (err) {
       setStatus('error');
@@ -175,7 +204,7 @@ export function ContactSection({ id }) {
         y resultados naturales
       </h3>
 
-      <form onSubmit={handleSubmit} className="contact-form">
+      <form onSubmit={handleSubmit} onFocus={handleFormFocus} className="contact-form">
         <div className="contact-form-field">
           <label htmlFor={`firstName${suffix}`}>Tu nombre</label>
           <input

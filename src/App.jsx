@@ -13,23 +13,28 @@ const Resultados = lazy(() => import("./pages/Resultados"));
 const ProcedimientoDetalle = lazy(() => import("./pages/ProcedimientoDetalle"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const GlassLab = lazy(() => import("./pages/GlassLab"));
+const LogoLab = lazy(() => import("./pages/LogoLab"));
 const GlassTune = lazy(() => import("./pages/GlassTune"));
 const PoliticaPrivacidad = lazy(() => import("./pages/PoliticaPrivacidad"));
 const ProcesamientoDatos = lazy(() => import("./pages/ProcesamientoDatos"));
 const Procedimientos = lazy(() => import("./pages/Procedimientos"));
+const Preguntas = lazy(() => import("./pages/Preguntas"));
 const ContactSection = lazy(() =>
   import("./components/contact/ContactSection").then((m) => ({ default: m.ContactSection }))
 );
 // import Research from "./pages/Research"; // Research oculto temporalmente
 
 import NavBar from "./components/UI/NavBar";
-import ContactFloatingBar from "./components/UI/ContactFloatingBar";
+// Barra flotante en su propio chunk: trae el vidrio y el panel dialkit (con su fuente de Google),
+// que no hacen falta para pintar el hero. Aparece apenas termina de cargar.
+const ContactFloatingBar = lazy(() => import("./components/UI/ContactFloatingBar"));
 import LenisScrollTriggerSetup from "./components/LenisScrollTriggerSetup";
 
 import { ThemeProvider, CssBaseline } from '@mui/material';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { lightTheme, darkTheme } from './utils/theme';
+import GridOverlay from './components/UI/GridOverlay';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -141,7 +146,9 @@ function AppShell({ toggleTheme }) {
 
       <Box id="scroll-container" sx={{ textAlign: "center", overflowX: "clip", position: "relative", width: "100%", maxWidth: "100vw" }}>
         <NavBar toggleTheme={toggleTheme} />
-        {!location.pathname.startsWith("/glass-lab") && <ContactFloatingBar />}
+        {!location.pathname.startsWith("/glass-lab") && !location.pathname.startsWith("/logo-lab") && (
+          <Suspense fallback={null}><ContactFloatingBar /></Suspense>
+        )}
 
         {/* Carga la vista retrasada (la que decide el temporizador) */}
         <Suspense fallback={null}>
@@ -156,8 +163,10 @@ function AppShell({ toggleTheme }) {
             {/* Research oculto temporalmente
             <Route path="/research" element={<Research />} /> */}
             <Route path="/glass-lab" element={<GlassLab />} />
+            <Route path="/logo-lab" element={<LogoLab />} />
             <Route path="/glass-lab/tune" element={<GlassTune />} />
             <Route path="/contacto" element={<ContactSection />} />
+            <Route path="/preguntas" element={<Preguntas />} />
             <Route path="/cir-mamaria" element={<Navigate to={procedimientoPath("01")} replace />} />
             <Route path="/politica-privacidad" element={<PoliticaPrivacidad />} />
             <Route path="/procesamiento-datos" element={<ProcesamientoDatos />} />
@@ -170,6 +179,7 @@ function AppShell({ toggleTheme }) {
       </Box>
 
       <RouteTransitionOverlay phase={transitionPhase} />
+      <GridOverlay />
     </>
   );
 }
@@ -189,7 +199,7 @@ function ConditionalNavButtons() {
 }
 
 function RouteTransitionOverlay({ phase }) {
-  const blockColor = "#081743";
+  const blockColor = "#030a19"; // mismo azul noche que el shader del hero y la pantalla de carga
   const isActive = phase !== "idle";
 
   return (

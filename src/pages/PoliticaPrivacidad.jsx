@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Box, Typography } from "@mui/material";
+import { Link as RouterLink } from "react-router-dom";
 import Footer from "../components/UI/Footer";
 import useSEO from "../hooks/useSEO";
 import { PAGE_SEO } from "../seo/seo";
@@ -215,6 +216,15 @@ export default function PoliticaPrivacidad() {
               )}
             </Box>
           ))}
+
+          {/* El footer tiene un solo link ("Datos y privacidad"): desde acá se llega al detalle */}
+          <Typography sx={{ fontFamily: "Poppins, sans-serif", fontSize: { xs: "14px", md: "15px" }, lineHeight: 1.8, color: "rgba(0,0,0,0.65)", mt: 2 }}>
+            Detalle de cómo tratamos los datos de las consultas:{" "}
+            <Box component={RouterLink} to="/procesamiento-datos" sx={{ color: "#0b1530", fontWeight: 500, textUnderlineOffset: "3px" }}>
+              Procesamiento de datos
+            </Box>
+            .
+          </Typography>
         </Box>
       </Box>
 

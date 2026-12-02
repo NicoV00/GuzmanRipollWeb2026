@@ -4,9 +4,21 @@ import { useEffect, useRef } from "react";
 import { ArrowRight } from 'lucide-react';
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import ParticleLogo from "../animations/ParticleLogo";
+import GrainFlowBackground from "../UI/GrainFlowBackground";
 
 gsap.registerPlugin(ScrollTrigger);
+
+/* Valores del fondo y del logo de arena (se afinan en /logo-lab) */
+export const CTA_SAND = {
+  // fondo: azul noche del branding (poco gris), una sola onda grande que avanza como impulso
+  level: 0.3, gray: 0.2, freq: 0.3, warp: 1.8, flow: 5,
+  // logo
+  amount: 0.8,
+  // estela del cursor sobre el logo
+  trailScale: 2.6, trailPush: 1, scatter: 1, wind: 1, dropout: 1,
+  // repulsión alrededor del cursor
+  radius: 0.28, strength: 0.55, hole: 0.6, rim: 0.5, grain: 0.6, follow: 0.25, fade: 0.12,
+};
 
 export default function CTACard({
   title = "Da el primer paso hoy",
@@ -14,13 +26,21 @@ export default function CTACard({
   buttonText = "Agenda tu consulta",
   href = "/contacto",
   logoSrc = "/images/GR_9_Isologo_Blanco.png",
+  tune = null, // solo el lab: objeto que se lee en cada frame
 }) {
   const containerRef = useRef(null);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
 
-  // Sizes for the ParticleLogo wrapper
-  const particleSize = isMobile ? 380 : 500; // Ajustado a un tamaño más sutil
+  // Logo de arena dentro del shader: a la derecha en desktop, centrado detrás del texto en mobile
+  const sandLogo = {
+    src: logoSrc,
+    x: (w) => (w < 900 ? 0.5 : 0.8),
+    y: 0.5,
+    h: 1.25,
+    ...CTA_SAND,
+    amount: isMobile ? CTA_SAND.amount * 0.5 : CTA_SAND.amount,
+  };
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -62,7 +82,8 @@ export default function CTACard({
           flexDirection: { xs: "column", md: "row" },
           alignItems: "center",
           justifyContent: { xs: "center", md: "space-between" },
-          backgroundColor: "#0081C7", // Requested background color
+          backgroundColor: "#030a19",
+          isolation: "isolate",
           borderRadius: { xs: "32px", md: "34px" }, // More rounded borders
           position: "relative",
           overflow: "hidden",
@@ -75,6 +96,26 @@ export default function CTACard({
           textAlign: { xs: "center", md: "left" },
         }}
       >
+        {/* Shader del hero + isologo hecho de arena; el cursor lo barre como viento */}
+        <Box sx={{ position: "absolute", inset: 0, zIndex: 0 }}>
+          {/* fondo apagado y gris (como la sección bajo el hero) para que el logo sea lo único con luz */}
+          <GrainFlowBackground muted level={CTA_SAND.level} gray={CTA_SAND.gray} shape={CTA_SAND} trailScale={CTA_SAND.trailScale} timeOffset={23} logo={sandLogo} live={tune} />
+        </Box>
+        {/* Velo a la izquierda: el texto se lee sobre sombra */}
+        <Box
+          aria-hidden
+          sx={{
+            position: "absolute",
+            inset: 0,
+            zIndex: 1,
+            pointerEvents: "none",
+            background: {
+              xs: "radial-gradient(ellipse 80% 70% at 50% 50%, rgba(2,4,16,0.55), rgba(2,4,16,0.15))",
+              md: "linear-gradient(90deg, rgba(2,4,16,0.62) 0%, rgba(2,4,16,0.35) 40%, rgba(2,4,16,0) 65%)",
+            },
+          }}
+        />
+
         {/* Content */}
         <Box
           sx={{
@@ -156,30 +197,6 @@ export default function CTACard({
           </Box>
         </Box>
 
-        {/* Dynamic Canvas Watermark Logo Filled With Particles */}
-        <Box
-          sx={{
-            position: "absolute",
-            top: { xs: "50%", md: "50%" },
-            left: { xs: "50%", md: "auto" },
-            // Mover hacia adentro (izquierda) dando margen positivo desde la derecha
-            right: { xs: "auto", md: "5%" },
-            transform: { xs: "translate(-50%, -50%)", md: "translateY(-50%)" },
-            width: `${particleSize}px`,
-            height: `${particleSize}px`,
-            opacity: { xs: 0.8, md: 0.9 },
-            zIndex: 1,
-            pointerEvents: "none",
-          }}
-        >
-          <ParticleLogo
-            src={logoSrc}
-            width={particleSize}
-            height={particleSize}
-            particleColor="#ffffff"
-            repelRadius={30} // Aún más chico el radio de repulsión
-          />
-        </Box>
       </Box>
     </Box>
   );

@@ -1,10 +1,9 @@
 import React from "react"
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useRef, useCallback } from "react"
 import { useLocation, Link } from "react-router-dom"
-import { motion, AnimatePresence } from "framer-motion"
 import { useLenis } from "lenis/dist/lenis-react"
 import { Box, useMediaQuery } from "@mui/material"
-import { ArrowRight } from "lucide-react"
+import MobileMorphMenu from "./MobileMorphMenu"
 import { procedimientoPath } from "../../data/procedimientos";
 
 export default function NavBar() {
@@ -13,7 +12,8 @@ export default function NavBar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isMenuEffectiveOpen, setIsMenuEffectiveOpen] = useState(false)
   const [isInHero, setIsInHero] = useState(false)
-  const [isProcDropdownOpen, setIsProcDropdownOpen] = useState(false)
+  const menuBtnRef = useRef(null)
+  const [menuOrigin, setMenuOrigin] = useState(null)
   const location = useLocation()
   const isMobile = useMediaQuery('(max-width:1199.95px)')
 
@@ -137,6 +137,21 @@ export default function NavBar() {
     }
   }, [active, isMobile])
 
+  const openMenu = () => {
+    const r = menuBtnRef.current?.getBoundingClientRect()
+    if (r) {
+      setMenuOrigin({
+        top: r.top - 5,
+        right: window.innerWidth - r.right - 6,
+        width: r.width + 12,
+        height: r.height + 10,
+      })
+    }
+    setIsMenuOpen(true)
+  }
+
+  const closeMenu = useCallback(() => setIsMenuOpen(false), [])
+
   const lenis = useLenis()
   const onNavClick = (e, href) => {
     if (href.startsWith("#")) {
@@ -154,7 +169,9 @@ export default function NavBar() {
     zIndex: 9999,
     width: '100%',
     backgroundColor: 'transparent',
-    mixBlendMode: (isMenuOpen && isMobile) ? 'normal' : 'difference',
+    // Over the hero the bar is plain solid white (difference turned it grey on the light bands of
+    // the shader); below the hero it inverts against the page as before.
+    mixBlendMode: ((isMenuOpen && isMobile) || isInHero) ? 'normal' : 'difference',
     color: 'white'
   }
 
@@ -225,7 +242,9 @@ export default function NavBar() {
                 style={{
                   height: 'auto',
                   width: 'auto',
-                  maxHeight: isMobile ? '40px' : '43px'
+                  maxHeight: isMobile ? '40px' : '43px',
+                  opacity: (isMenuOpen && isMobile) ? 0 : 1,
+                  transition: 'opacity 0.2s ease'
                 }}
               />
             </Link>
@@ -301,7 +320,7 @@ export default function NavBar() {
             fontSize: '18px',
             fontWeight: '500',
           }}>
-            <Box component="span" sx={{ color: 'rgba(255, 255, 255, 0.6)' }}>
+            <Box component="span" sx={{ color: isInHero ? '#fff' : 'rgba(255, 255, 255, 0.6)' }}>
               {timeParts.hour}
               <Box component="span" sx={{ animation: 'blinkColon 1s infinite', display: 'inline-block', margin: '0 2px' }}>:</Box>
               {timeParts.minute}
@@ -351,8 +370,13 @@ export default function NavBar() {
             alignItems: 'center'
           }}>
             <button
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
+              ref={menuBtnRef}
+              onClick={() => (isMenuOpen ? setIsMenuOpen(false) : openMenu())}
               style={{
+                opacity: isMenuOpen ? 0 : 1,
+                pointerEvents: isMenuOpen ? 'none' : 'auto',
+                // al abrir se apaga ya; al cerrar espera a que la tarjeta se disuelva encima
+                transition: isMenuOpen ? 'opacity 0.1s ease-out' : 'opacity 0.2s ease-out 0.18s',
                 background: 'none',
                 border: 'none',
                 cursor: 'pointer',
@@ -373,275 +397,24 @@ export default function NavBar() {
               }}
               aria-label="Toggle menu"
             >
-              <AnimatePresence mode="wait">
-                <motion.span
-                  key={isMenuOpen ? 'close' : 'menu'}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{
-                    duration: 0.4,
-                    ease: [0.25, 0.1, 0.25, 1]
-                  }}
-                  style={{
-                    position: 'absolute',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center'
-                  }}
-                >
-                  {isMenuOpen ? 'Cerrar' : 'Menú'}
-                </motion.span>
-              </AnimatePresence>
+              Menú
             </button>
           </Box>
         </Box>
       </header>
 
-      {/* Mobile Menu Overlay */}
-      <AnimatePresence>
-        {isMenuOpen && isMobile && (
-          <motion.div
-            initial={{ y: '-100%' }}
-            animate={{ y: 0 }}
-            exit={{ y: '-100%' }}
-            transition={{
-              duration: 0.8,
-              ease: [0.76, 0, 0.24, 1]
-            }}
-            style={{
-              position: 'fixed',
-              top: 0,
-              left: 0,
-              width: '100%',
-              height: '100dvh',
-              backgroundColor: 'rgb(203, 206, 203)', // Updated to requested color
-              zIndex: 9998,
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between',
-              alignItems: 'flex-start',
-              padding: '20px',
-              paddingTop: '100px',
-              paddingBottom: '40px',
-              overflow: 'hidden',
-              overscrollBehavior: 'none'
-            }}
-          >
-            {/* Time - Top Left */}
-            <motion.div
-              initial={{ opacity: 0, y: -20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                delay: 0.4,
-                duration: 0.5,
-                ease: [0.25, 0.1, 0.25, 1]
-              }}
-              style={{
-                color: 'black',
-                fontFamily: 'Poppins, sans-serif',
-                fontSize: '16px',
-                fontWeight: '500',
-                marginBottom: 'auto'
-              }}
-            >
-              {`${timeParts.hour}:${timeParts.minute}:${timeParts.second} ${timeParts.period}`}
-            </motion.div>
-
-            {/* Navigation Links - Left Aligned */}
-            <nav style={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'flex-start',
-              gap: '20px',
-              width: '100%',
-              textAlign: 'left'
-            }}>
-              {[...menuLinks, { name: "Contacto", path: "/contacto" }].map((link, index) => (
-                <div key={link.name} style={{ overflow: 'hidden', width: '100%', textAlign: 'left' }}>
-                  <motion.div
-                    initial={{ y: '110%', opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    transition={{
-                      delay: 0.3 + index * 0.12, // More deliberate staggered timing
-                      duration: 1, // Slower 'Lux' reveal
-                      ease: [0.19, 1, 0.22, 1] // Apple/Porsche style ease
-                    }}
-                  >
-                    {link.name === "Procedimientos" ? (
-                      <>
-                        <Box
-                          onClick={() => setIsProcDropdownOpen(!isProcDropdownOpen)}
-                          sx={{
-                            color: 'black',
-                            fontFamily: 'Poppins, sans-serif',
-                            fontWeight: '500',
-                            fontSize: '40px',
-                            letterSpacing: '-1px',
-                            display: 'flex',
-                            alignItems: 'baseline',
-                            lineHeight: '1.1',
-                            cursor: 'pointer',
-                            userSelect: 'none',
-                            textAlign: 'left',
-                            position: 'relative'
-                          }}
-                        >
-                          {link.name}
-                          <Box component="span" sx={{
-                            fontSize: '14px',
-                            fontWeight: '600',
-                            opacity: 0.3,
-                            position: 'absolute',
-                            top: '-8px',
-                            right: '-16px',
-                            fontFamily: 'Poppins, sans-serif',
-                          }}>04</Box>
-                          <motion.span
-                            animate={{ rotate: isProcDropdownOpen ? 180 : 0 }}
-                            transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
-                            style={{
-                              marginLeft: '24px',
-                              fontSize: '20px',
-                              display: 'inline-block',
-                              opacity: 0.35,
-                            }}
-                          >
-                            ▾
-                          </motion.span>
-                        </Box>
-                        <AnimatePresence>
-                          {isProcDropdownOpen && (
-                            <motion.div
-                              initial={{ height: 0, opacity: 0 }}
-                              animate={{ height: 'auto', opacity: 1 }}
-                              exit={{ height: 0, opacity: 0 }}
-                              transition={{ duration: 0.4, ease: [0.23, 1, 0.32, 1] }}
-                              style={{ overflow: 'hidden', paddingLeft: '4px', marginTop: '12px' }}
-                            >
-                              {procedureSubLinks.map((sub, subIndex) => (
-                                <Link
-                                  key={sub.path}
-                                  to={sub.path}
-                                  onClick={(e) => {
-                                    onNavClick(e, sub.path)
-                                    setIsProcDropdownOpen(false)
-                                  }}
-                                  style={{
-                                    color: 'black',
-                                    textDecoration: 'none',
-                                    fontFamily: 'Poppins, sans-serif',
-                                    fontWeight: '400',
-                                    fontSize: '18px',
-                                    letterSpacing: '0px',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: '10px',
-                                    lineHeight: '1.2',
-                                    padding: '8px 0',
-                                    opacity: 0.6,
-                                  }}
-                                >
-                                  <span style={{ fontSize: '12px', opacity: 0.4, fontWeight: 500 }}>0{subIndex + 1}</span>
-                                  {sub.name}
-                                </Link>
-                              ))}
-                              <Link
-                                to="/procedimientos"
-                                onClick={(e) => {
-                                  onNavClick(e, '/procedimientos')
-                                  setIsProcDropdownOpen(false)
-                                }}
-                                style={{
-                                  color: 'black',
-                                  textDecoration: 'none',
-                                  fontFamily: 'Poppins, sans-serif',
-                                  fontWeight: '500',
-                                  fontSize: '13px',
-                                  letterSpacing: '0.02em',
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                  lineHeight: '1.2',
-                                  marginTop: '12px',
-                                  padding: '12px',
-                                  background: 'rgba(0, 0, 0, 0.04)',
-                                  backdropFilter: 'blur(10px)',
-                                  borderRadius: '12px',
-                                  border: '1px solid rgba(0, 0, 0, 0.06)',
-                                  transition: 'all 0.2s ease',
-                                }}
-                              >
-                                Ver todos los procedimientos <ArrowRight size={14} strokeWidth={2} style={{ marginLeft: "6px" }} />
-                              </Link>
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
-                      </>
-                    ) : (
-                      <Link
-                        to={link.path}
-                        onClick={(e) => onNavClick(e, link.path)}
-                        style={{
-                          color: 'black',
-                          textDecoration: 'none',
-                          fontFamily: 'Poppins, sans-serif',
-                          fontWeight: '500',
-                          fontSize: '40px',
-                          letterSpacing: '-1px',
-                          display: 'block',
-                          lineHeight: '1.1',
-                          textAlign: 'left'
-                        }}
-                      >
-                        {link.name}
-                      </Link>
-                    )}
-                  </motion.div>
-                </div>
-              ))}
-            </nav>
-
-            {/* Social Links - Bottom Left */}
-            <div style={{
-              display: 'flex',
-              flexDirection: 'row',
-              gap: '5px',
-              marginTop: 'auto',
-              alignItems: 'center'
-            }}>
-              {['Instagram', 'LinkedIn'].map((social, index) => (
-                <div key={social} style={{ overflow: 'hidden' }}>
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{
-                      delay: 0.6 + index * 0.1,
-                      duration: 0.4,
-                      ease: "easeOut"
-                    }}
-                  >
-                    <a
-                      href={`https://www.${social.toLowerCase()}.com`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{
-                        color: 'black',
-                        textDecoration: 'none',
-                        fontFamily: 'Poppins, sans-serif',
-                        fontSize: '16px',
-                        fontWeight: '500',
-                      }}
-                    >
-                      {social}{index === 0 ? ',' : ''}
-                    </a>
-                  </motion.div>
-                </div>
-              ))}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Menú morph (móvil): nace del botón "Menú" y vuelve a él. Queda montado
+          para que abrir/cerrar se pueda interrumpir y revertir sin saltos. */}
+      {isMobile && menuOrigin && (
+        <MobileMorphMenu
+          open={isMenuOpen}
+          origin={menuOrigin}
+          links={[...menuLinks, { name: "Contacto", path: "/contacto" }]}
+          subLinks={procedureSubLinks}
+          onClose={closeMenu}
+          onNavigate={closeMenu}
+        />
+      )}
     </>
   )
 }

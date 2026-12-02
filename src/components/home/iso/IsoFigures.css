@@ -1,0 +1,153 @@
+/* Láminas isométricas (skill iso-figure) con la paleta de la marca: azul marino, dos azules
+   grisáceos para el trazo y UN acento que marca lo que está vivo. Sin degradés ni sombras. */
+.iso {
+  --body: #0c1e4b;
+  --side: #0a1a42;
+  --deck: #12295f;
+  --line: #8ea3d4;
+  --detail: #3d5797;
+  --live: #ffffff;
+  --accent: #5c9dff;
+  --muted: #8ea3d4;
+
+  position: relative;
+  width: 100%;
+  height: 100%;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+.iso svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  outline: none;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.iso svg:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+  border-radius: 8px;
+}
+
+/* caras opacas, trazo fino que no escala con la matriz */
+.iso .face {
+  fill: var(--body);
+  stroke: var(--line);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+  transition: stroke 180ms ease-out;
+}
+.iso .face.side { fill: var(--side); }
+.iso .face.top { fill: var(--deck); }
+.iso .face.live { stroke: var(--live); }
+
+.iso .detail {
+  fill: none;
+  stroke: var(--detail);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.iso .dash { stroke-dasharray: 2 2.6; }
+.iso .hatch { stroke: var(--detail); stroke-width: 0.6; }
+.iso .stroke-live {
+  fill: none;
+  stroke: var(--live);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* tipografía: nombres en sans, anotaciones en mono */
+.iso .nm { font-family: "Poppins", sans-serif; font-weight: 600; fill: var(--muted); pointer-events: none; transition: fill 180ms ease-out; }
+.iso .nm.small { font-weight: 500; }
+.iso .nm.on { fill: var(--live); }
+.iso .lbl { fill: var(--muted); letter-spacing: 0.05em; pointer-events: none; opacity: 0.85; }
+
+/* cotas */
+.iso .dim line { stroke: var(--accent); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.iso .dim text { fill: var(--accent); letter-spacing: 0.04em; font-family: ui-monospace, Menlo, monospace; }
+.iso .guide { stroke: var(--muted); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: 0.6; }
+
+/* piezas que se presionan */
+.iso .press { cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 90ms ease-out; }
+.iso .press:hover .face { stroke: var(--live); }
+.iso .press.down { transform: translateY(3px); }
+.iso .press.down .face { stroke: var(--live); }
+.iso .press.sel .face { stroke: var(--live); }
+
+/* Fig 1 · tarjeta que sube del fichero */
+.iso .card { transition: transform 420ms cubic-bezier(0.23, 1, 0.32, 1); }
+.iso .card.lift { transform: translateY(-56px); }
+.iso .check { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; stroke-dasharray: 16; stroke-dashoffset: 16; transition: stroke-dashoffset 380ms cubic-bezier(0.23, 1, 0.32, 1) 200ms; }
+.iso .check.show { stroke-dashoffset: 0; }
+.iso .tick { fill: none; stroke: var(--detail); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.iso .tick.on { fill: var(--accent); stroke: var(--accent); }
+
+/* Fig 2 · escáner */
+.iso .pt { fill: var(--accent); transition: opacity 300ms ease-out; }
+.iso .contour { fill: none; stroke: var(--live); stroke-width: 1.2; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.iso .contour.thin { stroke-width: 1; opacity: 0.8; }
+.iso .bracket { fill: none; stroke: var(--live); stroke-width: 1.3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.iso .scan { fill: var(--live); opacity: 0.9; animation: iso-scan 2.8s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
+@keyframes iso-scan { from { transform: translateY(0); } to { transform: translateY(150px); } }
+.iso .led { fill: var(--detail); transition: fill 300ms ease-out; }
+.iso .led.on { fill: var(--accent); }
+.iso .ok { fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; stroke-dasharray: 30; stroke-dashoffset: 30; transition: stroke-dashoffset 420ms cubic-bezier(0.23, 1, 0.32, 1) 150ms; }
+.iso .ok.show { stroke-dashoffset: 0; }
+
+/* Fig 3 · haz */
+.iso .pore { fill: var(--detail); }
+.iso .beamwrap { transition: transform 360ms cubic-bezier(0.23, 1, 0.32, 1); }
+.iso .beamlen { transform-origin: 0 0; transition: transform 360ms cubic-bezier(0.23, 1, 0.32, 1); }
+.iso .beam { stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 3 2.4; vector-effect: non-scaling-stroke; animation: iso-flow 0.9s linear infinite; }
+@keyframes iso-flow { to { stroke-dashoffset: -5.4; } }
+.iso .target { transition: transform 360ms cubic-bezier(0.23, 1, 0.32, 1); }
+.iso .ring { fill: none; stroke: var(--accent); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.iso .ring.soft { opacity: 0.45; animation: iso-pulse 1.8s ease-out infinite; transform-origin: 0 0; }
+@keyframes iso-pulse { from { transform: scale(0.6); opacity: 0.6; } to { transform: scale(1.25); opacity: 0; } }
+.iso .beam-dot { fill: var(--accent); stroke: var(--live); stroke-width: 1; vector-effect: non-scaling-stroke; }
+
+/* Fig 4 · recorrido */
+.iso .trail { fill: none; stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 1 4; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: 0.9; }
+.iso .marker { transition: transform 460ms cubic-bezier(0.23, 1, 0.32, 1); }
+.iso .heart { fill: var(--live); }
+
+/* pie de lámina */
+.iso__cap {
+  position: absolute;
+  font-size: 11px;
+  line-height: 1.3;
+  letter-spacing: 0.1em;
+  color: rgba(245, 247, 251, 0.5);
+  pointer-events: none;
+  max-width: 48%;
+}
+.iso__cap--tl { top: 14px; left: 16px; }
+.iso__cap--tr { top: 14px; right: 16px; text-align: right; text-transform: uppercase; }
+.iso__cap--bl { bottom: 14px; left: 16px; text-transform: uppercase; }
+.iso__cap--br { bottom: 14px; right: 16px; text-align: right; color: rgba(245, 247, 251, 0.88); }
+@media (max-width: 599.95px) {
+  .iso__cap { font-size: 9.5px; letter-spacing: 0.06em; }
+  .iso__cap--tl, .iso__cap--tr { top: 10px; }
+  .iso__cap--bl, .iso__cap--br { bottom: 10px; }
+  .iso__cap--tl, .iso__cap--bl { left: 12px; }
+  .iso__cap--tr, .iso__cap--br { right: 12px; }
+  .iso__cap--bl { max-width: 38%; }
+  .iso__cap--br { max-width: 58%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iso .scan, .iso .beam, .iso .ring.soft { animation: none; }
+  .iso .press, .iso .card, .iso .marker, .iso .beamwrap, .iso .beamlen, .iso .target, .iso .check, .iso .ok {
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}

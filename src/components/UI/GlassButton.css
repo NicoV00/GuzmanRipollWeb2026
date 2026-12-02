@@ -1,0 +1,85 @@
+/* Botón secundario de vidrio: el mismo material que la barra flotante de teléfono
+   (ContactFloatingBar.css · .mobile-glass-nav / .mobile-glass-pill), en formato botón.
+   Vidrio gris templado con blur, luz interior suave y UN solo borde: aro gris finísimo
+   debajo y filete de luz encima, con la luz entrando por arriba-izquierda y un rebote abajo-derecha. */
+.glass-btn {
+  --glass-rgb: 128, 128, 128;
+  --edge: 14, 24, 44;
+  --la: 135deg;
+  --lx: 1.5px;
+  --ly: 1.5px;
+  --edge-a: 0.2;
+  --spec-a: 0.7;
+  --spec-w: 0.8px;
+  --grey-w: 0.5px;
+  --reach: 1.45;
+  --bounce: 0.3;
+  --tint: 0.3;
+
+  position: relative;
+  isolation: isolate;
+  color: #fff;
+  background:
+    radial-gradient(90% 80% at 50% 108%, rgba(255, 255, 255, 0.07), transparent 100%),
+    linear-gradient(180deg, rgba(var(--glass-rgb), calc(var(--tint) * 0.9)), rgba(var(--glass-rgb), var(--tint)));
+  box-shadow:
+    0 10px 24px -14px rgb(0 0 0 / 0.35),
+    inset var(--lx) var(--ly) 9px -4px rgba(255, 255, 255, calc(0.3 * var(--spec-a))),
+    inset calc(var(--lx) * -1) calc(var(--ly) * -1) 9px -4px rgba(255, 255, 255, calc(0.2 * var(--bounce))),
+    inset 0 0 18px rgba(255, 255, 255, 0.05);
+  -webkit-backdrop-filter: blur(24px) saturate(120%);
+  backdrop-filter: blur(24px) saturate(120%);
+  -webkit-font-smoothing: antialiased;
+  transition: transform 160ms cubic-bezier(0.32, 0.72, 0, 1), background 200ms ease-out;
+}
+
+.glass-btn::before,
+.glass-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+/* aro gris: base tenue en todo el perímetro, más marcado en las esquinas opuestas a la luz */
+.glass-btn::before {
+  z-index: 1;
+  padding: var(--grey-w);
+  background: linear-gradient(
+    calc(var(--la) - 90deg),
+    rgba(var(--edge), var(--edge-a)) 0,
+    rgba(var(--edge), calc(var(--edge-a) * 0.4)) 50%,
+    rgba(var(--edge), var(--edge-a)) 100%
+  );
+}
+
+/* filete de luz enfrentada: fuerte donde entra, rebote suave en el borde opuesto */
+.glass-btn::after {
+  z-index: 2;
+  padding: var(--spec-w);
+  background: linear-gradient(
+    var(--la),
+    rgba(255, 255, 255, var(--spec-a)) 0,
+    rgba(255, 255, 255, calc(var(--spec-a) * 0.7)) calc(10% * var(--reach)),
+    rgba(255, 255, 255, calc(var(--spec-a) * 0.2)) calc(24% * var(--reach)),
+    rgba(255, 255, 255, 0) calc(40% * var(--reach)),
+    rgba(255, 255, 255, 0) calc(100% - 40% * var(--reach)),
+    rgba(255, 255, 255, calc(var(--bounce) * 0.2)) calc(100% - 24% * var(--reach)),
+    rgba(255, 255, 255, calc(var(--bounce) * 0.7)) calc(100% - 10% * var(--reach)),
+    rgba(255, 255, 255, var(--bounce)) 100%
+  );
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .glass-btn:hover { --tint: 0.36; }
+}
+.glass-btn:active { transform: scale(0.97); }
+
+/* sin backdrop-filter: vidrio más denso para que el texto se siga leyendo */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-btn { --glass-rgb: 40, 48, 66; --tint: 0.72; }
+}

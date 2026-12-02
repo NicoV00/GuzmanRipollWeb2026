@@ -8,7 +8,13 @@ const csvEscape = (value) => {
 };
 
 const toCsv = (rows) => {
-  const headers = ['Fecha', 'Nombre', 'Telefono', 'Email', 'Mensaje', 'Origen', 'De donde vino'];
+  const headers = [
+    'Fecha', 'Nombre', 'Telefono', 'Email', 'Mensaje', 'Origen', 'De donde vino',
+    'Canal', 'Fuente', 'Medio', 'Campaña', 'Término', 'Contenido', 'Click ID', 'Referrer',
+    'Página de entrada', 'Página donde escribió', 'Dispositivo',
+    'Canal primer contacto', 'Fuente primer contacto', 'Campaña primer contacto', 'Entrada primer contacto', 'Primera visita',
+    'Lead ID', 'GA client ID',
+  ];
   const lines = rows.map((row) =>
     [
       row.createdAt,
@@ -18,6 +24,24 @@ const toCsv = (rows) => {
       row.message,
       row.source,
       row.trafficSource,
+      row.channel,
+      row.utmSource,
+      row.utmMedium,
+      row.utmCampaign,
+      row.utmTerm,
+      row.utmContent,
+      row.clickId,
+      row.referrer,
+      row.landingPage,
+      row.formPage,
+      row.device,
+      row.firstChannel,
+      row.firstSource,
+      row.firstCampaign,
+      row.firstLandingPage,
+      row.firstSeenAt,
+      row.leadId,
+      row.gaClientId,
     ].map(csvEscape).join(',')
   );
 
@@ -70,7 +94,11 @@ export default async function handler(req, res) {
     email,
     message,
     source,
-    trafficSource
+    trafficSource,
+    channel, utmSource, utmMedium, utmCampaign, utmTerm, utmContent, clickId, referrer,
+    landingPage, formPage, device,
+    firstChannel, firstSource, firstCampaign, firstLandingPage, firstSeenAt,
+    leadId, gaClientId
   }`;
 
   const queryUrl = new URL(`https://${projectId}.api.sanity.io/v${apiVersion}/data/query/${dataset}`);
