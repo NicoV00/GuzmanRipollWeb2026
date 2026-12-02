@@ -329,3 +329,4 @@ body {
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
 }
+.ba-track::-webkit-scrollbar { display: none; }

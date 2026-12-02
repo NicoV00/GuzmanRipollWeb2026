@@ -1,6 +1,6 @@
 "use client"
 
-import React from "react"
+import React, { useRef, useState } from "react"
 
 interface CarouselItemProps {
   item: { title: string; subtitle: string; antes?: string; despues?: string }
@@ -10,7 +10,7 @@ interface CarouselItemProps {
 }
 
 const ITEM_HEIGHT = 525
-const ITEM_HEIGHT_MOBILE = 400
+const ITEM_HEIGHT_MOBILE = 460
 
 const labelStyle: React.CSSProperties = {
   position: "absolute",
@@ -37,6 +37,19 @@ export function CarouselItem({ item, index, itemWidth, isMobile = false }: Carou
   // Si itemWidth es 0, usar 100% (para grid layout)
   const width = itemWidth === 0 ? "100%" : `${itemWidth}px`
 
+  // Teléfono: mini carrusel (antes / después a todo el ancho, se desliza con snap) para ver mejor cada foto
+  const trackRef = useRef<HTMLDivElement>(null)
+  const [slide, setSlide] = useState(0)
+  const onScroll = () => {
+    const el = trackRef.current
+    if (!el) return
+    setSlide(Math.round(el.scrollLeft / Math.max(el.clientWidth, 1)))
+  }
+  const goTo = (i: number) => {
+    const el = trackRef.current
+    if (el) el.scrollTo({ left: i * el.clientWidth, behavior: "smooth" })
+  }
+
   return (
     <div
       style={{
@@ -59,6 +72,57 @@ export function CarouselItem({ item, index, itemWidth, isMobile = false }: Carou
           gap: "2px",
         }}
       >
+        {isMobile ? (
+          <>
+            <div
+              ref={trackRef}
+              onScroll={onScroll}
+              className="ba-track"
+              style={{
+                display: "flex",
+                width: "100%",
+                height: "100%",
+                overflowX: "auto",
+                scrollSnapType: "x mandatory",
+                scrollbarWidth: "none",
+                WebkitOverflowScrolling: "touch",
+                overscrollBehaviorX: "contain",
+              }}
+            >
+              {[
+                { src: antes, label: "Antes" },
+                { src: despues, label: "Después" },
+              ].map((s) => (
+                <div key={s.label} style={{ position: "relative", flex: "0 0 100%", height: "100%", scrollSnapAlign: "center" }}>
+                  {s.src && (
+                    <img
+                      src={s.src}
+                      alt={`${itemTitle} — ${s.label.toLowerCase()}`}
+                      loading="lazy"
+                      decoding="async"
+                      draggable={false}
+                      style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                    />
+                  )}
+                  <span style={labelStyle}>{s.label}</span>
+                </div>
+              ))}
+            </div>
+            {/* puntos: cuál se ve y tocables para pasar */}
+            <div style={{ position: "absolute", bottom: "12px", right: "12px", display: "flex", gap: "6px", padding: "6px 8px", borderRadius: "999px", backgroundColor: "rgba(7, 17, 28, 0.45)", backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)" }}>
+              {[0, 1].map((i) => (
+                <button
+                  key={i}
+                  type="button"
+                  aria-label={i === 0 ? "Ver antes" : "Ver después"}
+                  onClick={() => goTo(i)}
+                  style={{ width: slide === i ? "16px" : "6px", height: "6px", padding: 0, border: 0, borderRadius: "3px", backgroundColor: slide === i ? "#fff" : "rgba(255,255,255,0.5)", transition: "width 200ms ease-out, background-color 200ms ease-out", cursor: "pointer" }}
+                />
+              ))}
+            </div>
+          </>
+        ) : (
+        <>
         <div style={{ position: "relative", width: "50%", height: "100%" }}>
           {antes && (
             <img
@@ -83,6 +147,8 @@ export function CarouselItem({ item, index, itemWidth, isMobile = false }: Carou
           )}
           <span style={labelStyle}>Después</span>
         </div>
+        </>
+        )}
       </div>
 
       {/* Título y subtítulo en layout horizontal */}
