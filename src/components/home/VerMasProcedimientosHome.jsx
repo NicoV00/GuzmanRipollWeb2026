@@ -238,7 +238,7 @@ function MobileProcCarousel({ list }) {
             willChange: "transform",
           }}
         >
-          <Box sx={{ position: "relative", borderRadius: "10px", overflow: "hidden", aspectRatio: "4 / 5", bgcolor: "#EBEDEF",
+          <Box sx={{ position: "relative", borderRadius: "10px", overflow: "hidden", aspectRatio: "4 / 3", bgcolor: "#EBEDEF",
             /* grano fino encima: unifica las fotos y disimula la compresión */
             "&::after": { content: '""', position: "absolute", inset: 0, pointerEvents: "none", opacity: 0.12, mixBlendMode: "overlay",
               backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E\")", backgroundSize: "140px 140px" } }}>

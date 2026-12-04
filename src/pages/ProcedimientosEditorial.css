@@ -146,3 +146,9 @@
 @media (max-width: 599px) {
   .pe-hero h1 { font-size: calc((100vw - 40px) / 12.4); white-space: nowrap; line-height: 1.06; }
 }
+/* el texto no se pega al borde del bloque: margen interno parejo a ambos lados (escritorio) */
+@media (min-width: 900px) {
+  .pe-frame__text { padding-inline: clamp(24px, 3vw, 48px); }
+  .pe-frame--flip .pe-frame__text { grid-column: 1 / 6; }
+  .pe-frame:not(.pe-frame--flip) .pe-frame__text { grid-column: 8 / 13; }
+}
