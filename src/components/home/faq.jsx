@@ -52,12 +52,13 @@ export default function Faq({ items = faqItems, number = "05", title = "¿Tenés
           </Typography>
         </Box>
         <Typography variant="h2" component="h2" sx={{ ...titleSx, color: "text.primary" }}>{title}</Typography>
-        <Typography variant="h2" component="p" sx={{ ...titleSx, color: "textAccent", mb: "20px" }}>{subtitle}</Typography>
+        <Typography variant="h2" component="p" sx={{ ...titleSx, color: "#808080", mb: "20px" }}>{subtitle}</Typography>
         <Typography sx={{ fontFamily: "Poppins, sans-serif", fontSize: "15px", lineHeight: 1.6, color: "rgba(15,23,42,0.6)", maxWidth: 380 }}>
           Si tu consulta no figura aquí, nuestro equipo te responde de forma personalizada.
         </Typography>
         {/* Home: bloque general. Procedimientos: askAI={{ title, path }} arma un prompt propio */}
-        {(!compact || askAI) && <AskAI procedimiento={askAI} />}
+        {/* en teléfono va debajo de las preguntas */}
+        {(!compact || askAI) && <Box sx={{ display: { xs: "none", md: "block" } }}><AskAI procedimiento={askAI} /></Box>}
       </Box>
 
       <Box sx={{
@@ -110,6 +111,7 @@ export default function Faq({ items = faqItems, number = "05", title = "¿Tenés
             </Box>
           );
         })}
+        {(!compact || askAI) && <Box sx={{ display: { xs: "block", md: "none" }, mt: "8px" }}><AskAI procedimiento={askAI} /></Box>}
       </Box>
     </Box>
   );

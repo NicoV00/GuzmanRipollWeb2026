@@ -12,7 +12,7 @@ gsap.registerPlugin(ScrollTrigger);
 // los dos párrafos comparten tamaño, peso y color; el subtítulo solo cambia el peso.
 const bodySx = {
   fontFamily: "Poppins, sans-serif",
-  fontSize: { xs: "clamp(20px, 5.5vw, 25px)", md: "18px", lg: "20px" },
+  fontSize: { xs: "17px", md: "18px", lg: "20px" },
   fontWeight: 600,
   lineHeight: { xs: 1.3, md: 1.4 },
   letterSpacing: "-0.01em",
@@ -66,7 +66,7 @@ export default function ConoceMasHome({ sharedBackground = false }) {
   /* Párrafo grande (estructura de propagande: fila de etiquetas arriba y la frase a todo el ancho).
      Mezcla al cirujano con la clínica: especialidad, lugar y cómo se trabaja. */
   const statement =
-    "Somos la clínica del Dr. Guzmán Ripoll, cirujano plástico en Punta del Este enfocado en cirugía mamaria estética y reconstructiva. Unimos criterio médico, simulación 3D y tecnología para acompañarte hasta el alta.";
+    "Rehumanizamos la cirugía mamaria: en Punta del Este, el Dr. Guzmán Ripoll une criterio médico, simulación 3D y tecnología para acompañarte de la primera consulta al alta.";
 
   // Reveal por líneas (mismo efecto de máscara que el hero/contacto):
   // cada línea entra desde abajo dentro de su propia línea, al scrollear.
@@ -224,7 +224,7 @@ export default function ConoceMasHome({ sharedBackground = false }) {
         }}
       >
         <Typography sx={{ ...label, gridColumn: { xs: "1 / 2", md: "1 / 4" }, color: "rgba(245,247,251,0.45)", fontVariantNumeric: "tabular-nums" }}>
-          /02
+          01
         </Typography>
         <Typography sx={{ ...label, gridColumn: { xs: "2 / -1", md: "4 / 7" }, textAlign: { xs: "right", md: "left" } }}>Clínica</Typography>
 
@@ -245,16 +245,16 @@ export default function ConoceMasHome({ sharedBackground = false }) {
         sx={{
           fontFamily: "Poppins",
           // ≤ 6 líneas en desktop: escala con el ancho (antes 64px fijo en lg → 7 líneas)
-          fontSize: { xs: "clamp(25px, 6.8vw, 30px)", sm: "34px", md: "clamp(36px, 3.9vw, 72px)" },
+          fontSize: { xs: "clamp(26px, 7.2vw, 32px)", sm: "34px", md: "clamp(36px, 3.9vw, 72px)" },
           fontWeight: 500,
           // 1.0: lo más justo sin que la "g" toque las tildes de la línea de abajo
-          lineHeight: { xs: 1.08, md: 1.0 },
+          lineHeight: { xs: 1.12, md: 1.0 },
           letterSpacing: { xs: "-0.04em", md: "-0.04em" },
           color: WHITE,
           textAlign: "left",
           textWrap: "pretty",
           m: 0,
-          mt: { xs: "64px", md: "96px" },
+          mt: { xs: "64px", md: "160px" },
           maxWidth: "1640px",
         }}
       >
@@ -262,7 +262,7 @@ export default function ConoceMasHome({ sharedBackground = false }) {
       </Typography>
 
       <Box sx={{ display: { xs: "block", md: "none" }, mt: { xs: "64px", md: "96px" }, maxWidth: { md: "720px" }, mx: { md: "auto" } }}>
-        <Typography data-fade-reveal component="h2" sx={{ ...label, fontSize: { xs: "clamp(20px, 5.5vw, 25px)", md: "18px", lg: "20px" }, letterSpacing: "-0.025em", textTransform: "uppercase", mb: "20px" }}>
+        <Typography data-fade-reveal component="h2" sx={{ ...label, mb: "20px" }}>
           Especialista en cirugía mamaria
         </Typography>
         <Box
@@ -292,19 +292,19 @@ export default function ConoceMasHome({ sharedBackground = false }) {
           display: "grid",
           gridTemplateColumns: { xs: "1fr 1fr", md: "repeat(12, minmax(0, 1fr))" },
           columnGap: "20px",
-          rowGap: "10px",
+          rowGap: { xs: "32px", md: "20px" },
           alignItems: "start",
         }}
       >
-        <Typography sx={{ ...label, gridColumn: { xs: "1", md: "1 / 4" }, color: "rgba(245,247,251,0.45)", fontVariantNumeric: "tabular-nums", textAlign: "left" }}>/03</Typography>
+        <Typography sx={{ ...label, gridColumn: { xs: "1", md: "1 / 4" }, color: "rgba(245,247,251,0.45)", fontVariantNumeric: "tabular-nums" }}>02</Typography>
         <Typography component="h3" sx={{ ...label, gridColumn: { xs: "2", md: "4 / 7" }, textAlign: { xs: "right", md: "left" }, m: 0 }}>
           Cirugía
         </Typography>
         <Box sx={{ gridColumn: { xs: "1 / -1", md: "7 / 12" }, display: "grid", gap: { xs: "24px", md: "28px" } }}>
-          <Typography data-line-reveal sx={{ ...bodySx, fontSize: { xs: "clamp(20px, 5.5vw, 25px)", md: "20px", lg: "22px" }, color: "rgba(245,247,251,0.82)", fontWeight: 400 }}>
+          <Typography data-line-reveal sx={{ ...bodySx, fontSize: { xs: "17px", md: "20px", lg: "22px" }, color: "rgba(245,247,251,0.82)", fontWeight: 400 }}>
             Cada persona tiene su historia y su propia manera de sentirse bien. Por eso, empezamos por escucharte: conocer tus expectativas, resolver tus dudas y definir con vos un tratamiento que respete tu cuerpo y tus decisiones.
           </Typography>
-          <Typography data-line-reveal sx={{ ...bodySx, fontSize: { xs: "clamp(20px, 5.5vw, 25px)", md: "20px", lg: "22px" }, color: "rgba(245,247,251,0.82)", fontWeight: 400 }}>
+          <Typography data-line-reveal sx={{ ...bodySx, fontSize: { xs: "17px", md: "20px", lg: "22px" }, color: "rgba(245,247,251,0.82)", fontWeight: 400 }}>
             Combinamos experiencia en cirugía mamaria, simulación 3D y tecnología aplicada a cada caso. La innovación nos ayuda a planificar; la cercanía de nuestro equipo, a acompañarte desde la primera consulta hasta los cuidados después de la cirugía.
           </Typography>
         </Box>

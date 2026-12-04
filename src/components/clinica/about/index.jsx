@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react"
 import { gsap } from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { Box, Typography } from "@mui/material"
+import { T_DISPLAY, T_BODY, T_LABEL } from "../typeScale";
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -48,8 +49,9 @@ export default function About() {
     )
 
     // Parallax effect for doctor image
+    let imageAnimation;
     if (doctorImageRef.current) {
-      gsap.to(doctorImageRef.current, {
+      imageAnimation = gsap.to(doctorImageRef.current, {
         y: -100,
         ease: "none",
         scrollTrigger: {
@@ -62,35 +64,31 @@ export default function About() {
     }
 
     return () => {
-      animations.forEach(anim => anim.scrollTrigger?.kill())
-      ScrollTrigger.getAll().forEach(trigger => trigger.kill())
+      animations.forEach(anim => { anim.scrollTrigger?.kill(); anim.kill() })
+      imageAnimation?.scrollTrigger?.kill()
+      imageAnimation?.kill()
     }
   }, [])
 
   return (
     <>
       <Box sx={{
-        gridColumn: { xs: '1 / 4', md: '1 / 4' },
-        display: { xs: 'none', md: 'flex' },
-        flexDirection: "column",
-        textAlign: "start",
-        zIndex: 1,
-        maxWidth: "100%",
-        overflow: "hidden",
+        gridColumn: { md: "1 / 4" },
+        display: { xs: "none", md: "flex" },
+        alignItems: "flex-start",
       }}>
-        <svg viewBox="0 0 24 24" width={"72"} height={"72"} fill="black" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" strokeWidth="0"></g><g id="SVGRepo_tracerCarrier" strokeLinecap="round" strokeLinejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M6 12H18M18 12L13 7M18 12L13 17" stroke="#000000" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"></path> </g></svg>
+        <svg viewBox="0 0 24 24" width="72" height="72" fill="none" aria-hidden="true"><path d="M6 12H18M18 12L13 7M18 12L13 17" stroke="#000" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </Box>
-
       {/* Título principal - Ahora PRIMERO */}
       <Box sx={{
-        gridColumn: { xs: '1 / 13', md: '4 / 12' },
+        gridColumn: { xs: '1 / 13', md: '4 / 13' },
         display: "flex",
         flexDirection: "column",
         textAlign: "start",
         mb: { xs: "40px", md: "80px" },
       }}>
-        <Typography ref={doctorTitleRef} variant="h2" sx={doctorTitleStyle}>
-          Líderes en cirugía plástica mamaria, estética & reconstructiva
+        <Typography ref={doctorTitleRef} variant="h2" sx={{ ...doctorTitleStyle, textWrap: "balance" }}>
+          Líderes en cirugía mamaria estética y reconstructiva.
         </Typography>
       </Box>
 
@@ -109,23 +107,15 @@ export default function About() {
           gap: "10px"
         }}
       >
+        <Typography component="span" sx={{ fontFamily: "Poppins", fontSize: { xs: "16px", md: "20px" }, fontWeight: 600, color: "rgba(0,0,0,.45)", lineHeight: 1.2 }}>02</Typography>
         <Typography component="span" sx={{
           fontFamily: "Poppins, sans-serif",
-          fontSize: { xs: "16px", md: "18x" },
-          fontWeight: 300,
-          color: "rgba(0,0,0,0.2)",
-          lineHeight: 1
-        }}>
-          02
-        </Typography>
-        <Typography component="span" sx={{
-          fontFamily: "Poppins, sans-serif",
-          fontSize: { xs: "16px", md: "18px" },
-          fontWeight: 500,
+          fontSize: { xs: "16px", md: "20px" },
+          fontWeight: 600,
           color: "black",
           textTransform: "uppercase",
-          letterSpacing: "0.03em",
-          lineHeight: 1
+          letterSpacing: "0.01em",
+          lineHeight: 1.2
         }}>
           LIDERAZGO
         </Typography>
@@ -147,9 +137,7 @@ export default function About() {
           width: "100%",
         }}>
           <Typography variant="body1" sx={{
-            fontFamily: "Poppins",
-            fontSize: { xs: "22px", md: "20px" },
-            fontWeight: 600,
+            ...T_LABEL,
             color: "black",
             mb: { xs: "15px", md: 2 },
             lineHeight: 1.2,
@@ -173,9 +161,11 @@ export default function About() {
       <Box sx={{
         mt: { xs: 2, md: 3 },
         mb: { xs: "60px", md: 10 },
-        borderRadius: { xs: "16px", md: "20px" },
+        // mismo radio que el resto de las imágenes de la página; caja con proporción fija para que el parallax no deje hueco
+        borderRadius: "8px",
         overflow: "hidden",
-        clipPath: { xs: "inset(0 round 16px)", md: "inset(0 round 20px)" },
+        clipPath: "inset(0 round 8px)",
+        aspectRatio: { xs: "4 / 5", md: "3 / 4" },
         gridColumn: { xs: '1 / 13', md: '7 / 11' },
         zIndex: 1,
         height: "auto",
@@ -190,11 +180,10 @@ export default function About() {
           decoding="async"
           style={{
             width: "100%",
-            height: "auto",
+            height: "calc(100% + 110px)",   // sobra abajo: al subir 100px con el scroll no queda espacio vacío
             display: "block",
-            objectFit: "contain",
-            maxHeight: "780px",
-            borderRadius: "inherit"
+            objectFit: "cover",
+            objectPosition: "center top"
           }}
         />
         <Box
@@ -208,21 +197,14 @@ export default function About() {
 
 
 const doctorTitleStyle = {
-  fontFamily: "Poppins",
-  fontWeight: { xs: 600, md: 400 },
-  fontSize: { xs: "30px", md: "3.4rem" },
-  lineHeight: { xs: 1.06, md: 1.1 },
-  letterSpacing: { xs: "-0.01em", md: "-0.03em" },
+  ...T_DISPLAY,
   color: "text.primary",
   textAlign: "left"
 }
 
 const bodyTextStyle = {
-  fontFamily: "Poppins",
-  fontSize: { xs: "18px", md: "21px" }, // 🔺 TAMAÑO TEXTO MOBILE (aumentado de 14px a 18px)
-  fontWeight: { xs: 400, md: 500 },
-  color: { xs: "#5f6368", md: "text.secondary" },
-  lineHeight: { xs: 1.55, md: 1.8 },
+  ...T_BODY,
+  color: "#5f6368",
   paddingRight: { xs: "0px", md: "0px" },
   maxWidth: "100%",
   wordWrap: "break-word",

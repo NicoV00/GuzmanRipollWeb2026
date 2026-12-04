@@ -135,7 +135,6 @@ const BODIES = {
   <p>Conexión humana, innovación tecnológica. Sitio oficial del ${DOCTOR_NAME}, cirujano plástico en Punta del Este y Maldonado.</p>
   ${BIO.map((b) => `<p>${esc(b)}</p>`).join("\n  ")}
   <section><h2>Procedimientos</h2>${procs.map(procCard).join("")}
-    <p>Mommy makeover: abdomen y mamas en un solo proceso (<a href="${procedimientoPath("04")}">abdominoplastia</a> y <a href="${procedimientoPath("01")}">cirugía mamaria</a>).</p>
   </section>
   <section><h2>Preguntas frecuentes</h2>${faqItems.map((f) => `<h3>${esc(f.question)}</h3><p>${esc(f.answer)}</p>`).join("")}</section>
   <p><a href="/contacto">Agendá tu consulta</a> · <a href="/resultados">Ver resultados antes y después</a></p>`,

@@ -130,3 +130,5 @@
 .chat-field i { width: 7.2cqw; height: 7.2cqw; border-radius: 50%; background: linear-gradient(180deg, #4b7bff 0%, #2f62ec 100%); }
 .chat-home { display: none;  align-self: center; flex-shrink: 0; width: 34cqw; height: 1.3cqw; margin: 0 0 2.4cqw; border-radius: 99px; background: #111; }
 @media (prefers-reduced-motion: reduce) { .chat-bubble.typing span { animation: none; } }
+/* teléfono: el celular se ve más grande dentro del panel */
+@media (max-width: 899.95px) { .chat-phone { height: 158%; } }

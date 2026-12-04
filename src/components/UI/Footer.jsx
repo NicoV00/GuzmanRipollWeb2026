@@ -4,6 +4,7 @@ import { Box, Typography, Link as MuiLink } from "@mui/material";
 import { Instagram, Linkedin, Facebook } from 'lucide-react';
 import { procedimientoPath } from "../../data/procedimientos";
 import { TechFooter } from "../../pages/HomeTechChrome";
+import GrainFlowBackground from "./GrainFlowBackground";
 import "../../pages/HomeTech.css";
 
 /* Footer del sitio: estilo accessgrid en todas las páginas; ?footer=classic vuelve al anterior */
@@ -97,9 +98,16 @@ const brandBaseStyles = {
 };
 
 export default function Footer(props) {
-  const classic = useClassicFooter();
+  const classic = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("footer") === "classic";
   // Mismo footer que la home en todas las páginas (columnas al centro, firma contenida, sin curva)
-  if (!classic) return <div className="tl tl-home-foot"><TechFooter /></div>;
+  if (!classic) return (
+    <div style={{ position: "relative", isolation: "isolate", background: "#030a19" }}>
+      <div aria-hidden="true" style={{ position: "absolute", inset: 0, zIndex: -1, pointerEvents: "none" }}>
+        <GrainFlowBackground muted level={0.22} timeOffset={77} />
+      </div>
+      <div className="tl tl-home-foot" style={{ background: "transparent" }}><TechFooter onShader /></div>
+    </div>
+  );
   return <ClassicFooter {...props} />;
 }
 

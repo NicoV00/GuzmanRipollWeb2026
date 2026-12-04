@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Box } from "@mui/material";
 import { ArrowUpRight, Sparkles } from "lucide-react";
-import GrainFlowBackground from "../UI/GrainFlowBackground";
 import "../UI/GlassButton.css";
 import { attributionParams, procedureFromPath, trackEvent } from "../../lib/ga4";
 
@@ -63,14 +62,10 @@ export default function AskAI({ procedimiento }) {
 
   /* Mismo bloque que el look frame: caja gris con borde fino, campo blanco y botones chicos */
   return (
-    <Box className="glass-soft" sx={{ textAlign: "left", mt: { xs: "32px", md: "40px" }, maxWidth: 420, p: "6px", borderRadius: "14px", fontFamily: font }}>
+    <Box className="glass-soft ask-ai-glass" sx={{ textAlign: "left", mt: { xs: "32px", md: "40px" }, maxWidth: 420, p: "8px", borderRadius: "20px", fontFamily: font }}>
       <Box sx={{ display: "flex", gap: "12px", alignItems: "flex-start", p: "12px 12px 14px" }}>
-        <Box component="span" sx={{ position: "relative", flex: "0 0 auto", width: 28, height: 28, display: "grid", placeItems: "center", borderRadius: "8px", overflow: "hidden", isolation: "isolate", color: "#fff", backgroundColor: "#1b2a5a", boxShadow: "inset 0 0 0 0.5px rgba(255,255,255,0.35), 0 1px 2px rgba(16,26,59,0.25)" }}>
-          {/* el shader de la home en miniatura, más metálico: luz alta y poco color */}
-          <Box aria-hidden="true" sx={{ position: "absolute", inset: 0, zIndex: -1, filter: "contrast(1.15)" }}>
-            <GrainFlowBackground level={1} gray={0.55} timeOffset={31} />
-          </Box>
-          <Sparkles size={14} strokeWidth={1.8} style={{ filter: "drop-shadow(0 0 2px rgba(3,10,25,0.6))" }} />
+        <Box component="span" sx={{ flex: "0 0 auto", width: 28, height: 28, display: "grid", placeItems: "center", borderRadius: "8px", color: "#fff", background: "linear-gradient(145deg, #334765, #101a32 70%)", boxShadow: "inset 0 0 0 0.5px rgba(255,255,255,0.3), 0 1px 2px rgba(16,26,59,0.2)" }}>
+          <Sparkles size={15} strokeWidth={1.8} aria-hidden="true" />
         </Box>
         <Box>
           <Box component="strong" sx={{ display: "block", fontSize: "14px", fontWeight: 500, color: ink, letterSpacing: "-0.01em" }}>
@@ -88,8 +83,8 @@ export default function AskAI({ procedimiento }) {
           placeholder={procedimiento ? `Ej: tengo 38 años y consulto por ${enMinuscula(procedimiento.title)}…` : "Ej: quiero un aumento mamario natural, tengo 34 años…"}
           rows={3}
           sx={{
-            display: "block", width: "100%", boxSizing: "border-box", resize: "none", p: "12px 14px", border: 0, borderRadius: "10px",
-            bgcolor: "#fff", boxShadow: "0 0 0 1px rgba(16,26,59,0.08), 0 1px 2px rgba(16,26,59,0.05)",
+            display: "block", width: "100%", boxSizing: "border-box", resize: "none", p: "12px 14px", border: 0, borderRadius: "12px",
+            bgcolor: "rgba(255,255,255,0.38)", boxShadow: "inset 0 1px 3px rgba(16,26,59,0.08), 0 0 0 1px rgba(16,26,59,0.12), 0 1px 0 rgba(255,255,255,0.65)",
             font: `400 16px/1.45 ${font}`, color: ink, outline: "none", transition: "box-shadow 160ms ease-out",
             "&::placeholder": { color: "#a3a6b4", fontSize: "14px" },
             "&:focus": { boxShadow: "0 0 0 1px #2b64f8, 0 0 0 4px rgba(43,100,248,0.12)" },
@@ -108,7 +103,7 @@ export default function AskAI({ procedimiento }) {
             rel="noopener noreferrer"
             sx={{
               display: "inline-flex", alignItems: "center", gap: "4px", height: 30, px: "10px", borderRadius: "6px",
-              font: `500 12.5px/1 ${font}`, color: ink, textDecoration: "none", bgcolor: "rgba(255,255,255,0.55)",
+              font: `500 12.5px/1 ${font}`, color: ink, textDecoration: "none", bgcolor: "rgba(255,255,255,0.3)",
               WebkitBackdropFilter: "blur(12px)", backdropFilter: "blur(12px)",
               boxShadow: "0 0 0 0.5px rgba(16,26,59,0.12), inset 1px 1px 0 rgba(255,255,255,0.9), 0 1px 2px rgba(16,26,59,0.06)",
               transition: "background-color 160ms ease-out, transform 160ms ease-out",

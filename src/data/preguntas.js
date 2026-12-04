@@ -20,12 +20,11 @@ const proc = (n) => procedimientosData[n]
 const NOMBRE_CON_ARTICULO = {
   "01": "de la cirugía mamaria",
   "02": "de la lipoescultura VASER",
-  "04": "de la abdominoplastia",
   "06": "de los tratamientos no invasivos",
 }
 
 // Recuperación de los procedimientos publicados, con los mismos datos de su ficha
-const recuperacion = ["01", "02", "04", "06"]
+const recuperacion = ["01", "02", "06"]
   .map(proc)
   .filter(Boolean)
   .filter((p) => p.recuperacion)

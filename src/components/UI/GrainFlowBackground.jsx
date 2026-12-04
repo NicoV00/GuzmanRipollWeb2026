@@ -95,6 +95,7 @@ uniform float u_grainSeed;
 uniform sampler2D u_trail;
 uniform float u_debug;
 uniform float u_level;    // intensidad de la luz (1 = hero; ~0.4 = secciones apagadas, como propagande)
+uniform float u_grainAmount;
 uniform float u_cover; // continuous field over the shared hero and clinic canvas
 uniform float u_lightSpread; // width of the moving light ribbons
 uniform float u_hero;     // 1: sombras detrás del titular y la bajada del hero
@@ -198,6 +199,7 @@ void main() {
   // Cada cinta sigue una curva suave que ondula, se angosta y se ensancha en partes, y donde dos
   // se cruzan se funden (mezcla "screen"). Entre ellas quedan lóbulos oscuros grandes y convexos.
   vec2 q = p + 0.07 * vec2(sin(p.y * 2.3 + t * 0.13), sin(p.x * 1.9 - t * 0.11));   // curva orgánica, muy lenta
+  q += vec2(tx, ty) * 0.16;
   float L = 0.0;
   {
     // cinta 1: banda empinada que baja en curva (la que cruza la pantalla de arriba hacia abajo-izq.)
@@ -243,7 +245,7 @@ void main() {
   // Hacia un tono medio: en lo claro hunde, en lo oscuro levanta un par de capas (sin llegar a gris)
   // lo claro se agrisa un poco, lo oscuro sube un poco: velo, sin relieve
   // apagado: el cursor es mucho más sutil y actúa sobre las masas (las hunde), no levanta la sombra
-  L = mix(L, mix(0.32, L * 0.5, fz), sm * mix(0.72, 0.5, fz));
+  L *= 1.0 - sm * 0.12;
 
   // Trama de la tela (como la referencia): grilla de celdas de 6px con líneas oscuras finas,
   // que se dobla con los pliegues. Se ve en medios tonos y luces; el humo la borra.
@@ -327,7 +329,7 @@ void main() {
   // apagado: con poca luz el grano casi desaparecía; se le da un piso para que la arena se siga sintiendo
   amp = mix(amp, max(amp * 0.5, 0.075), fz);
 
-  vec3 col = ramp(L + n * amp);
+  vec3 col = ramp(L + n * amp * u_grainAmount);
   if (u_cover > 0.5) {
     // Compress concentrated highlights without flattening the darker moving fabric.
     col = col / (vec3(1.0) + 0.62 * col);
@@ -392,7 +394,7 @@ function makeTarget(gl, w, h) {
 // continuar el dibujo del hero sin desfasarse (aunque haya estado pausada fuera de pantalla)
 const CLOCK0 = typeof performance !== "undefined" ? performance.now() : 0;
 
-export default function GrainFlowBackground({ poster, className = "", style = {}, muted = false, level = muted ? 0.22 : 1, heroMasks = false, lightSpread = 1, center = 0, announce = false, timeOffset = 0, desktopOnly = false, continueFrom = null, coverHero = null, fadeLen = 900, logo = null, trailScale = 1, gray = 0, dimOnScroll = false, dimLevel = 0.14, live = null, shape = null }) {
+export default function GrainFlowBackground({ poster, className = "", style = {}, muted = false, level = muted ? 0.22 : 1, grainAmount = 1, heroMasks = false, lightSpread = 1, center = 0, announce = false, timeOffset = 0, desktopOnly = false, continueFrom = null, coverHero = null, fadeLen = 900, logo = null, trailScale = 1, gray = 0, dimOnScroll = false, dimLevel = 0.14, live = null, shape = null }) {
   const canvasRef = useRef(null);
 
   useEffect(() => {
@@ -418,7 +420,7 @@ export default function GrainFlowBackground({ poster, className = "", style = {}
     const U = (p, n) => gl.getUniformLocation(p, n);
     const u = {
       vres: U(prog, "u_vres"), offset: U(prog, "u_offset"), fadeLen: U(prog, "u_fadeLen"),
-      cover: U(prog, "u_cover"), lightSpread: U(prog, "u_lightSpread"), level: U(prog, "u_level"), fine: U(prog, "u_fine"), hero: U(prog, "u_hero"), center: U(prog, "u_center"),
+      cover: U(prog, "u_cover"), lightSpread: U(prog, "u_lightSpread"), level: U(prog, "u_level"), grainAmount: U(prog, "u_grainAmount"), fine: U(prog, "u_fine"), hero: U(prog, "u_hero"), center: U(prog, "u_center"),
       res: U(prog, "u_res"), debug: U(prog, "u_debug"), time: U(prog, "u_time"), seed: U(prog, "u_grainSeed"), trail: U(prog, "u_trail"),
       tPrev: U(trailProg, "u_prev"), tRes: U(trailProg, "u_res"), tA: U(trailProg, "u_a"), tB: U(trailProg, "u_b"),
       logo: U(prog, "u_logo"), logoOn: U(prog, "u_logoOn"), logoBox: U(prog, "u_logoBox"), logoAmt: U(prog, "u_logoAmt"), gray: U(prog, "u_gray"), lp: U(prog, "u_lp"), shape: U(prog, "u_shape"), rep: U(prog, "u_rep"), rep2: U(prog, "u_rep2"), repV: U(prog, "u_repV"),
@@ -537,6 +539,7 @@ export default function GrainFlowBackground({ poster, className = "", style = {}
       gl.uniform1f(u.time, t);
       gl.uniform1f(u.debug, debugTrail ? 1 : 0);
       gl.uniform1f(u.level, LV.level ?? level);
+      gl.uniform1f(u.grainAmount, grainAmount);
       gl.uniform1f(u.cover, coverHero ? 1 : 0);
       gl.uniform1f(u.lightSpread, lightSpread);
       gl.uniform1f(u.hero, heroMasks ? 1 : 0);

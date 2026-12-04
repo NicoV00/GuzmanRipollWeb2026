@@ -11,7 +11,9 @@ import useSEO from "../hooks/useSEO"
 import { procedimientoSEO } from "../seo/seo"
 import { procedimientosData, procedimientosPrincipales, procedimientoPath, numberFromParam } from "../data/procedimientos"
 
-import Footer from "../components/UI/Footer"
+import GrainFlowBackground from "../components/UI/GrainFlowBackground"
+import { TechFooter } from "./HomeTechChrome"
+import "./HomeTech.css"
 import ProcessSteps from "../components/procedimientos/ProcessSteps.tsx"
 import BeforeAfterSlider from "../components/procedimientos/BeforeAfterSlider"
 import HowWeEvaluate from "../components/procedimientos/HowWeEvaluate"
@@ -197,13 +199,14 @@ export default function ProcedimientoDetalle() {
           display: "flex",
           gap: { xs: "20px", md: "32px" },
           mb: { xs: 5, md: 6 },
-          borderBottom: "1px solid rgba(0,0,0,0.08)",
           overflowX: "auto",
           scrollbarWidth: "none",
           "&::-webkit-scrollbar": { display: "none" },
         }}>
-          {procedimientos.map((proc) => {
-            const on = proc.number === parentId;
+          {/* las 4 pestañas de la web (abdominoplastia no va); sin línea de fondo, solo el texto */}
+          {["01", "01a", "02", "06"].map((n) => procedimientosData[n]).filter(Boolean).map((proc) => {
+            const tabIds = ["01", "01a", "02", "06"];
+            const on = proc.number === id || (!tabIds.includes(id) && proc.number === parentId);
             return (
               <Box
                 key={proc.number}
@@ -211,11 +214,8 @@ export default function ProcedimientoDetalle() {
                 to={procedimientoPath(proc.number)}
                 aria-current={on ? "page" : undefined}
                 sx={{
-                  flexShrink: 0,
-                  pb: { xs: "12px", md: "14px" },
-                  mb: "-1px",
-                  borderBottom: "1px solid",
-                  borderColor: on ? "#111" : "transparent",
+                  flexShrink: 0, textTransform: "uppercase",
+                  pb: "4px",
                   textDecoration: "none",
                   whiteSpace: "nowrap",
                   fontFamily: "Poppins, sans-serif",
@@ -236,15 +236,24 @@ export default function ProcedimientoDetalle() {
           })}
         </Box>
 
+        <Box sx={{
+          position: "relative", isolation: "isolate", overflow: "hidden", bgcolor: "#07111c",
+          display: "grid", gridTemplateColumns: { xs: "1fr", md: "3fr 2fr" },
+          gap: { xs: 4, md: 6 }, p: { xs: "24px", md: "56px" }, borderRadius: "12px",
+          minHeight: { md: "440px" }, alignContent: "space-between",
+        }}>
+          <Box aria-hidden="true" sx={{ position: "absolute", inset: 0, zIndex: -1 }}>
+            <GrainFlowBackground muted level={0.38} timeOffset={18} />
+          </Box>
         {/* Number & Category */}
-        <Box sx={{ display: "flex", alignItems: "baseline", gap: 2, mb: 4 }} className="hero-text-reveal" data-reveal-order="3">
+        <Box sx={{ display: "flex", alignItems: "baseline", gap: 2, mb: 0, gridColumn: "1 / -1" }} className="hero-text-reveal" data-reveal-order="3">
           <Typography sx={{
-            fontFamily: "Poppins", fontSize: "16px", fontWeight: 600, color: "rgba(0,0,0,0.4)"
+            fontFamily: "Poppins", fontSize: { xs: "16px", md: "20px" }, fontWeight: 600, lineHeight: 1.2, color: "rgba(245,247,251,0.45)", fontVariantNumeric: "tabular-nums"
           }}>
-            ({procedimiento.parent || procedimiento.number})
+            /{procedimiento.parent || procedimiento.number}
           </Typography>
           <Typography sx={{
-            fontFamily: "Poppins", fontSize: "16px", fontWeight: 600, color: "#111", textTransform: "uppercase", letterSpacing: "0.05em"
+            fontFamily: "Poppins", fontSize: { xs: "16px", md: "20px" }, fontWeight: 600, lineHeight: 1.2, color: "#f5f7fb", textTransform: "uppercase", letterSpacing: "0.01em"
           }}>
             {procedimiento.category}
           </Typography>
@@ -253,14 +262,14 @@ export default function ProcedimientoDetalle() {
         {/* Title */}
         <Typography variant="h1" className="hero-text-reveal" data-reveal-order="1" sx={{
           fontFamily: "Poppins",
-          fontSize: { xs: "30px", md: "42px", lg: "48px" },
+          fontSize: { xs: "clamp(34px, 9.4vw, 44px)", md: "clamp(48px, 4.6vw, 84px)" }, overflowWrap: "anywhere",
           fontWeight: 500,
-          lineHeight: 1.05,
-          letterSpacing: "-0.03em",
-          color: "#111",
+          lineHeight: 1.04,
+          letterSpacing: "-0.04em",
+          color: "#f5f7fb",
           maxWidth: "1200px",
           textAlign: "left",
-          mb: 4
+          mb: 0
         }}>
           {procedimiento.title}
         </Typography>
@@ -268,15 +277,19 @@ export default function ProcedimientoDetalle() {
         {/* Subtitle / Catchphrase */}
         <Typography className="hero-text-reveal" data-reveal-order="2" sx={{
           fontFamily: "Poppins",
-          fontSize: { xs: "15px", md: "18px" },
-          fontWeight: 400,
-          color: "rgba(0,0,0,0.7)",
-          maxWidth: "680px",
-          lineHeight: 1.4,
+          fontSize: { xs: "16px", md: "18px" },
+          fontWeight: 600,
+          textTransform: "uppercase",
+          letterSpacing: "0px",
+          color: "#f5f7fb", alignSelf: "end",
+          maxWidth: "34ch",
+          lineHeight: 1.18,
+          textWrap: "balance",
           textAlign: "left",
         }}>
           {procedimiento.catchPhrase}
         </Typography>
+      </Box>
       </Box>
 
       {/* ─── MAIN CONTENT GRID ─────────────────── */}
@@ -285,13 +298,13 @@ export default function ProcedimientoDetalle() {
         gridTemplateColumns: { xs: "1fr", md: "repeat(12, 1fr)" },
         gap: { xs: 6, md: 4 },
         px: { xs: "20px", md: "70px" },
-        pb: { xs: 16, md: 24 }
+        pb: { xs: 8, md: 24 }   // teléfono: 64px, el mismo ritmo entre secciones
       }}>
         {/* Left Column: Image (Sticky + Reveal Animation). Si hay comparativa,
             la columna deja de ser sticky y las cards van debajo de la imagen. */}
         <Box ref={leftColumnRef} sx={{
           gridColumn: { xs: "1 / -1", md: "1 / 7" },
-          position: { md: procedimiento.comparativa ? "static" : "sticky" },
+          position: { md: "sticky" },
           top: "120px",
           alignSelf: "start",
           display: "flex",
@@ -300,8 +313,8 @@ export default function ProcedimientoDetalle() {
         }}>
           <Box sx={{
             width: "100%",
-            height: procedimiento.comparativa ? { xs: "420px", md: "76vh" } : { xs: "300px", md: "58vh" },
-            maxHeight: { md: procedimiento.comparativa ? "820px" : "620px" },
+            height: { xs: "300px", md: "58vh" },
+            maxHeight: { md: "620px" },
             borderRadius: "16px",
             overflow: "hidden",
             flexShrink: 0,
@@ -363,48 +376,6 @@ export default function ProcedimientoDetalle() {
             </Box>
           )}
 
-          {/* Comparativa de tecnologías (INDIBA / DUOGlide / Morpheus8) debajo de la imagen */}
-          {procedimiento.comparativa && (
-            <>
-              {Object.values(procedimiento.comparativa).map((c, i) => (
-                <Box key={i} sx={{
-                  backgroundColor: "#ffffff",
-                  borderRadius: "16px",
-                  p: { xs: 3, md: 3.5 },
-                  border: "1px solid rgba(0,0,0,0.04)",
-                  boxShadow: "0 8px 24px rgba(0,0,0,0.035)",
-                }}>
-                  <Typography sx={{
-                    fontFamily: "Poppins", fontSize: { xs: "16px", md: "18px" }, fontWeight: 600,
-                    color: "#111", mb: c.description ? 1 : 2, textAlign: "left",
-                  }}>
-                    {c.title}
-                  </Typography>
-                  {c.description && (
-                    <Typography sx={{
-                      fontFamily: "Poppins", fontSize: { xs: "13.5px", md: "14.5px" },
-                      color: "rgba(0,0,0,0.55)", lineHeight: 1.6, mb: 2, textAlign: "left",
-                    }}>
-                      {c.description}
-                    </Typography>
-                  )}
-                  <Box sx={{ display: "flex", flexDirection: "column", gap: 1.2 }}>
-                    {c.items.map((item, j) => (
-                      <Box key={j} sx={{ display: "flex", gap: 1.5, alignItems: "flex-start" }}>
-                        <Check size={16} strokeWidth={2.4} color="#0081C7" style={{ marginTop: "3px", flexShrink: 0 }} />
-                        <Typography sx={{
-                          fontFamily: "Poppins", fontSize: { xs: "14px", md: "15px" },
-                          color: "rgba(0,0,0,0.72)", lineHeight: 1.5, textAlign: "left",
-                        }}>
-                          {item}
-                        </Typography>
-                      </Box>
-                    ))}
-                  </Box>
-                </Box>
-              ))}
-            </>
-          )}
         </Box>
 
         {/* Right Column: Details */}
@@ -448,9 +419,9 @@ export default function ProcedimientoDetalle() {
           )}
 
           {/* Description */}
-          <Box>
+          <Box sx={{ borderTop: "1px solid rgba(16,26,59,.14)", pt: 2 }}>
             <Typography variant="h3" sx={{
-              fontFamily: "Poppins", fontSize: { xs: "16px", md: "18px" }, fontWeight: 600, mb: 1.5, textAlign: "left",
+              fontFamily: "Poppins", fontSize: "14px", textTransform: "uppercase", letterSpacing: ".035em", fontWeight: 600, mb: 1.5, textAlign: "left",
             }}>
               Sobre el procedimiento
             </Typography>
@@ -462,9 +433,9 @@ export default function ProcedimientoDetalle() {
           </Box>
 
           {/* Technique */}
-          <Box>
+          <Box sx={{ borderTop: "1px solid rgba(16,26,59,.14)", pt: 2 }}>
             <Typography variant="h3" sx={{
-              fontFamily: "Poppins", fontSize: { xs: "16px", md: "18px" }, fontWeight: 600, mb: 1.5, textAlign: "left",
+              fontFamily: "Poppins", fontSize: "14px", textTransform: "uppercase", letterSpacing: ".035em", fontWeight: 600, mb: 1.5, textAlign: "left",
             }}>
               {procedimiento.comparativa ? "Cómo funciona" : "Técnica Quirúrgica"}
             </Typography>
@@ -476,7 +447,7 @@ export default function ProcedimientoDetalle() {
           </Box>
 
           {/* Cómo evaluamos tu caso + Consultar — misma línea, mismo estilo de pill */}
-          <Box sx={{ mt: -2, display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-start", gap: "8px", textAlign: "left" }}>
+          <Box sx={{ mt: -2, display: "flex", flexWrap: { xs: "nowrap", sm: "wrap" }, alignItems: "center", justifyContent: "flex-start", gap: { xs: "6px", sm: "8px" }, textAlign: "left" }}>
             <HowWeEvaluate
               label="Cómo evaluamos tu caso"
               text={`Analizamos tus proporciones, simetría y calidad de piel con planificación digital${usaCrisalix ? " y simulación 3D" : ""} para diseñar un plan quirúrgico a medida de ${procedimiento.title.toLowerCase()}.`}
@@ -489,15 +460,15 @@ export default function ProcedimientoDetalle() {
               target="_blank"
               rel="noopener noreferrer"
               sx={{
-                height: 46,
+                height: { xs: 40, md: 46 },
                 display: "inline-flex",
                 alignItems: "center",
-                gap: "8px",
-                px: "20px",
+                gap: "6px",
+                px: { xs: "14px", md: "20px" },
                 borderRadius: "100px",
                 backgroundColor: "rgba(0,0,0,0.045)",
                 fontFamily: "Poppins, sans-serif",
-                fontSize: { xs: "14px", md: "15px" },
+                fontSize: { xs: "13.5px", md: "15px" },
                 fontWeight: 400,
                 color: "rgba(0,0,0,0.55)",
                 letterSpacing: "-0.01em",
@@ -616,7 +587,7 @@ export default function ProcedimientoDetalle() {
       {usaCrisalix && (
         <Box sx={{
           backgroundColor: "#FAFFFF",
-          py: { xs: 10, md: 15 },
+          py: { xs: 8, md: 15 },
           px: { xs: "20px", md: "70px" },
           borderTop: "1px solid rgba(0,0,0,0.05)"
         }}>
@@ -629,7 +600,8 @@ export default function ProcedimientoDetalle() {
             {/* SaaS-style Crisalix preview card */}
             <Box sx={{
               gridColumn: { xs: "1 / -1", md: "2 / 6" },
-              backgroundColor: "#F2F2F2",
+              // gris apenas frío: al lado del blanco azulado de la página, el gris neutro se leía crema
+              backgroundColor: "#EDF0F3",
               borderRadius: { xs: "22px", md: "20px" },
               padding: { xs: "5px", md: "5px" },
               position: "relative",
@@ -754,59 +726,89 @@ export default function ProcedimientoDetalle() {
         </Box>
       )}
 
+      {/* ─── TECNOLOGÍAS (no invasivos): un bloque por equipo, mismo patrón que la página de procedimientos ─── */}
+      {procedimiento.comparativa && (
+        <Box component="section" aria-label="Tecnologías" sx={{ px: { xs: "20px", md: "70px" }, pb: { xs: 10, md: 16 } }}>
+          <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "repeat(12, minmax(0, 1fr))" }, columnGap: "20px", rowGap: "16px", alignItems: "end", mb: { xs: "28px", md: "40px" }, textAlign: "left" }}>
+            <Typography component="h2" sx={{ gridColumn: { md: "1 / 7" }, m: 0, fontFamily: "Poppins, sans-serif", fontWeight: 500, fontSize: { xs: "clamp(29px, 8.2vw, 36px)", md: "clamp(36px, 3.9vw, 72px)" }, lineHeight: { xs: 1.06, md: 1.02 }, letterSpacing: "-0.04em" }}>
+              Tres tecnologías, un plan a medida
+            </Typography>
+            <Typography sx={{ gridColumn: { md: "9 / 13" }, m: 0, fontFamily: "Poppins, sans-serif", fontWeight: 500, fontSize: { xs: "17px", md: "18px", lg: "20px" }, lineHeight: 1.4, letterSpacing: "-0.01em", color: "#5d5e68", textWrap: "pretty" }}>
+              El protocolo se adapta a cada paciente combinando las tecnologías según su necesidad.
+            </Typography>
+          </Box>
+          <Box sx={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+            {Object.values(procedimiento.comparativa).map((c, i) => (
+              <Box key={c.name || i} sx={{
+                display: "grid", gridTemplateColumns: { xs: "1fr", md: "repeat(12, minmax(0, 1fr))" }, columnGap: "20px", rowGap: "20px",
+                alignItems: "center", p: "12px", borderRadius: "12px", bgcolor: "#E8E9EC", textAlign: "left",
+              }}>
+                {/* equipo sobre fondo claro con luz suave */}
+                <Box sx={{
+                  gridColumn: { md: i % 2 ? "7 / 13" : "1 / 7" }, gridRow: { md: 1 },
+                  aspectRatio: { xs: "16 / 11", md: "16 / 10" }, borderRadius: "8px", overflow: "hidden",
+                  background: "radial-gradient(120% 90% at 50% 30%, #ffffff 0%, #f2f3f5 55%, #e3e5e9 100%)",
+                  display: "grid", placeItems: "center",
+                }}>
+                  <Box component="img" src={c.image} alt={c.name} loading="lazy" decoding="async"
+                    sx={{ maxWidth: "62%", maxHeight: "82%", objectFit: "contain", mixBlendMode: "multiply" }} />
+                </Box>
+                <Box sx={{ gridColumn: { md: i % 2 ? "2 / 6" : "8 / 12" }, gridRow: { md: 1 }, px: { xs: "8px", md: 0 }, pb: { xs: "12px", md: 0 } }}>
+                  <Box sx={{ display: "flex", gap: "10px", fontFamily: "Poppins, sans-serif", fontSize: { xs: "14px", md: "15px" }, fontWeight: 600, letterSpacing: "0.02em", textTransform: "uppercase" }}>
+                    <span style={{ color: "rgba(11,11,15,0.4)" }}>/0{i + 1}</span><span>{c.kind}</span>
+                  </Box>
+                  <Typography component="h3" sx={{ m: "14px 0 6px", fontFamily: "Poppins, sans-serif", fontWeight: 500, fontSize: { xs: "30px", md: "clamp(32px, 2.8vw, 46px)" }, lineHeight: 1.04, letterSpacing: "-0.04em", color: "#0b0b0f" }}>
+                    {c.name}
+                  </Typography>
+                  <Typography sx={{ m: "0 0 14px", fontFamily: "Poppins, sans-serif", fontWeight: 600, fontSize: { xs: "17px", md: "18px" }, lineHeight: 1.3, color: "#0b0b0f" }}>
+                    {c.goal}
+                  </Typography>
+                  <Typography sx={{ m: "0 0 18px", fontFamily: "Poppins, sans-serif", fontWeight: 500, fontSize: { xs: "16px", md: "16px" }, lineHeight: 1.5, color: "#5d5e68", maxWidth: "46ch", textWrap: "pretty" }}>
+                    {c.description}
+                  </Typography>
+                  {/* solo 3 puntos clave: lo demás se conversa en la consulta */}
+                  <Box sx={{ display: "flex", flexWrap: "wrap", gap: "6px", mb: "18px" }}>
+                    {c.items.slice(0, 3).map((it) => (
+                      <Box key={it} component="span" sx={{ display: "inline-flex", alignItems: "center", minHeight: "28px", py: "4px", px: "12px", borderRadius: "3px", bgcolor: "#F5F6F8", lineHeight: 1.3, fontFamily: "Poppins, sans-serif", fontSize: "14px", fontWeight: 500, color: "#0b0b0f" }}>{it}</Box>
+                    ))}
+                  </Box>
+                  <Box sx={{ display: "flex", gap: "8px", alignItems: "baseline", fontFamily: "Poppins, sans-serif", fontSize: "14px" }}>
+                    <Box component="span" sx={{ fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.02em", color: "rgba(11,11,15,0.45)" }}>Recuperación</Box>
+                    <Box component="span" sx={{ fontWeight: 500, color: "#0b0b0f" }}>{c.recovery}</Box>
+                  </Box>
+                </Box>
+              </Box>
+            ))}
+          </Box>
+        </Box>
+      )}
+
       {/* ─── PHILOSOPHY SECTION ─── */}
-      <Box sx={{
-        backgroundColor: "#FAFFFF",
-        py: { xs: 10, md: 15 },
-        px: { xs: "20px", md: "70px" },
-        borderTop: "1px solid rgba(0,0,0,0.05)"
+      <Box component="section" id="filosofia" sx={{
+        position: "relative", isolation: "isolate", bgcolor: "#030a19", color: "#f5f7fb",
+        px: { xs: "20px", md: "70px" }, py: { xs: 7, md: 12 },
       }}>
+        <Box aria-hidden="true" sx={{ position: "absolute", inset: 0, zIndex: -1 }}>
+          <GrainFlowBackground muted level={0.18} timeOffset={36} />
+        </Box>
+        {/* alineado a la grilla de 12: etiqueta y título desde la columna 1, texto desde la 8; todo a la izquierda */}
+        <Typography sx={{ fontFamily: "Poppins, sans-serif", fontSize: { xs: "16px", md: "20px" }, fontWeight: 600, lineHeight: 1.2, letterSpacing: "0.01em", textTransform: "uppercase", textAlign: "left", mb: { xs: "20px", md: "28px" } }}>
+          Nuestra filosofía
+        </Typography>
         <Box sx={{
-          display: "grid",
-          gridTemplateColumns: { xs: "1fr", md: "repeat(12, 1fr)" },
-          gap: { xs: 6, md: 4 },
-          alignItems: "start"
+          display: "grid", gridTemplateColumns: { xs: "1fr", md: "repeat(12, minmax(0, 1fr))" },
+          columnGap: "20px", rowGap: "24px", alignItems: "end",
+          pt: { xs: "24px", md: "32px" }, borderTop: "1px solid rgba(255,255,255,.26)", textAlign: "left",
         }}>
-          {/* Col 1: Label */}
-          <Box sx={{ gridColumn: { xs: "1 / -1", md: "1 / 4" }, display: "flex", alignItems: "baseline", gap: { xs: "10px", md: "16px" } }}>
-            <Typography component="span" sx={{
-              fontFamily: "Poppins, sans-serif", fontSize: { xs: "14px", md: "18px" }, fontWeight: 500,
-              color: "rgba(0, 0, 0, 0.37)", lineHeight: 1,
-            }}>
-              (02)
-            </Typography>
-            <Typography component="span" sx={{
-              fontFamily: "Poppins, sans-serif", fontSize: { xs: "14px", md: "18px" }, fontWeight: 500,
-              color: "black", textTransform: "uppercase", letterSpacing: "-0.03em", lineHeight: 1,
-            }}>
-              NUESTRA FILOSOFÍA
-            </Typography>
-          </Box>
-
-          {/* Col 4-9: Large Headline (Shifted 1 col to the right) */}
-          <Box sx={{ gridColumn: { xs: "1 / -1", md: "4 / 10" } }}>
-            <Typography variant="h2" sx={{
-              fontFamily: "Poppins",
-              fontSize: { xs: "32px", md: "48px", lg: "56px" },
-              fontWeight: 500,
-              lineHeight: 1.1,
-              color: "#111",
-              letterSpacing: "-0.02em",
-              textAlign: "left",
-            }}>
-              Construyendo confianza, inspirando seguridad, entregando excelencia.
-            </Typography>
-          </Box>
-
-          {/* Col 10-12: Paragraph (Lowered and slightly larger) */}
-          <Box sx={{ gridColumn: { xs: "1 / -1", md: "10 / 13" }, pt: { md: 24 } }}>
-            <Typography sx={{
-              fontFamily: "Poppins", fontSize: "18px", fontWeight: 500, lineHeight: 1.6, color: "rgba(0,0,0,0.7)",
-              textAlign: "left",
-            }}>
-              Impulsados por el propósito y guiados por nuestros valores, transformamos nuestros compromisos en acciones significativas que inspiran confianza y crean relaciones duraderas con cada paciente.
-            </Typography>
-          </Box>
+          <Typography component="h2" sx={{ gridColumn: { md: "1 / 7" }, fontFamily: "Poppins, sans-serif", fontWeight: 500, fontSize: { xs: "calc((100vw - 40px) / 12.2)", md: "clamp(36px, 3.9vw, 72px)" }, lineHeight: { xs: 1.08, md: 1.02 }, letterSpacing: "-0.04em", textAlign: "left", m: 0 }}>
+            {/* teléfono: una frase por línea, a todo el ancho */}
+            <Box component="span" sx={{ display: { xs: "block", md: "inline" }, whiteSpace: { xs: "nowrap", md: "normal" } }}>Construyendo confianza, </Box>
+            <Box component="span" sx={{ display: { xs: "block", md: "inline" }, whiteSpace: { xs: "nowrap", md: "normal" } }}>inspirando seguridad, </Box>
+            <Box component="span" sx={{ display: { xs: "block", md: "inline" }, whiteSpace: { xs: "nowrap", md: "normal" } }}>entregando excelencia.</Box>
+          </Typography>
+          <Typography sx={{ gridColumn: { md: "8 / 13" }, fontFamily: "Poppins, sans-serif", fontWeight: 500, fontSize: { xs: "17px", md: "18px", lg: "20px" }, lineHeight: 1.4, letterSpacing: "-0.01em", color: "rgba(245,247,251,0.72)", textAlign: "left", textWrap: "pretty", m: 0 }}>
+            {procedimiento.filosofia || "Te acompañamos desde la primera consulta para que puedas conversar sobre tus expectativas y decidir con información clara."}
+          </Typography>
         </Box>
       </Box>
 
@@ -919,7 +921,14 @@ export default function ProcedimientoDetalle() {
         </Box>
       )}
 
-      <Footer backgroundColor="#FAFFFF" cardBackgroundColor="#EBEDEF" />
+      <Box sx={{ position: "relative", isolation: "isolate", bgcolor: "#030a19" }}>
+        <Box aria-hidden="true" sx={{ position: "absolute", inset: 0, zIndex: -1 }}>
+          <GrainFlowBackground muted level={0.22} timeOffset={77} />
+        </Box>
+        <div className="tl tl-home-foot" style={{ background: "transparent" }}>
+          <TechFooter onShader />
+        </div>
+      </Box>
     </Box>
   )
 }

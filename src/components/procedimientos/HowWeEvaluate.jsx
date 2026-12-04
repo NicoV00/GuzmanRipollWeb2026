@@ -152,8 +152,8 @@ export default function HowWeEvaluate({
         <Box
           className="hwe-seg"
           sx={{
-            width: 46,
-            height: 46,
+            width: { xs: 40, md: 46 },
+            height: { xs: 40, md: 46 },
             borderRadius: "100px",
             display: "flex",
             alignItems: "center",
@@ -182,13 +182,13 @@ export default function HowWeEvaluate({
         <Box
           className="hwe-seg"
           sx={{
-            height: 46,
+            height: { xs: 40, md: 46 },
             display: "flex",
             alignItems: "center",
-            px: "20px",
+            px: { xs: "14px", md: "20px" },
             borderRadius: "100px",
             fontFamily: "Poppins, sans-serif",
-            fontSize: { xs: "14px", md: "15px" },
+            fontSize: { xs: "13.5px", md: "15px" },
             fontWeight: 400,
             color: "rgba(0,0,0,0.55)",
             whiteSpace: "nowrap",

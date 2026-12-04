@@ -40,7 +40,7 @@ const clinicEntity = {
   email: EMAIL,
   medicalSpecialty: "PlasticSurgery",
   isAcceptingNewPatients: true,
-  knowsAbout: ["Aumento mamario", "Mastopexia", "Reducción mamaria", "Reconstrucción mamaria", "Ginecomastia", "Lipoescultura VASER", "Abdominoplastia", "Mommy makeover", "Simulación 3D Crisalix", "Morpheus8", "INDIBA", "DEKA DuoGlide"],
+  knowsAbout: ["Aumento mamario", "Mastopexia", "Reducción mamaria", "Reconstrucción mamaria", "Ginecomastia", "Lipoescultura VASER", "Simulación 3D Crisalix", "Morpheus8", "INDIBA", "DEKA DuoGlide"],
   address: {
     "@type": "PostalAddress",
     streetAddress: "Av. Franklin Delano Roosevelt esq. Mónaco, Clínica Select",
@@ -85,7 +85,7 @@ const doctorEntity = {
   knowsAbout: [
     "Cirugía plástica", "Cirugía estética", "Cirugía reconstructiva", "Aumento mamario",
     "Mastopexia", "Reducción mamaria", "Reconstrucción mamaria", "Lipoescultura VASER",
-    "Abdominoplastia", "Mommy makeover", "INDIBA", "Morpheus8",
+    "INDIBA", "Morpheus8",
   ],
   sameAs: SAME_AS,
 }
@@ -138,12 +138,6 @@ export const PROCEDIMIENTO_SEO = {
       "Lipoescultura VASER en Punta del Este: remodelación corporal, grasa localizada y tensado de piel. El Dr. Guzmán Ripoll es el único especialista en Uruguay que utiliza VASER.",
     bodyLocation: "Abdomen, cintura, espalda, piernas y brazos",
   },
-  "04": {
-    title: "Abdominoplastia y Mommy Makeover en Punta del Este | Dr. Guzmán Ripoll",
-    description:
-      "Abdominoplastia en Punta del Este, Uruguay: elimina el exceso de piel y grasa abdominal, corrige la diástasis y redefine el contorno. Mommy makeover: abdomen y mamas.",
-    bodyLocation: "Abdomen",
-  },
   "06": {
     title: "INDIBA, Morpheus8 y DEKA DuoGlide en Punta del Este | Dr. Guzmán Ripoll",
     description:
@@ -179,12 +173,6 @@ export const PROCEDIMIENTO_SEO = {
     description:
       "Cirugía de ginecomastia en Punta del Este: liposucción y resección glandular para un tórax plano y masculino, con una cicatriz mínima en la areola. Dr. Guzmán Ripoll.",
     bodyLocation: "Tórax",
-  },
-  "04a": {
-    title: "Mommy Makeover en Punta del Este, Uruguay | Dr. Guzmán Ripoll",
-    description:
-      "Mommy makeover en Punta del Este: abdominoplastia con reparación de diástasis más aumento mamario o mastopexia, en un plan integral después de la maternidad.",
-    bodyLocation: "Abdomen y mamas",
   },
 }
 
@@ -257,7 +245,7 @@ const page = (path, title, description, extra = {}) => ({
 
 const HOME_TITLE = "Cirujano Plástico en Punta del Este, Uruguay | Dr. Guzmán Ripoll"
 const HOME_DESC =
-  "Cirugía plástica, estética y reconstructiva en Punta del Este y Maldonado, Uruguay. Aumento mamario, lipoescultura VASER y abdominoplastia con el Dr. Guzmán Ripoll."
+  "Cirugía plástica, estética y reconstructiva en Punta del Este y Maldonado, Uruguay. Aumento mamario, mastopexia y lipoescultura VASER con el Dr. Guzmán Ripoll."
 
 export const PAGE_SEO = {
   "/": page("/", HOME_TITLE, HOME_DESC, {
@@ -277,7 +265,7 @@ export const PAGE_SEO = {
   "/procedimientos": page(
     "/procedimientos",
     "Cirugías Estéticas en Punta del Este y Uruguay | Dr. Guzmán Ripoll",
-    "Procedimientos de cirugía plástica en Punta del Este, Uruguay: aumento mamario, mastopexia, lipoescultura VASER, abdominoplastia, mommy makeover y tratamientos INDIBA y Morpheus8.",
+    "Procedimientos de cirugía plástica en Punta del Este, Uruguay: aumento mamario, mastopexia, lipoescultura VASER y tratamientos INDIBA y Morpheus8.",
     {
       pageType: "CollectionPage",
       nodes: [breadcrumbs([["Inicio", "/"], ["Procedimientos", "/procedimientos"]])],

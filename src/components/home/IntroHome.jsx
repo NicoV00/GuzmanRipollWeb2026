@@ -128,7 +128,7 @@ export default function IntroHome({ sharedBackground = false }) {
         display: { xs: "flex", sm: "grid" },
         flexDirection: "column",
         gridTemplateColumns: "repeat(12, 1fr)",
-        paddingX: { xs: phoneShader ? "16px" : "24px", sm: "30px", md: "50px", lg: "70px" },
+        paddingX: { xs: "20px", sm: "30px", md: "50px", lg: "70px" },
         columnGap: { xs: "15px", sm: "20px" },
         /* teléfono con shader: hero de pantalla completa, título arriba y bajada + botones abajo */
         ...(phoneShader && { minHeight: "100svh", justifyContent: "flex-start", gap: "32px" }),
@@ -196,7 +196,7 @@ export default function IntroHome({ sharedBackground = false }) {
           alignItems: { xs: 'flex-start', sm: 'flex-start', md: 'flex-start', lg: 'flex-start' },
           justifyContent: 'flex-start',
           marginBottom: { xs: '0px', sm: '40px', md: '50px' },
-          ...(phoneShader && { position: 'absolute', top: '50%', left: '16px', right: '16px', transform: 'translateY(-50%)', textAlign: 'left', alignItems: 'flex-start' }),
+          ...(phoneShader && { position: 'absolute', top: '50%', left: '20px', right: '20px', transform: 'translateY(-50%)', textAlign: 'left', alignItems: 'flex-start' }),
           /* tablet y escritorio: el titular en UNA sola línea, centrado en el medio de todo el hero,
              con la letra lo más grande que entra en el ancho de la grilla */
           '@media (min-width:600px)': {
@@ -367,7 +367,7 @@ export default function IntroHome({ sharedBackground = false }) {
             textWrap: 'pretty',
           }}
         >
-          <>Cirugía mamaria y VASER<br />Tratamientos no invasivos</>
+          <>Especialista en cirugía mamaria<br />estética y reconstructiva</>
         </Typography>
 
 
@@ -382,7 +382,6 @@ export default function IntroHome({ sharedBackground = false }) {
         </Box>
       )}
 
-      <Typography sx={{ display: { xs: 'none', sm: 'block' }, position: 'absolute', left: { sm: 'calc(30px + (100% - 60px) * 0.32)', md: 'calc(50px + (100% - 100px) * 0.32)', lg: 'calc(50% + 10px)' }, bottom: { sm: '24px', md: '28px', lg: '32px' }, color: '#fff', fontFamily: 'Poppins, sans-serif', fontWeight: 600, fontSize: { sm: '16px', md: '18px', lg: '20px' }, lineHeight: 1.18 }}>/01</Typography>
 
       {/* ── Scroll indicator ── */}
       <Box

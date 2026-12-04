@@ -23,8 +23,26 @@ export default function Clinica({ id }) {
   const stickyTextRef = useRef(null)
   const imageRef = useRef(null)
   const headlineRef = useRef(null)
+  const framesRef = useRef(null)
 
   useSEO(PAGE_SEO["/clinica"]);
+
+  useEffect(() => {
+    const media = gsap.matchMedia();
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      const frames = gsap.utils.toArray("[data-clinic-frame]", framesRef.current);
+      frames.slice(0, -1).forEach((frame, index) => {
+        gsap.to(frame, {
+          opacity: 0.8,
+          ease: "none",
+          scrollTrigger: { trigger: frames[index + 1], start: "top bottom", end: "top 20%", scrub: true },
+        });
+      });
+      const photo = framesRef.current.querySelector("[data-clinic-photo]");
+      if (photo) gsap.fromTo(photo, { yPercent: -6 }, { yPercent: 6, ease: "none", scrollTrigger: { trigger: photo.parentElement, start: "top bottom", end: "bottom top", scrub: true } });
+    });
+    return () => media.revert();
+  }, []);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -115,9 +133,11 @@ export default function Clinica({ id }) {
           sx={{
             position: "relative",
             zIndex: 1,
-            mt: { xs: "280px", md: "330px" }, // AJUSTAR AQUI: Espacio blanco arriba del título
+            isolation: "isolate",
+            pt: { xs: "160px", md: "220px" },
+            pb: { xs: "64px", md: "100px" },
             px: { xs: "20px", md: "70px" },
-            backgroundColor: "transparent",
+            backgroundColor: "#FAFFFF",
             width: "100%",
             textAlign: "left"
           }}
@@ -130,9 +150,10 @@ export default function Clinica({ id }) {
               fontFamily: "Poppins, sans-serif",
               // misma escala que la frase grande de la home (hero y "Clínica")
               // teléfono: más grande y con más peso para que la frase tenga presencia
-              fontSize: { xs: "clamp(32px, 9.4vw, 40px)", sm: "38px", md: "clamp(36px, 3.9vw, 72px)" },
-              fontWeight: { xs: 600, md: 500 },   // escritorio igual que la home
-              lineHeight: { xs: 1.1, md: 1.08 },   // 1.0 hacía que la "g" tocara la línea de abajo
+              fontSize: { xs: "clamp(29px, 8.2vw, 36px)", sm: "36px", md: "clamp(36px, 3.9vw, 72px)" },
+              fontWeight: 500,
+              lineHeight: { xs: 1.04, md: 1.0 },
+              color: "#111",
               mb: { xs: "40px", md: "40px" },
               letterSpacing: "-0.04em",
               textWrap: "pretty",
@@ -165,8 +186,8 @@ export default function Clinica({ id }) {
                 "& p + p": { mt: "1em" },
                 fontFamily: "Poppins, sans-serif",
                 // mismo texto secundario que la home
-                fontSize: { xs: "clamp(20px, 5.5vw, 25px)", md: "18px", lg: "20px" },
-                lineHeight: { xs: 1.3, md: 1.4 },
+                fontSize: { xs: "17px", md: "18px", lg: "20px" },
+                lineHeight: 1.4,
                 letterSpacing: "-0.01em",
                 textWrap: "pretty",
                 color: "#26262b",
@@ -175,11 +196,10 @@ export default function Clinica({ id }) {
                 maxWidth: { md: "520px" }
               }}>
                 <p>
-                  Como expertos en cirugía mamaria, ofrecemos tratamientos personalizados que combinan
-                  precisión tecnológica con un cuidado humano excepcional. Trabajamos con planificación cuidadosa y atención al detalle en cada etapa.
+                  Como expertos en cirugía mamaria, ofrecemos tratamientos personalizados que combinan precisión tecnológica con un cuidado humano excepcional. Creemos que una decisión informada empieza con tiempo para escuchar: en cada consulta conversamos sobre tus inquietudes, tus expectativas y las alternativas, para construir juntos un plan que respete tu anatomía.
                 </p>
                 <p>
-                  Creamos un entorno cómodo, profesional y serio, con contención y orientación constante desde la primera consulta hasta el postoperatorio.
+                  La tecnología nos ayuda a planificar con mayor precisión y a mostrarte las posibilidades antes de decidir. Lo esencial sigue siendo el vínculo humano: un equipo cercano que te acompaña y cuida cada etapa, desde la primera consulta hasta los controles posteriores.
                 </p>
               </Typography>
             </Box>
@@ -219,65 +239,39 @@ export default function Clinica({ id }) {
         </Box>
 
         {/* Content Container for following sections */}
-        <Box sx={{
+        <Box ref={framesRef} sx={{
           position: "relative",
           zIndex: 1,
-          mt: { xs: "60px", md: "140px" },
+          mt: 0,
           display: "grid",
-          backgroundColor: "transparent",
+          backgroundColor: "#FAFFFF",
           gridTemplateColumns: "repeat(12, 1fr)",
-          marginInline: { xs: "20px", md: "70px" },
+          marginInline: 0,
           columnGap: { xs: "16px", md: "20px" },
           "& > section": {
             gridColumn: "1 / -1",
           },
         }}>
           {/* 01 NUESTRO PROPÓSITO */}
-          <PurposeSection />
-
-          {/* Imagen full-width entre propósito y liderazgo */}
-          <Box sx={{
-            gridColumn: "1 / -1",
-            width: "100%",
-            height: { xs: "300px", md: "86vh" },
-            maxHeight: { md: "800px" },
-            borderRadius: { xs: "16px", md: "2px" },
-            cornerShape: "squircle",
-            overflow: "hidden",
-            mb: { xs: "60px", md: "120px" },
-            position: "relative",
-          }}>
-            <img
-              src="/images/grande.webp"
-              alt="Clínica Guzmán Ripoll"
-              loading="lazy"
-              decoding="async"
-              style={{
-                width: "100%",
-                height: "100%",
-                objectFit: "cover",
-                objectPosition: "center center",
-                display: "block",
-              }}
-            />
-            <Box
-              aria-hidden="true"
-              sx={imageGrainSx}
-            />
+          <Box data-clinic-frame sx={{ gridColumn: "1 / -1", position: "relative", minHeight: { xs: "110svh", md: "135svh" }, overflow: "hidden", isolation: "isolate", bgcolor: "#111", px: { xs: "20px", md: "70px" }, display: "grid", alignItems: "start", pt: { xs: "64px", md: "100px" } }}>
+            <Box component="img" data-clinic-photo src="/images/grande.webp" alt="" aria-hidden="true" sx={{ position: "absolute", inset: "-10% 0", width: "100%", height: "120%", objectFit: "cover", filter: "grayscale(1) brightness(.55)", zIndex: -2 }} />
+            <Box aria-hidden="true" sx={{ position: "absolute", inset: 0, zIndex: -1, pointerEvents: "none", background: "linear-gradient(180deg, rgba(0,0,0,.68), rgba(0,0,0,.18) 75%)" }} />
+            <Box aria-hidden="true" sx={{ ...imageGrainSx, zIndex: -1, opacity: 0.45 }} />
+            <PurposeSection dark />
           </Box>
 
           {/* 02 LIDERAZGO — Dr. Guzmán Ripoll (imagen del cirujano) */}
-          <About />
+          <Box data-clinic-frame sx={{ gridColumn: "1 / -1", display: "grid", gridTemplateColumns: "repeat(12, 1fr)", columnGap: "20px", minHeight: "100svh", alignContent: "center", transformOrigin: "center top", position: "relative", bgcolor: "#FAFFFF", px: { xs: "20px", md: "70px" }, pt: { xs: "64px", md: "120px" } }}><About /></Box>
 
           {/* LOGO GRID - Logos separados con gutter entre ellos */}
           <Box sx={{
             gridColumn: { xs: '1 / 13', md: '1 / 13' },
             zIndex: 1,
             width: '100%',
-            mt: { xs: "12px", md: "28px" },
-            pt: 0,
-            pb: { xs: "12px", md: "18px" },
-            backgroundColor: 'transparent',
+            px: { xs: "20px", md: "70px" },
+            pt: { xs: "48px", md: "72px" },
+            pb: { xs: "72px", md: "120px" },
+            backgroundColor: "#FAFFFF",
           }}>
             {/* Eyebrow numerado — número y título pegados (como 02 LIDERAZGO) */}
             <Box sx={{
@@ -288,93 +282,46 @@ export default function Clinica({ id }) {
             }}>
               <Typography component="span" sx={{
                 fontFamily: "Poppins, sans-serif",
-                fontSize: { xs: "16px", md: "18px" },
-                fontWeight: 500,
+                fontSize: { xs: "16px", md: "20px" },
+                fontWeight: 600,
                 color: "rgba(0, 0, 0, 0.37)",
-                lineHeight: 1,
+                lineHeight: 1.2,
               }}>
-                (03)
+                03
               </Typography>
               <Typography component="span" sx={{
                 fontFamily: "Poppins, sans-serif",
-                fontSize: { xs: "16px", md: "18px" },
-                fontWeight: 500,
+                fontSize: { xs: "16px", md: "20px" },
+                fontWeight: 600,
                 color: "black",
                 textTransform: "uppercase",
-                letterSpacing: "-0.03em",
-                lineHeight: 1,
+                letterSpacing: "0.01em",
+                lineHeight: 1.2,
               }}>
                 SOCIEDADES QUE INTEGRA
               </Typography>
             </Box>
-            {/* Cinta infinita de logos (marquee) — se pausa al pasar el mouse */}
             <Box sx={{
-              position: 'relative',
-              width: { xs: '100%', md: '50%' },
-              overflow: 'hidden',
-              py: { xs: '12px', md: '18px' },
-              // Desvanece los logos en los bordes de la cinta
-              maskImage: 'linear-gradient(to right, transparent, black 14%, black 86%, transparent)',
-              WebkitMaskImage: 'linear-gradient(to right, transparent, black 14%, black 86%, transparent)',
-              '@keyframes logoMarquee': {
-                from: { transform: 'translateX(0)' },
-                to: { transform: 'translateX(-50%)' },
-              },
+              display: "grid", gridTemplateColumns: { xs: "repeat(3, minmax(0, 1fr))", md: "repeat(3, minmax(0, 1fr))" },
+              borderTop: "1px solid rgba(15,23,42,.12)", borderBottom: "1px solid rgba(15,23,42,.12)",
             }}>
-              <Box sx={{
-                display: 'flex',
-                width: 'max-content',
-                alignItems: 'center',
-                animation: 'logoMarquee 30s linear infinite',
-                '&:hover': { animationPlayState: 'paused' },
-              }}>
-                {/* Dos mitades idénticas para que el loop de -50% sea perfecto */}
-                {[...logos, ...logos, ...logos, ...logos].map((logo, index) => (
-                  <Box
-                    key={index}
-                    sx={{
-                      flexShrink: 0,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      px: { xs: '32px', md: '56px' },
-                    }}
-                  >
-                    <img
-                      src={logo.src}
-                      alt={logo.alt}
-                      loading="lazy"
-                      decoding="async"
-                      style={{
-                        maxHeight: `${logo.size || 46}px`,
-                        maxWidth: '190px',
-                        width: 'auto',
-                        height: 'auto',
-                        objectFit: 'contain',
-                        // Sin opacity: rompería el multiply y el fondo blanco
-                        // de los JPG volvería a verse como recuadro.
-                        // El desvanecido se logra con brightness sobre el gris.
-                        filter: 'grayscale(100%) brightness(1.45)',
-                        mixBlendMode: 'multiply',
-                        transition: 'filter 0.3s ease',
-                      }}
-                      onMouseEnter={(e) => {
-                        e.target.style.filter = 'grayscale(0%) brightness(1)';
-                      }}
-                      onMouseLeave={(e) => {
-                        e.target.style.filter = 'grayscale(100%) brightness(1.45)';
-                      }}
-                    />
-                  </Box>
-                ))}
-              </Box>
+              {logos.map((logo, index) => (
+                <Box key={logo.src} sx={{
+                  minHeight: { xs: 108, md: 150 }, display: "flex", alignItems: "center",
+                  justifyContent: "center", p: { xs: "12px", md: "24px" },
+                  borderLeft: index ? "1px solid rgba(15,23,42,.1)" : 0,
+                }}>
+                  <img src={logo.src} alt={logo.alt} loading="lazy" decoding="async"
+                    style={{ maxHeight: logo.size || 46, maxWidth: "100%", width: "auto", height: "auto", objectFit: "contain", mixBlendMode: "multiply" }} />
+                </Box>
+              ))}
             </Box>
           </Box>
 
           <Conexion />
 
           {/* Aire antes de Conexion (por su order 0 la grilla lo ubica antes de Conexion) */}
-          <Box sx={{ gridColumn: "1 / -1", height: { xs: "180px", md: "320px" } }} />
+          
 
           {/* Aire antes del footer. order 3: Conexion usa order 1/2, así este queda al final */}
           <Box sx={{ gridColumn: "1 / -1", order: 3, height: { xs: "120px", md: "200px" } }} />

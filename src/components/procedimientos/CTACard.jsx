@@ -13,11 +13,11 @@ export const CTA_SAND = {
   // fondo: azul noche del branding (poco gris), una sola onda grande que avanza como impulso
   level: 0.45, gray: 0, freq: 0.3, warp: 1.8, flow: 5,   // más luz y azul (antes 0.3 + gris: se veía casi negro)
   // logo
-  amount: 0.8,
+  amount: 0.3,
   // estela del cursor sobre el logo
-  trailScale: 2.6, trailPush: 1, scatter: 1, wind: 1, dropout: 1,
+  trailScale: 0.7, trailPush: 0.3, scatter: 0.2, wind: 0.2, dropout: 0.2,
   // repulsión alrededor del cursor
-  radius: 0.28, strength: 0.55, hole: 0.6, rim: 0.5, grain: 0.6, follow: 0.25, fade: 0.12,
+  radius: 0.12, strength: 0.15, hole: 0.15, rim: 0.1, grain: 0.1, follow: 0.25, fade: 0.12,
 };
 
 export default function CTACard({
@@ -28,6 +28,8 @@ export default function CTACard({
   logoSrc = "/images/GR_9_Isologo_Blanco.png",
   tune = null, // solo el lab: objeto que se lee en cada frame
 }) {
+  // teléfono: menos luz en la tela para que el isologo de arena se lea más
+  const isPhoneCta = useMediaQuery("(max-width:599.95px)", { noSsr: true });
   const containerRef = useRef(null);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
@@ -39,7 +41,7 @@ export default function CTACard({
     y: 0.5,
     h: 1.25,
     ...CTA_SAND,
-    amount: isMobile ? CTA_SAND.amount * 0.5 : CTA_SAND.amount,
+    amount: CTA_SAND.amount,   // mismo brillo del isologo en teléfono (antes la mitad y se perdía)
   };
 
   useEffect(() => {
@@ -84,7 +86,7 @@ export default function CTACard({
           justifyContent: { xs: "center", md: "space-between" },
           backgroundColor: "#030a19",
           isolation: "isolate",
-          borderRadius: { xs: "32px", md: "34px" }, // More rounded borders
+          borderRadius: "12px", // mismo radio que los bloques de la página
           position: "relative",
           overflow: "hidden",
           textDecoration: "none",
@@ -99,7 +101,7 @@ export default function CTACard({
         {/* Shader del hero + isologo hecho de arena; el cursor lo barre como viento */}
         <Box sx={{ position: "absolute", inset: 0, zIndex: 0 }}>
           {/* fondo apagado y gris (como la sección bajo el hero) para que el logo sea lo único con luz */}
-          <GrainFlowBackground muted level={CTA_SAND.level} gray={CTA_SAND.gray} shape={CTA_SAND} trailScale={CTA_SAND.trailScale} timeOffset={23} logo={sandLogo} live={tune} />
+          <GrainFlowBackground muted level={isPhoneCta ? 0.26 : CTA_SAND.level} grainAmount={0.25} gray={CTA_SAND.gray} shape={CTA_SAND} trailScale={CTA_SAND.trailScale} timeOffset={23} logo={sandLogo} live={tune} />
         </Box>
         {/* Velo a la izquierda: el texto se lee sobre sombra */}
         <Box

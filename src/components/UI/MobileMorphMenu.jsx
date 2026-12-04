@@ -4,38 +4,26 @@ import { Link } from 'react-router-dom';
 import { ChevronRight, X } from 'lucide-react';
 import './MobileMorphMenu.css';
 
-/* Menú móvil que se transforma desde el botón "Menú" (arriba a la derecha) en una
-   tarjeta. Queda siempre montado y anima entre dos estados (píldora ⇄ tarjeta) con
-   springs: si se toca cerrar y enseguida Menú, revierte desde donde está, sin saltos.
-   Al cerrar, la tarjeta vuelve al botón y se disuelve antes de llegar: no queda
-   ninguna píldora colgando, el "Menú" real del header aparece debajo. */
+/* Menú móvil: panel desplegable que sale del botón "Menú" (arriba a la derecha).
+   Motion según la filosofía de Emil Kowalski (skill animate):
+   - Se abre unas pocas veces por visita → animación estándar. Propósito: continuidad espacial
+     (el panel nace del botón que tocaste) e indicar estado (Procedimientos abierto/cerrado).
+   - Solo transform + opacity en el panel (nada de animar ancho/alto: era lo que lo hacía pesado).
+     El panel mide lo que mide su contenido; al desplegar Procedimientos solo anima la altura
+     de esa lista (acordeón) y el panel la acompaña solo, sin saltos.
+   - Curva ease-out fuerte, 220ms al abrir y 150ms al cerrar (las salidas más rápidas).
+   - Las filas entran escalonadas (40ms) y al cerrar se va todo junto. */
 
 const EASE_OUT = [0.23, 1, 0.32, 1];
-const OPEN_SPRING = { type: 'spring', stiffness: 380, damping: 34, mass: 0.9 };
-const CLOSE_SPRING = { type: 'spring', stiffness: 520, damping: 48, mass: 0.9 };
 
 export default function MobileMorphMenu({ open, origin, links, subLinks, onClose, onNavigate }) {
   const reduce = useReducedMotion();
   const [expanded, setExpanded] = useState(false);
-  const [contentH, setContentH] = useState(372);
-  const [width, setWidth] = useState(() => Math.min(window.innerWidth - 16, 560));
-  const innerRef = useRef(null);
+  const [vw, setVw] = useState(() => window.innerWidth);
   const closeRef = useRef(null);
 
-  /* La altura de la tarjeta sigue a la del contenido (p. ej. al desplegar Procedimientos).
-     El contenido se escala con transform, que no afecta offsetHeight. */
   useEffect(() => {
-    const el = innerRef.current;
-    if (!el) return undefined;
-    const update = () => setContentH(el.offsetHeight);
-    update();
-    const ro = new ResizeObserver(update);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const onResize = () => setWidth(Math.min(window.innerWidth - 16, 560));
+    const onResize = () => setVw(window.innerWidth);
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
@@ -49,64 +37,50 @@ export default function MobileMorphMenu({ open, origin, links, subLinks, onClose
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onClose]);
 
-  const pill = {
-    top: origin.top,
-    right: origin.right,
-    width: origin.width,
-    height: origin.height,
-    borderRadius: origin.height / 2,
-  };
+  // transform-origin en el botón "Menú": el panel crece desde ahí (panel: left/right 8px, top 8px)
+  const panelW = vw - 16;
+  const originX = Math.max(0, panelW - (origin.right - 8) - origin.width / 2);
+  const originY = Math.max(0, origin.top - 8 + origin.height / 2);
 
-  const card = {
-    open: {
-      top: 8,
-      right: 8,
-      width,
-      height: contentH,
-      borderRadius: 4,
-      opacity: 1,
-      transition: reduce
-        ? { duration: 0.18 }
-        : { ...OPEN_SPRING, opacity: { duration: 0.12, ease: 'easeOut' } },
-    },
-    closed: {
-      ...pill,
-      opacity: 0,
-      transition: reduce
-        ? { duration: 0.14 }
-        : /* se apaga en el último tramo del viaje: llega al botón ya invisible */
-          { ...CLOSE_SPRING, opacity: { duration: 0.16, delay: 0.12, ease: [0.4, 0, 1, 1] } },
-    },
-  };
-
-  /* El contenido viaja con la tarjeta: crece desde la esquina del botón y, al cerrar,
-     se encoge y desenfoca primero, para que la tarjeta se vea vacía al llegar. */
-  const inner = {
+  const panel = {
     open: {
       opacity: 1,
-      scale: 1,
-      filter: 'blur(0px)',
+      transform: 'translateY(0px) scale(1)',
+      visibility: 'visible',
       transition: reduce
-        ? { duration: 0.18 }
-        : {
-            opacity: { duration: 0.22, delay: 0.06, ease: 'easeOut' },
-            scale: { ...OPEN_SPRING },
-            filter: { duration: 0.24, delay: 0.04, ease: 'easeOut' },
-            staggerChildren: 0.035,
-            delayChildren: 0.08,
-          },
+        ? { duration: 0.16, ease: 'easeOut' }
+        : { duration: 0.22, ease: EASE_OUT, staggerChildren: 0.04, delayChildren: 0.03 },
     },
     closed: {
       opacity: 0,
-      scale: reduce ? 1 : 0.92,
-      filter: reduce ? 'blur(0px)' : 'blur(3px)',
-      transition: { duration: 0.14, ease: 'easeOut', staggerChildren: 0 },
+      transform: reduce ? 'translateY(0px) scale(1)' : 'translateY(-6px) scale(0.96)',
+      transition: { duration: 0.15, ease: EASE_OUT },
+      transitionEnd: { visibility: 'hidden' },
     },
   };
 
-  const item = {
-    open: { opacity: 1, y: 0, transition: { duration: 0.34, ease: EASE_OUT } },
-    closed: { opacity: 0, y: reduce ? 0 : 10, transition: { duration: 0 } },
+  const row = {
+    open: { opacity: 1, transform: 'translateY(0px)', transition: { duration: 0.24, ease: EASE_OUT } },
+    closed: { opacity: 0, transform: reduce ? 'translateY(0px)' : 'translateY(6px)', transition: { duration: 0 } },
+  };
+
+  const sub = {
+    open: {
+      height: 'auto',
+      opacity: 1,
+      transition: reduce
+        ? { duration: 0.16 }
+        : { height: { duration: 0.22, ease: EASE_OUT }, opacity: { duration: 0.18, ease: EASE_OUT }, staggerChildren: 0.03, delayChildren: 0.04 },
+    },
+    closed: {
+      height: 0,
+      opacity: 0,
+      transition: { height: { duration: 0.18, ease: EASE_OUT }, opacity: { duration: 0.12, ease: EASE_OUT } },
+    },
+  };
+  const subItem = {
+    open: { opacity: 1, transform: 'translateY(0px)', transition: { duration: 0.2, ease: EASE_OUT } },
+    closed: { opacity: 0, transform: reduce ? 'translateY(0px)' : 'translateY(4px)', transition: { duration: 0.1 } },
   };
 
   const state = open ? 'open' : 'closed';
@@ -117,7 +91,7 @@ export default function MobileMorphMenu({ open, origin, links, subLinks, onClose
         className="mm-scrim"
         initial={{ opacity: 0 }}
         animate={{ opacity: open ? 1 : 0 }}
-        transition={{ duration: open ? 0.26 : 0.32, ease: 'easeOut' }}
+        transition={{ duration: open ? 0.2 : 0.15, ease: EASE_OUT }}
         style={{ pointerEvents: open ? 'auto' : 'none' }}
         onClick={onClose}
         aria-hidden="true"
@@ -132,16 +106,11 @@ export default function MobileMorphMenu({ open, origin, links, subLinks, onClose
         inert={!open}
         initial="closed"
         animate={state}
-        variants={card}
-        style={{ pointerEvents: open ? 'auto' : 'none' }}
+        variants={panel}
+        style={{ pointerEvents: open ? 'auto' : 'none', transformOrigin: `${originX}px ${originY}px` }}
       >
-        <motion.div
-          className="mm-inner"
-          ref={innerRef}
-          style={{ width, transformOrigin: `${width - origin.right + 8 - origin.width / 2}px ${origin.top - 8 + origin.height / 2}px` }}
-          variants={inner}
-        >
-          <motion.div className="mm-head" variants={item}>
+        <div className="mm-inner">
+          <motion.div className="mm-head" variants={row}>
             <Link to="/" className="mm-logo" onClick={onNavigate} aria-label="Inicio">
               <img src="/images/GR_9_Isologo_Blanco.png" alt="Guzmán Ripoll" />
             </Link>
@@ -153,7 +122,7 @@ export default function MobileMorphMenu({ open, origin, links, subLinks, onClose
           <nav className="mm-list" aria-label="Principal">
             {links.map((link) =>
               link.name === 'Procedimientos' ? (
-                <motion.div key={link.name} variants={item}>
+                <motion.div key={link.name} variants={row}>
                   <button
                     type="button"
                     className="mm-row"
@@ -163,8 +132,9 @@ export default function MobileMorphMenu({ open, origin, links, subLinks, onClose
                     <span>{link.name}</span>
                     <motion.span
                       className="mm-chev"
-                      animate={{ rotate: expanded ? 90 : 0 }}
-                      transition={{ duration: 0.3, ease: EASE_OUT }}
+                      initial={false}
+                      animate={{ transform: expanded ? 'rotate(90deg)' : 'rotate(0deg)' }}
+                      transition={{ duration: 0.2, ease: EASE_OUT }}
                     >
                       <ChevronRight size={18} strokeWidth={2} />
                     </motion.span>
@@ -173,25 +143,27 @@ export default function MobileMorphMenu({ open, origin, links, subLinks, onClose
                     {expanded && (
                       <motion.div
                         className="mm-sub"
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.34, ease: EASE_OUT }}
+                        key="sub"
+                        variants={sub}
+                        initial="closed"
+                        animate="open"
+                        exit="closed"
+                        style={{ overflow: 'hidden' }}
                       >
-                        {subLinks.map((sub) => (
-                          <Link key={sub.path} to={sub.path} onClick={onNavigate}>
-                            {sub.name}
-                          </Link>
+                        {subLinks.map((s) => (
+                          <motion.div key={s.path} variants={subItem}>
+                            <Link to={s.path} onClick={onNavigate}>{s.name}</Link>
+                          </motion.div>
                         ))}
-                        <Link to="/procedimientos" className="mm-sub-all" onClick={onNavigate}>
-                          Ver todos
-                        </Link>
+                        <motion.div variants={subItem}>
+                          <Link to="/procedimientos" className="mm-sub-all" onClick={onNavigate}>Ver todos</Link>
+                        </motion.div>
                       </motion.div>
                     )}
                   </AnimatePresence>
                 </motion.div>
               ) : (
-                <motion.div key={link.name} variants={item}>
+                <motion.div key={link.name} variants={row}>
                   <Link to={link.path} className="mm-row" onClick={onNavigate}>
                     <span>{link.name}</span>
                   </Link>
@@ -200,9 +172,9 @@ export default function MobileMorphMenu({ open, origin, links, subLinks, onClose
             )}
           </nav>
 
-          <motion.div className="mm-divider" variants={item} />
+          <motion.div className="mm-divider" variants={row} />
 
-          <motion.div className="mm-actions" variants={item}>
+          <motion.div className="mm-actions" variants={row}>
             <a className="mm-btn mm-btn-ghost" href="https://wa.me/59892566656" target="_blank" rel="noopener noreferrer">
               WhatsApp
             </a>
@@ -210,7 +182,7 @@ export default function MobileMorphMenu({ open, origin, links, subLinks, onClose
               Agendar consulta
             </Link>
           </motion.div>
-        </motion.div>
+        </div>
       </motion.div>
     </>
   );

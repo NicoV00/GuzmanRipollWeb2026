@@ -8,7 +8,9 @@
     { "source": "/cir-mamaria", "destination": "/procedimientos/cirugia-mamaria", "permanent": true },
     { "source": "/procedimiento/01", "destination": "/procedimientos/cirugia-mamaria", "permanent": true },
     { "source": "/procedimiento/02", "destination": "/procedimientos/lipoescultura-vaser", "permanent": true },
-    { "source": "/procedimiento/04", "destination": "/procedimientos/abdominoplastia", "permanent": true },
+    { "source": "/procedimiento/04", "destination": "/procedimientos", "permanent": true },
+    { "source": "/procedimientos/abdominoplastia", "destination": "/procedimientos", "permanent": true },
+    { "source": "/procedimientos/mommy-makeover", "destination": "/procedimientos", "permanent": true },
     { "source": "/procedimiento/06", "destination": "/procedimientos/tratamientos-no-invasivos", "permanent": true },
     { "source": "/procedimiento/:path*", "destination": "/procedimientos", "permanent": true }
   ],

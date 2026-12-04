@@ -895,7 +895,7 @@ const CONTACT_CSS = `
 
         @media (max-width: 520px) {
           .contact-mobile {
-            padding: 148px 24px 108px;
+            padding: 148px 20px 108px;   /* mismo margen lateral que el resto del sitio en teléfono */
             gap: 32px;
           }
 
@@ -929,7 +929,7 @@ const CONTACT_CSS = `
 
         @media (max-width: 390px) {
           .contact-mobile {
-            padding: 140px 22px 104px;
+            padding: 140px 20px 104px;
             gap: 30px;
           }
 

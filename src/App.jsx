@@ -12,10 +12,6 @@ const Clinica = lazy(() => import("./pages/Clinica"));
 const Resultados = lazy(() => import("./pages/Resultados"));
 const ProcedimientoDetalle = lazy(() => import("./pages/ProcedimientoDetalle"));
 const NotFound = lazy(() => import("./pages/NotFound"));
-const GlassLab = lazy(() => import("./pages/GlassLab"));
-const LogoLab = lazy(() => import("./pages/LogoLab"));
-const FooterLab = lazy(() => import("./pages/FooterLab"));
-const GlassTune = lazy(() => import("./pages/GlassTune"));
 const PoliticaPrivacidad = lazy(() => import("./pages/PoliticaPrivacidad"));
 const ProcesamientoDatos = lazy(() => import("./pages/ProcesamientoDatos"));
 const Procedimientos = lazy(() => import("./pages/Procedimientos"));
@@ -23,7 +19,6 @@ const Preguntas = lazy(() => import("./pages/Preguntas"));
 const ContactSection = lazy(() =>
   import("./components/contact/ContactSection").then((m) => ({ default: m.ContactSection }))
 );
-// import Research from "./pages/Research"; // Research oculto temporalmente
 
 import NavBar from "./components/UI/NavBar";
 // Barra flotante en su propio chunk: trae el vidrio y el panel dialkit (con su fuente de Google),
@@ -147,7 +142,7 @@ function AppShell({ toggleTheme }) {
 
       <Box id="scroll-container" sx={{ textAlign: "center", overflowX: "clip", position: "relative", width: "100%", maxWidth: "100vw" }}>
         <NavBar toggleTheme={toggleTheme} />
-        {!location.pathname.startsWith("/glass-lab") && !location.pathname.startsWith("/logo-lab") && (
+        {true && (
           <Suspense fallback={null}><ContactFloatingBar /></Suspense>
         )}
 
@@ -161,12 +156,6 @@ function AppShell({ toggleTheme }) {
             <Route path="/procedimientos/:slug" element={<ProcedimientoRoute />} />
             <Route path="/procedimiento/:slug" element={<LegacyProcedimientoRedirect />} />
             <Route path="/resultados" element={<Resultados />} />
-            {/* Research oculto temporalmente
-            <Route path="/research" element={<Research />} /> */}
-            <Route path="/glass-lab" element={<GlassLab />} />
-            <Route path="/logo-lab" element={<LogoLab />} />
-            <Route path="/footer-lab" element={<FooterLab />} />
-            <Route path="/glass-lab/tune" element={<GlassTune />} />
             <Route path="/contacto" element={<ContactSection />} />
             <Route path="/preguntas" element={<Preguntas />} />
             <Route path="/cir-mamaria" element={<Navigate to={procedimientoPath("01")} replace />} />

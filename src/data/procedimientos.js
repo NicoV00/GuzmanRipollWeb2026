@@ -19,7 +19,7 @@ const todosLosProcedimientos = {
       anestesia: "General",
       duracion: "90 minutos"
     },
-    tecnica: "Es variable según la paciente y las expectativas de la misma. Existen diferentes vías de abordaje (submamario, periareolar), y diferentes planos donde se coloca el implante (retroglandular, submuscular, subfascial, dual plane). Puede asociarse a levantamiento o pexia mamaria de ser necesario. Contamos con tecnología Crisalix para previsualización 3D, permitiéndote ver los posibles resultados antes de la cirugía.",
+    tecnica: "La técnica se define según la anatomía y los objetivos de cada paciente. Cuando es necesario elevar y remodelar la mama, una opción es la mastopexia con cicatriz en L, que puede combinarse con implantes si también se busca volumen. La elección depende de la calidad de la piel, la cantidad de tejido y el grado de caída. Contamos con tecnología Crisalix para previsualizar posibles resultados en 3D antes de la cirugía.",
     recuperacion: "Reposo laboral por 7 días con retorno progresivo a las actividades, pudiendo realizar deporte al mes de la cirugía.",
     // Mención del protocolo tal cual lo comunica la clínica (sin especificaciones médicas)
     protocolo: {
@@ -57,25 +57,6 @@ const todosLosProcedimientos = {
       { name: "Morpheus8", description: "Tratamiento fraccionado profundo para remodelación dérmica." }
     ]
   },
-  "04": {
-    number: "04",
-    title: "Abdominoplastia",
-    subtitle: "Remodelación Completa",
-    category: "Contorno Corporal",
-    imageSrc: "/images/abdomino.webp",
-    catchPhrase: "Recupera tu silueta ideal con procedimientos avanzados de tensado.",
-    description: "La abdominoplastia es un procedimiento integral que elimina el exceso de piel y grasa abdominal, repara la musculatura y redefine el contorno.",
-    objetivo: "Eliminación de exceso de piel, corrección de diástasis, mejora del contorno.",
-    specs: {
-      tipo: "Ambulatoria",
-      lugar: "Block quirúrgico",
-      anestesia: "General",
-      duracion: "3-4 horas"
-    },
-    tecnica: "Incisión horizontal baja, eliminación de exceso de piel y grasa, reparación muscular.",
-    recuperacion: "Reposo relativo por 2 semanas. Uso de faja compresiva por 6-8 semanas.",
-    relacionados: ["04a", "02"],
-  },
   "06": {
     number: "06",
     title: "Tratamientos No Invasivos",
@@ -94,16 +75,22 @@ const todosLosProcedimientos = {
     },
     comparativa: {
       indiba: {
+        name: "INDIBA", goal: "Regenerar, reafirmar y tonificar", kind: "Radiofrecuencia",
+        image: "/images/devices/indiba.png", recovery: "Sin downtime",
         title: "INDIBA → Regenerar, reafirmar y tonificar",
         description: "Radiofrecuencia de 448 kHz que estimula la regeneración celular desde el interior de la piel, sin agujas ni cirugía.",
         items: ["Más luminosidad, firmeza e hidratación", "Estimula colágeno y elastina", "Reafirma rostro y cuerpo", "Mejora flacidez y celulitis", "Aspecto más descansado y saludable", "Sin downtime"]
       },
       duoglide: {
+        name: "DEKA DuoGlide", goal: "Renovar y corregir la superficie", kind: "Láser",
+        image: "/images/devices/deka-duoglide.png", recovery: "Enrojecimiento leve y transitorio",
         title: "DUOGlide → Renovar y corregir",
         description: "Combina dos tecnologías en un solo procedimiento: reducción de medidas, mejora de la firmeza y estimulación del colágeno de forma rápida y eficaz.",
         items: ["Resultados visibles y duraderos", "No invasivo, sin tiempo de recuperación", "Ideal para modelar el cuerpo y mejorar la textura de la piel", "Manchas, poros y cicatrices", "Arrugas y resurfacing"]
       },
       morpheus: {
+        name: "Morpheus8", goal: "Remodelar y tensar en profundidad", kind: "Radiofrecuencia fraccionada",
+        image: "/images/devices/morpheus8.png", recovery: "1 a 3 días de enrojecimiento",
         title: "Morpheus8 → Remodelar y tensar en profundidad",
         description: "Microagujas de radiofrecuencia fraccionada que remodelan el colágeno en las capas profundas de la piel, indicado cuando la flacidez requiere mayor tensado que el que ofrece la radiofrecuencia de superficie.",
         items: ["Tensa y remodela la piel en profundidad", "Mejora la flacidez moderada de rostro y cuerpo", "Reduce cicatrices y estrías", "Uniforma la textura de la piel", "Resultados progresivos que continúan mejorando con las semanas", "Downtime mínimo (1 a 3 días de enrojecimiento)"]
@@ -134,7 +121,7 @@ const todosLosProcedimientos = {
       anestesia: "General",
       duracion: "90 minutos"
     },
-    tecnica: "Es variable según la paciente y sus expectativas. Existen diferentes vías de abordaje (submamaria, periareolar) y diferentes planos donde se coloca el implante (retroglandular, submuscular, subfascial, dual plane). Si además hay caída de la mama, el aumento se combina con un levantamiento: una de las técnicas es la mastopexia en L, con una cicatriz alrededor de la areola, un trazo vertical y uno horizontal corto en el surco, más corta que la clásica en T invertida. Con tecnología Crisalix podés ver una previsualización 3D de los posibles resultados antes de la cirugía.", // A CONFIRMAR: mastopexia en L
+    tecnica: "La vía de abordaje y el plano del implante se eligen según la anatomía y los objetivos de cada paciente. Si además de aportar volumen se busca elevar la mama, el aumento puede combinarse con una mastopexia. Una opción es la mastopexia con cicatriz en L, que permite elevar y remodelar el tejido; su indicación depende de la calidad de la piel, la cantidad de tejido y el grado de caída. Con Crisalix podés ver una previsualización 3D de posibles resultados antes de la cirugía.",
     candidatos: "Mujeres mayores de edad, con buena salud general, que desean más volumen, que perdieron volumen después del embarazo, la lactancia o un descenso de peso, o que presentan asimetrías entre ambas mamas. Si además hay caída de la mama, puede indicarse asociar una mastopexia. Se recomienda esperar al menos 6 meses después de terminar la lactancia.", // A CONFIRMAR: 6 meses
     recuperacion: "Reposo laboral por 7 días con retorno progresivo a las actividades, pudiendo realizar deporte al mes de la cirugía. Durante las primeras semanas se indica el uso de un sostén posquirúrgico.", // A CONFIRMAR: sostén
     protocolo: {
@@ -146,12 +133,12 @@ const todosLosProcedimientos = {
       { question: "¿Cuánto cuesta un aumento mamario en Uruguay?", answer: "El costo depende del tipo de implante, de si se asocia otro procedimiento (como una pexia) y de los gastos de block quirúrgico y anestesia. Por eso se define después de la consulta de evaluación, donde recibís un presupuesto detallado." },
       { question: "¿Cómo elijo el tamaño de los implantes?", answer: "Se define en consulta según tus medidas, la calidad de tu piel y el resultado que buscás. Con la simulación 3D Crisalix podés ver cómo quedarían distintos volúmenes y perfiles antes de decidir." },
       { question: "¿Cuánto dura la recuperación?", answer: "El reposo laboral es de 7 días, con retorno progresivo a las actividades. El deporte se puede retomar al mes de la cirugía." },
-      { question: "¿Qué es la mastopexia en L y cuándo se combina con el aumento?", answer: "Es una técnica de levantamiento mamario: la cicatriz rodea la areola, baja en vertical y termina en un trazo horizontal corto en el surco submamario, con forma de L. Se combina con el aumento cuando, además de volumen, hay caída de la mama. Permite elevar y dar forma con una cicatriz más corta que la clásica en T invertida. La técnica se define en consulta según el grado de caída y la calidad de la piel." }, // A CONFIRMAR
+      { question: "¿Qué es la mastopexia en L y cuándo se combina con el aumento?", answer: "Es una técnica de levantamiento y remodelación mamaria con una cicatriz en L. Puede combinarse con implantes cuando, además de elevar la mama, se busca aportar volumen. La técnica y el implante se eligen en consulta según la anatomía, la calidad de la piel, el tejido mamario y los objetivos de cada paciente." },
       { question: "¿Se puede amamantar con implantes?", answer: "En la mayoría de los casos la lactancia es posible, ya que el implante se coloca por detrás de la glándula o del músculo. Se evalúa en cada caso según la técnica elegida." }, // A CONFIRMAR
       { question: "¿Los implantes duran para siempre?", answer: "No son de por vida. Con controles periódicos pueden durar muchos años; se cambian si aparece alguna complicación o si la paciente desea modificar el resultado." },
       { question: "¿Qué es el protocolo de rápida recuperación?", answer: "Es el protocolo #earlybreastrecoveryexperience, pensado para que retomes tus actividades lo antes posible y con el menor malestar, con el acompañamiento del equipo en cada etapa." }, // A CONFIRMAR: descripción del protocolo
     ],
-    relacionados: ["01b", "01c", "04a"],
+    relacionados: ["01b", "01c"],
   },
   "01b": {
     number: "01b",
@@ -180,9 +167,8 @@ const todosLosProcedimientos = {
       { question: "¿Qué cicatriz deja?", answer: "Depende del grado de caída: puede ser solo alrededor de la areola, alrededor de la areola y vertical, o en forma de T invertida. Siempre se elige la cicatriz más corta posible para tu caso." },
       { question: "¿Puedo amamantar después de una mastopexia?", answer: "En muchos casos sí, porque la glándula se conserva, aunque no puede garantizarse. Por eso se recomienda operarse después de haber completado los embarazos." },
       { question: "¿Cuánto dura el resultado?", answer: "Es un resultado duradero, pero nuevos embarazos, cambios de peso y el paso del tiempo pueden hacer que la mama vuelva a descender con los años." },
-      { question: "¿Se puede hacer junto con una abdominoplastia?", answer: "Sí. La combinación de cirugía mamaria y abdominoplastia después de la maternidad se conoce como mommy makeover, y se evalúa en consulta si conviene hacerla en una o en dos etapas." },
     ],
-    relacionados: ["01a", "01c", "04a"],
+    relacionados: ["01a", "01c"],
   },
   "01c": {
     number: "01c",
@@ -277,37 +263,6 @@ const todosLosProcedimientos = {
     ],
     relacionados: ["01c", "02"],
   },
-  "04a": {
-    number: "04a",
-    borrador: true,
-    parent: "04",
-    title: "Mommy Makeover",
-    subtitle: "Abdomen y mamas en un solo proceso",
-    category: "Contorno Corporal",
-    imageSrc: "/images/mom.webp",
-    secondaryImageSrc: "/images/abdomino.webp",
-    catchPhrase: "Recuperá tu cuerpo después de la maternidad, con un plan integral y personalizado.",
-    description: "El mommy makeover combina en un mismo plan quirúrgico los procedimientos que tratan los cambios más frecuentes después del embarazo y la lactancia: el abdomen (exceso de piel, grasa y separación de los músculos o diástasis) y las mamas (pérdida de volumen o caída). La combinación más habitual es la abdominoplastia con aumento mamario o mastopexia, y puede sumarse lipoescultura para definir el contorno.",
-    objetivo: "Tratar en conjunto los cambios del abdomen y las mamas después de la maternidad: exceso de piel y grasa, diástasis de rectos, pérdida de volumen y caída mamaria.",
-    specs: { // A CONFIRMAR
-      tipo: "Según la combinación",
-      lugar: "Block quirúrgico",
-      anestesia: "General",
-      duracion: "3-5 horas"
-    },
-    tecnica: "Se planifica qué procedimientos combinar según tus necesidades: abdominoplastia (con reparación de la diástasis de los rectos y retiro del exceso de piel y grasa), aumento mamario con implantes, mastopexia o ambos, y lipoescultura de zonas puntuales. Hacerlo en una sola cirugía permite una única anestesia y un único período de recuperación, siempre que la evaluación médica lo considere seguro; en algunos casos se recomienda hacerlo en etapas.",
-    candidatos: "Mujeres que ya completaron sus embarazos, que terminaron la lactancia hace algunos meses y que tienen un peso estable y buena salud general. La diástasis abdominal no se corrige con dieta ni ejercicio, por eso suele ser uno de los motivos principales para esta cirugía.",
-    recuperacion: "La recuperación es la de la cirugía más extensa del plan, en general la abdominoplastia: reposo relativo de aproximadamente 2 semanas, faja compresiva por 6 a 8 semanas y sostén posquirúrgico. Conviene contar con ayuda en casa durante los primeros días, especialmente si hay niños pequeños.",
-    riesgos: "Al combinar procedimientos, la seguridad es la prioridad: se evalúa tu estado de salud y la duración total de la cirugía, y se opera en block quirúrgico habilitado. Los riesgos de cada procedimiento (hematoma, seroma, problemas de cicatrización, asimetrías) se explican en detalle en la consulta. Las cicatrices son permanentes, aunque se ubican en zonas que se ocultan con ropa interior o bikini.",
-    faq: [
-      { question: "¿Cuánto tiempo después del embarazo me puedo operar?", answer: "Se recomienda esperar al menos 6 meses después de terminar la lactancia y haber alcanzado un peso estable, para que los tejidos del abdomen y de las mamas se asienten." }, // A CONFIRMAR
-      { question: "¿Puedo tener más hijos después?", answer: "Es posible, pero un nuevo embarazo puede modificar el resultado del abdomen y de las mamas. Por eso se aconseja operarse una vez completada la familia." },
-      { question: "¿Se hace todo en una sola cirugía?", answer: "Muchas veces sí, lo que permite una única anestesia y una única recuperación. Si la evaluación indica que es más seguro, se planifica en dos etapas." },
-      { question: "¿Qué es la diástasis de rectos?", answer: "Es la separación de los músculos rectos del abdomen que se produce durante el embarazo. Genera un abdomen abultado que no mejora con dieta ni ejercicio, y se corrige durante la abdominoplastia." },
-      { question: "¿Cuánto tarda la recuperación?", answer: "En general, unas 2 semanas de reposo relativo, con faja compresiva durante 6 a 8 semanas. El retorno a las actividades es progresivo según la combinación de procedimientos." },
-    ],
-    relacionados: ["01a", "01b", "02"],
-  }
 }
 
 // ─── Borradores ──────────────────────────────────────────
@@ -327,14 +282,12 @@ export const procedimientosData = Object.fromEntries(
 export const PROCEDIMIENTO_SLUGS = {
   "01": "cirugia-mamaria",
   "02": "lipoescultura-vaser",
-  "04": "abdominoplastia",
   "06": "tratamientos-no-invasivos",
   "01a": "aumento-mamario",
   "01b": "mastopexia",
   "01c": "reduccion-mamaria",
   "01d": "reconstruccion-mamaria",
   "01e": "ginecomastia",
-  "04a": "mommy-makeover",
 }
 
 // Solo los procedimientos "madre" (los que tienen pill de navegación y card en el listado).

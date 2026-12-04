@@ -46,7 +46,7 @@ export default function NavBar() {
     const id = setInterval(check, 800) // cambios de ruta / contenido que carga después
     return () => { window.removeEventListener('scroll', check); window.removeEventListener('resize', check); clearInterval(id) }
   }, [])
-  const navCase = navOnDark ? 'uppercase' : 'none'
+  const navCase = 'uppercase'
   /* Variante de prueba ?nav=chips (se recuerda en la pestaña; ?nav=classic vuelve): links como fichas de
      vidrio (gris sobre oscuro, esmerilado blanco sobre claro) y la activa en ficha sólida */
   const [navChips] = useState(() => {
@@ -87,7 +87,6 @@ export default function NavBar() {
   const procedureSubLinks = [
     { name: "Cirugía Mamaria", path: procedimientoPath("01") },
     { name: "Lipoescultura VASER", path: procedimientoPath("02") },
-    { name: "Abdominoplastia", path: procedimientoPath("04") },
     { name: "Tratamientos No Invasivos", path: procedimientoPath("06") },
   ]
 
@@ -263,7 +262,7 @@ export default function NavBar() {
           paddingTop: { xs: '12px', sm: '24px', md: '28px', lg: '32px' },
           paddingBottom: '30px',
           fontFamily: "'Poppins', sans-serif",
-          fontWeight: '600',
+          fontWeight: '500',
           fontSize: '20px',
           lineHeight: '1.2',
           letterSpacing: '0px',
@@ -333,11 +332,11 @@ export default function NavBar() {
                         borderRadius: '6px',
                         textDecoration: 'none',
                         fontFamily: "'Poppins', sans-serif",
-                        fontWeight: '600',
+                        fontWeight: '500',
                         fontSize: '15px',
                         lineHeight: 1,
                         letterSpacing: '-0.01em',
-                        textTransform: 'none',
+                        textTransform: navCase,
                         color: isActive ? (navOnDark ? '#0b0b0f' : '#fff') : (navOnDark ? '#fff' : '#0b0b0f'),
                         background: isActive ? (navOnDark ? '#fff' : '#0b0b0f') : undefined,
                         boxShadow: isActive ? '0 1px 2px rgba(0,0,0,0.2), 0 8px 20px -12px rgba(0,0,0,0.4)' : undefined,
@@ -347,7 +346,7 @@ export default function NavBar() {
                         textDecoration: 'none',
                         position: 'relative',
                         fontFamily: "'Poppins', sans-serif",
-                        fontWeight: '600',
+                        fontWeight: '500',
                         fontSize: '18px',
                         lineHeight: '1.2',
                         letterSpacing: '0px',
@@ -386,7 +385,7 @@ export default function NavBar() {
             paddingRight: '0px',
             fontFamily: "'Poppins', sans-serif",
             fontSize: '18px',
-            fontWeight: '600',
+            fontWeight: '500',
           }}>
             <Box component="span" sx={{ color: navChips && !navOnDark ? 'rgba(11, 11, 15, 0.5)' : (isInHero ? '#fff' : 'rgba(255, 255, 255, 0.6)') }}>
               {timeParts.hour}
@@ -414,7 +413,7 @@ export default function NavBar() {
                 color: 'inherit',
                 textDecoration: 'none',
                 fontFamily: "'Poppins', sans-serif",
-                fontWeight: '600',
+                fontWeight: '500',
                 fontSize: '18px',
                 lineHeight: '1.2',
                 letterSpacing: '0px',
@@ -456,7 +455,7 @@ export default function NavBar() {
                 justifyContent: 'center',
                 color: isMenuOpen ? 'black' : 'inherit',
                 fontFamily: "'Poppins', sans-serif",
-                fontWeight: '600',
+                fontWeight: '500',
                 fontSize: '18px',
                 letterSpacing: '0px',
                 textTransform: navCase,

@@ -20,3 +20,54 @@
 .mm-card a,.mm-card button { -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
 .mm-card a:focus-visible,.mm-card button:focus-visible { outline:2px solid #8cc7e7; outline-offset:2px; }
 .mm-row:active,.mm-sub a:active,.mm-close:active,.mm-btn:active { background:rgba(132,185,218,.14); }
+
+/* ── Prueba: Red Hat Display + fondo azul de marca más sólido ── */
+.mm-card { font-family: 'Red Hat Display', 'Poppins', sans-serif; background: #0b2a8a; background-image: linear-gradient(180deg, #1240c4 0%, #0b2a8a 100%); box-shadow: 0 0 0 1px rgba(255,255,255,.18), 0 24px 60px rgba(4,12,40,.5); }
+.mm-card::before { opacity: .08; }
+.mm-row { font: 600 clamp(24px, 6.6vw, 30px)/1.15 'Red Hat Display', 'Poppins', sans-serif; text-transform: none; letter-spacing: -.025em; border-top-color: rgba(255,255,255,.16); }
+.mm-sub a { font-family: 'Red Hat Display', 'Poppins', sans-serif; font-size: 17px; font-weight: 500; text-transform: none; color: rgba(255,255,255,.78); }
+.mm-sub .mm-sub-all { color: #fff; font-weight: 600; }
+.mm-divider { background: rgba(255,255,255,.16); }
+.mm-close { border-color: rgba(255,255,255,.28); border-radius: 6px; }
+.mm-btn { font-family: 'Red Hat Display', 'Poppins', sans-serif; font-size: 15px; font-weight: 600; text-transform: none; letter-spacing: -.005em; border-radius: 6px; border-color: rgba(255,255,255,.3); }
+.mm-btn-ghost { color: #fff; }
+.mm-btn-primary { color: #0b2a8a; background: #fff; border-color: #fff; }
+.mm-row:active, .mm-sub a:active, .mm-close:active, .mm-btn-ghost:active { background: rgba(255,255,255,.12); }
+/* pantalla completa: sin el borde de tarjeta y con la fila de botones abajo */
+.mm-card { max-height: none; box-shadow: none; }
+@font-face { font-family: 'Red Hat Display'; src: url('/fonts/Red Hat Display/RedHatDisplay-Medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Red Hat Display'; src: url('/fonts/Red Hat Display/RedHatDisplay-SemiBold.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+.mm-inner { min-height: 100dvh; display: flex; flex-direction: column; padding: 16px 20px calc(24px + env(safe-area-inset-bottom)); }
+.mm-head { padding-bottom: 32px; }
+.mm-divider { margin-top: auto; }
+.mm-btn { min-height: 52px; }
+
+/* ── Panel desplegable gris de marca (reemplaza pantalla completa azul) ── */
+.mm-card { --ink: #0b0b0f; background: #EDEEF1; background-image: none; color: var(--ink); box-shadow: 0 0 0 1px rgba(15,23,42,.08), 0 24px 48px -20px rgba(15,23,42,.35); font-family: 'Poppins', sans-serif; }
+.mm-card::before { opacity: 0; }
+.mm-inner { min-height: 0; padding: 14px 16px 16px; }
+.mm-head { padding-bottom: 14px; }
+.mm-close { color: var(--ink); border-color: rgba(15,23,42,.14); }
+.mm-row { font: 500 20px/1.2 'Poppins', sans-serif; letter-spacing: -.015em; min-height: 54px; border-top-color: rgba(15,23,42,.1); color: var(--ink); }
+.mm-sub a { font-family: 'Poppins', sans-serif; font-size: 15px; font-weight: 500; color: rgba(11,11,15,.62); }
+.mm-sub .mm-sub-all { color: var(--ink); }
+.mm-divider { margin: 4px 0 14px; background: rgba(15,23,42,.1); }
+.mm-btn { font-family: 'Poppins', sans-serif; font-size: 15px; font-weight: 500; min-height: 46px; border-color: rgba(15,23,42,.16); }
+.mm-btn-ghost { color: var(--ink); background: rgba(255,255,255,.5); }
+.mm-btn-primary { color: #fff; background: #0b1633; border-color: #0b1633; }
+.mm-row:active, .mm-sub a:active, .mm-close:active, .mm-btn-ghost:active { background: rgba(15,23,42,.06); }
+.mm-logo img { filter: invert(1); }
+.mm-scrim { background: rgba(10,14,24,.28); }
+
+/* ── Motion (skill animate / Emil): el panel mide lo que mide su contenido; solo transform + opacity ── */
+.mm-card { top: 8px; left: 8px; right: 8px; width: auto; height: auto; max-height: calc(100dvh - 16px); overflow-y: auto; border-radius: 12px; will-change: transform, opacity; }
+.mm-inner { position: relative; top: auto; right: auto; width: 100%; }
+.mm-sub > div > a { display: flex; }
+/* presión: respuesta inmediata al tocar */
+.mm-btn, .mm-close { transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease; }
+.mm-btn:active, .mm-close:active { transform: scale(0.97); }
+.mm-row { transition: background-color 160ms ease; }
+@media (prefers-reduced-motion: reduce) { .mm-btn:active, .mm-close:active { transform: none; } }
+/* el padding va adentro (último ítem), así la altura anima de 0 a su tamaño sin saltos */
+.mm-sub { padding: 0 0 0 12px; }
+.mm-sub > div:last-child { padding-bottom: 10px; }

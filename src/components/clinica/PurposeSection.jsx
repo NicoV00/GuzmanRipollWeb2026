@@ -2,10 +2,11 @@ import React, { useEffect, useRef } from "react"
 import { Box, Typography } from "@mui/material"
 import { gsap } from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
+import { T_DISPLAY, T_BODY } from "./typeScale";
 
 gsap.registerPlugin(ScrollTrigger)
 
-export const PurposeSection = () => {
+export const PurposeSection = ({ dark = false }) => {
     const containerRef = useRef(null)
     const labelRef = useRef(null)
     const descriptionRef = useRef(null)
@@ -76,12 +77,9 @@ export const PurposeSection = () => {
             }}>
                 <Typography sx={{
                     fontFamily: "Poppins, sans-serif",
-                    fontSize: { xs: "clamp(25px, 6.8vw, 30px)", sm: "34px", md: "clamp(36px, 3.9vw, 72px)" },
-                    fontWeight: 500,
-                    lineHeight: { xs: 1.1, md: 1.08 },
-                    letterSpacing: "-0.04em",
+                    ...T_DISPLAY,
                     pb: "0.14em",   // la "g" de la última línea no se corta (el contenedor recorta lo que sobresale)
-                    color: "black",
+                    color: dark ? "#F5F7FB" : "black",
                     textAlign: "left",
                     overflow: "hidden"
                 }}>
@@ -111,24 +109,24 @@ export const PurposeSection = () => {
                 }}>
                 <Typography component="span" sx={{
                     fontFamily: "Poppins, sans-serif",
-                    fontSize: { xs: "16px", md: "18px" },
-                    fontWeight: 500,
-                    color: "rgba(0, 0, 0, 0.37)",
-                    lineHeight: 1,
+                    fontSize: { xs: "16px", md: "20px" },
+                    fontWeight: 600,
+                    color: dark ? "rgba(245,247,251,0.55)" : "rgba(0, 0, 0, 0.37)",
+                    lineHeight: 1.2,
                     gridColumn: { md: "1 / 2" },
                     justifySelf: "start",
                     textAlign: "left"
                 }}>
-                    (01)
+                    01
                 </Typography>
                 <Typography component="span" sx={{
                     fontFamily: "Poppins, sans-serif",
-                    fontSize: { xs: "16px", md: "18px" },
-                    fontWeight: 500,
-                    color: "black",
+                    fontSize: { xs: "16px", md: "20px" },
+                    fontWeight: 600,
+                    color: dark ? "#F5F7FB" : "black",
                     textTransform: "uppercase",
-                    letterSpacing: "-0.03em",
-                    lineHeight: 1,
+                    letterSpacing: "0.01em",
+                    lineHeight: 1.2,
                     gridColumn: { md: "4 / 7" }, // Starts at col 4
                     textAlign: "left",
                     justifySelf: "start"
@@ -145,11 +143,8 @@ export const PurposeSection = () => {
                 }}>
                 <Typography sx={{
                     fontFamily: "Poppins, sans-serif",
-                    fontSize: { xs: "clamp(20px, 5.5vw, 25px)", md: "18px", lg: "20px" },
-                    lineHeight: { xs: 1.3, md: 1.4 },
-                    letterSpacing: "-0.01em",
-                    textWrap: "pretty",
-                    color: "#26262b",
+                    ...T_BODY,
+                    color: dark ? "rgba(245,247,251,0.82)" : "#26262b",
                     fontWeight: 500,
                     textAlign: "left",
                 }}>

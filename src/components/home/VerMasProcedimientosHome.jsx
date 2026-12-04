@@ -1,4 +1,5 @@
 import { Box, Typography } from "@mui/material";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import { procedimientoPath } from "../../data/procedimientos";
@@ -35,29 +36,10 @@ export const procedures = [
     height: { xs: "240px", sm: "280px", md: "50%" },
   },
   {
-    name: "MOMMY MAKEOVER",
-    to: procedimientoPath("04a"),
-    subtitle: "Abdomen y mamas en un solo proceso",
-    image: "/images/mom.webp",
-    col: { xs: "auto", md: "1 / 5" },
-    row: 2,
-    height: { xs: "320px", sm: "360px", md: "80%" },
-  },
-  {
-    name: "ABDOMINOPLASTIA",
-    to: procedimientoPath("04"),
-    subtitle: "Remodelación del abdomen",
-    image: "/images/abdomino.webp",
-    objectPosition: "center bottom",
-    col: { xs: "auto", md: "5 / 9" },
-    row: 2,
-    height: { xs: "290px", sm: "330px", md: "50%" },
-  },
-  {
     name: "LIPOESCULTURA VASER",
     to: procedimientoPath("02"),
     subtitle: "Definición corporal de alta precisión",
-    image: "/images/lipo2.webp",
+    image: "/images/lipo.webp", // más definición y mismo encuadre de cerca que las otras
     col: { xs: "auto", md: "5 / 9" },
     row: 1,
     height: { xs: "340px", sm: "380px", md: "80%" },
@@ -68,7 +50,7 @@ export const procedures = [
 /* Home oficial: grilla con líneas finas compartidas (idea del look frame) usando el ancho de la home.
    Escritorio: fila 1 con las dos de cirugía mamaria grandes, fila 2 con tres.
    Teléfono: la primera ocupa todo el ancho y el resto va de a dos.
-   Abdominoplastia y mommy makeover no van en la home: el foco es cirugía mamaria (sus páginas siguen publicadas). */
+   El foco es cirugía mamaria. */
 const HOME = [
   { name: "CIRUGIA MAMARIA", label: "Cirugía mamaria" },
   { name: "AUMENTO MAMARIO", label: "Aumento mamario" },
@@ -142,6 +124,7 @@ function ProcCell({ p, label, index, big, span = 4, fullXs = false }) {
             height: "100%",
             objectFit: "cover",
             objectPosition: p.objectPosition || "center",
+            filter: GRADE,
             transition: "transform 500ms cubic-bezier(0.23, 1, 0.32, 1)",
           }}
         />
@@ -165,6 +148,118 @@ function ProcCell({ p, label, index, big, span = 4, fullXs = false }) {
     </Box>
   );
 }
+
+/* Teléfono: carrusel infinito. La tarjeta activa queda centrada; las vecinas asoman a los lados
+   apenas más chicas. La lista se repite 3 veces y al acercarse a un extremo el scroll salta
+   (sin animación) a la copia equivalente del medio: no se ven los bordes nunca. */
+function MobileProcCarousel({ list }) {
+  const trackRef = useRef(null);
+  const items = [...list, ...list, ...list];
+  const n = list.length;
+
+  const paint = () => {
+    const el = trackRef.current;
+    if (!el) return;
+    const mid = el.scrollLeft + el.clientWidth / 2;
+    for (const card of el.children) {
+      const c = card.offsetLeft + card.offsetWidth / 2;
+      const d = Math.min(Math.abs(c - mid) / card.offsetWidth, 1);
+      card.style.transform = `scale(${1 - 0.07 * d})`;
+      card.style.opacity = String(1 - 0.25 * d);
+    }
+  };
+  const slot = () => {
+    const el = trackRef.current;
+    const a = el.children[0], b = el.children[1];
+    return b.offsetLeft - a.offsetLeft;
+  };
+  // arranca centrado en la primera tarjeta de la copia del medio
+  useLayoutEffect(() => {
+    const el = trackRef.current;
+    if (!el || !el.children.length) return;
+    const first = el.children[n];
+    el.scrollLeft = first.offsetLeft + first.offsetWidth / 2 - el.clientWidth / 2;
+    paint();
+  }, [n]);
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el) return undefined;
+    let raf = 0, idle = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(paint);
+      clearTimeout(idle);
+      // al detenerse: si quedó en la primera o la última copia, salta a la del medio (mismo lugar visual)
+      idle = setTimeout(() => {
+        const w = slot() * n;
+        const mid = el.scrollLeft + el.clientWidth / 2;
+        const first = el.children[0].offsetLeft;
+        if (mid < first + w) el.scrollLeft += w;
+        else if (mid > first + 2 * w) el.scrollLeft -= w;
+        paint();
+      }, 120);
+    };
+    el.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", paint);
+    return () => { el.removeEventListener("scroll", onScroll); window.removeEventListener("resize", paint); cancelAnimationFrame(raf); clearTimeout(idle); };
+  }, [n]);
+
+  return (
+    <Box
+      ref={trackRef}
+      sx={{
+        display: "flex",
+        gap: "10px",
+        overflowX: "auto",
+        scrollSnapType: "x mandatory",
+        scrollbarWidth: "none",
+        "&::-webkit-scrollbar": { display: "none" },
+        WebkitOverflowScrolling: "touch",
+        // sangra hasta los bordes de la pantalla (sin márgenes visibles)
+        mx: "-20px",
+        px: "20px",
+        pb: "4px",
+      }}
+    >
+      {items.map((h, i) => (
+        <Box
+          key={`${h.name}-${i}`}
+          component={RouterLink}
+          to={h.p.to}
+          aria-hidden={i < n || i >= 2 * n ? "true" : undefined}
+          tabIndex={i < n || i >= 2 * n ? -1 : undefined}
+          sx={{
+            flex: "0 0 calc(100vw - 40px)",   // la activa llega a los márgenes
+            scrollSnapAlign: "center",
+            color: "inherit",
+            textDecoration: "none",
+            transformOrigin: "50% 50%",
+            transition: "opacity 120ms linear",
+            willChange: "transform",
+          }}
+        >
+          <Box sx={{ position: "relative", borderRadius: "10px", overflow: "hidden", aspectRatio: "4 / 5", bgcolor: "#EBEDEF",
+            /* grano fino encima: unifica las fotos y disimula la compresión */
+            "&::after": { content: '""', position: "absolute", inset: 0, pointerEvents: "none", opacity: 0.12, mixBlendMode: "overlay",
+              backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E\")", backgroundSize: "140px 140px" } }}>
+            <Box component="img" src={h.p.image} alt={i >= n && i < 2 * n ? h.label : ""} loading="lazy" decoding="async"
+              sx={{ display: "block", width: "100%", height: "100%", objectFit: "cover", objectPosition: h.p.objectPosition || "center", filter: GRADE }} />
+          </Box>
+          <Box sx={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "10px", mt: "14px", px: "2px" }}>
+            <Box sx={{ minWidth: 0 }}>
+              <Typography component="h3" sx={{ fontFamily: font, fontSize: "18px", fontWeight: 500, letterSpacing: "-0.015em", color: "#0b1530", lineHeight: 1.3 }}>{h.label}</Typography>
+              <Typography sx={{ fontFamily: font, fontSize: "14px", color: "rgba(15,23,42,0.55)", lineHeight: 1.4, mt: "2px" }}>{h.p.subtitle}</Typography>
+            </Box>
+            <ChevronRight size={18} strokeWidth={1.75} color="rgba(15,23,42,0.45)" style={{ flexShrink: 0, marginTop: 3 }} />
+          </Box>
+        </Box>
+      ))}
+    </Box>
+  );
+}
+
+/* misma corrección de color para todas las fotos: tono cálido parejo, menos saturación */
+const GRADE = "saturate(1.1) contrast(1.07) brightness(1.03)";   // piel viva: más color y contraste, sin sepia
 
 export default function VerMasProcedimientosHome() {
   const list = HOME.map((h) => ({ ...h, p: procedures.find((p) => p.name === h.name) })).filter((h) => h.p);
@@ -192,17 +287,22 @@ export default function VerMasProcedimientosHome() {
             </Typography>
           </Box>
           <Typography component="h2" sx={{ ...titleSx, color: "text.primary" }}>Especialistas en</Typography>
-          <Typography component="p" sx={{ ...titleSx, color: "textAccent" }}>cirugía mamaria</Typography>
+          <Typography component="p" sx={{ ...titleSx, color: "#808080" }}>cirugía mamaria</Typography>
         </Box>
         <Box component={RouterLink} to="/procedimientos" sx={{ ...pillSx, display: { xs: "none", md: "inline-flex" }, height: 40, px: "16px" }}>
           Ver todos <ChevronRight size={15} strokeWidth={1.75} />
         </Box>
       </Box>
 
+      {/* Teléfono: carrusel; tablet y escritorio: grilla */}
+      <Box sx={{ display: { xs: "block", sm: "none" } }}>
+        <MobileProcCarousel list={list} />
+      </Box>
+
       {/* Líneas compartidas: cada celda dibuja arriba y a la derecha; el contenedor cierra izquierda y abajo */}
       <Box
         sx={{
-          display: "grid",
+          display: { xs: "none", sm: "grid" },
           gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", md: "repeat(12, minmax(0, 1fr))" },
           borderLeft: line,
           borderBottom: line,

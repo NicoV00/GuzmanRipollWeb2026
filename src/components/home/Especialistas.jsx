@@ -39,7 +39,7 @@ export default function Especialistas() {
       }}
     >
       {/* Foto */}
-      <Box sx={{ flex: { md: "1 1 0" }, position: "relative", overflow: "hidden", height: { xs: "62vh", md: "auto" } }}>
+      <Box sx={{ flex: { md: "1 1 0" }, position: "relative", overflow: "hidden", height: { xs: "auto", md: "auto" }, aspectRatio: { xs: "16 / 11", md: "auto" } }}>
         <Box
           component="img"
           src="/images/bias.webp"
@@ -74,7 +74,7 @@ export default function Especialistas() {
 
         {/* Fila de etiquetas, como un índice */}
         <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", columnGap: "24px", rowGap: "20px", borderTop: `1px solid ${RULE}`, pt: "16px" }}>
-          <Typography sx={{ ...label, fontSize: { xs: "16px", md: "18px" }, fontWeight: 600, color: WHITE, textAlign: "left", fontVariantNumeric: "tabular-nums" }}>/03</Typography>
+          <Typography sx={{ ...label, fontSize: { xs: "16px", md: "18px" }, fontWeight: 600, color: "rgba(245,247,251,0.45)", textAlign: "left", fontVariantNumeric: "tabular-nums" }}>04</Typography>
           <Typography sx={{ ...label, fontSize: { xs: "16px", md: "18px" }, fontWeight: 600, color: WHITE, textAlign: "right" }}>Especialidad</Typography>
           <Typography sx={{ ...label, color: MUTED, gridColumn: { xs: "1 / -1", md: "2" } }}>
             Historia clínica, simulación 3D y técnicas de vanguardia en cada paso.

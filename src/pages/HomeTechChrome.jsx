@@ -36,16 +36,6 @@ const PROCS = [
     sub: "Definición corporal de alta precisión",
   },
   {
-    to: procedimientoPath("04"),
-    name: "Abdominoplastia",
-    sub: "Remodelación del abdomen",
-  },
-  {
-    to: procedimientoPath("04a"),
-    name: "Mommy makeover",
-    sub: "Abdomen y mamas en un solo proceso",
-  },
-  {
     to: procedimientoPath("06"),
     name: "Tratamientos no invasivos",
     sub: "INDIBA & DEKA DuoGlide",

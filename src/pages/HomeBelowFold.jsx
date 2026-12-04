@@ -8,7 +8,6 @@ import Faq from "../components/home/faq";
 import CTAFinalHome from "../components/home/CTAFinalHome";
 import Footer from "../components/UI/Footer";
 import ScrollReveal from "../components/UI/ScrollReveal";
-import { TechFooter } from "./HomeTechChrome";
 
 /* Secciones de la home que no se ven al cargar. Van en su propio chunk y se montan después
    de que pinta el hero (ver Home.jsx), para que no compitan con el LCP en mobile. */
@@ -29,15 +28,11 @@ export default function HomeBelowFold({ techFooter }) {
 
       <ScrollReveal><Especialistas /></ScrollReveal>
 
-      <ScrollReveal><Faq /></ScrollReveal>
+      <ScrollReveal><Faq number="05" /></ScrollReveal>
 
       <ScrollReveal><CTAFinalHome /></ScrollReveal>
 
-      {techFooter ? (
-        <div className="tl tl-home-foot"><TechFooter /></div>
-      ) : (
-        <Footer backgroundColor="#FAFFFF" cardBackgroundColor="#EBEDEF" />
-      )}
+      <Footer backgroundColor="#FAFFFF" cardBackgroundColor="#EBEDEF" />
     </>
   );
 }

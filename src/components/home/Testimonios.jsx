@@ -261,7 +261,7 @@ const TestimoniosCarousel = () => {
               fontFamily: "Poppins, sans-serif", fontSize: { xs: "16px", md: "18px" },
               fontWeight: 600, color: "rgba(0,0,0,0.42)", lineHeight: 1,
             }}>
-              04
+              03
             </Typography>
             <Typography component="span" sx={{
               fontFamily: "Poppins, sans-serif", fontSize: { xs: "16px", md: "18px" }, fontWeight: 500,
