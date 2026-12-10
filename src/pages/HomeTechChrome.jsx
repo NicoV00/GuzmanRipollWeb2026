@@ -412,17 +412,8 @@ export function TechFooter({ onShader = false } = {}) {
           </div>
         </div>
 
-        {/* firma con líneas de construcción: los hilos se trazan y las letras suben una a una */}
+        {/* firma: isologo y letras que suben una a una */}
         <div className="tf__sig" ref={markRef} aria-hidden="true">
-          {["h1", "h2", "h3", "v1", "v2", "v3", "v4"].map((k, i) => (
-            <motion.i
-              key={k}
-              className={`tf__guide tf__guide--${k}`}
-              initial={reduce ? false : { scaleX: k[0] === "h" ? 0 : 1, scaleY: k[0] === "v" ? 0 : 1 }}
-              animate={markIn || reduce ? { scaleX: 1, scaleY: 1 } : undefined}
-              transition={{ duration: 1.1, ease: EASE, delay: 0.05 * i }}
-            />
-          ))}
           <motion.img
             className="tf__iso"
             src="/images/GR_9_Isologo.png"

@@ -87,8 +87,7 @@
 .pe-grid4 .pe-card__info svg { color: rgba(11, 11, 15, .45); transition: transform 200ms ease-out, color 200ms ease-out; }
 @media (hover: hover) and (pointer: fine) { .pe-grid4 .pe-card:hover .pe-card__info svg { transform: translate(2px, -2px); color: #0b0b0f; } }
 .pe-also { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 48px; }
-.pe-also > span:first-child { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .02em; color: rgba(11, 11, 15, .45); margin-right: 8px; }
-.pe-also a, .pe-also > span.glass-soft { display: inline-flex; align-items: center; gap: 4px; height: 34px; padding: 0 12px; border-radius: 6px; font-size: 14px; font-weight: 600; color: #0b0b0f; text-decoration: none; }
+.pe-also > span:first-child { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .02em; color: rgba(11, 11, 15, .45); margin-right: 8px; }
 @media (max-width: 1023px) { .pe-grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 40px; } .pe-head h2 { grid-column: 1 / -1; } .pe-head p { grid-column: 1 / -1; margin-top: 16px; } }
 @media (max-width: 599px) { .pe-grid4 { grid-template-columns: 1fr; } .pe-content { padding-top: 56px; } .pe-grid4 .pe-card__image { aspect-ratio: 4 / 3; } }
 
@@ -134,14 +133,14 @@
 .pe-frame .pe-frame__cta.glass-btn { --glass-rgb: 18, 22, 32; --tint: 0.62; color: #fff; height: 50px; padding: 0 20px; }
 
 /* Flags / pills: gris claro sólido, muy bajas, totalmente redondeadas (estilo de flags del sitio) */
-.pe-pill { display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 999px; background: #E9EBEF; color: #0b0b0f; font-size: 14px; font-weight: 500; letter-spacing: -0.01em; text-decoration: none; line-height: 1; transition: background-color 160ms ease-out; }
-@media (hover: hover) and (pointer: fine) { a.pe-pill:hover { background: #DEE1E6; } }
+
+
 .pe-also { gap: 6px; }
 /* gris de la marca (el mismo de tarjetas y fondos del sitio, neutro, sin tinte azul) y borde interno más fino */
 .pe-frame { background: #E8E9EC; padding: 12px; }
 .pe-frame__image { background: #dcdee2; }
 @media (max-width: 899px) { .pe-frame { padding: 12px; } }
-.pe-pill { border-radius: 3px; }
+
 /* teléfono: el titular del hero en dos líneas exactas (una frase por línea, a todo el ancho) */
 @media (max-width: 599px) {
   .pe-hero h1 { font-size: calc((100vw - 40px) / 12.4); white-space: nowrap; line-height: 1.06; }
@@ -152,3 +151,44 @@
   .pe-frame--flip .pe-frame__text { grid-column: 1 / 6; }
   .pe-frame:not(.pe-frame--flip) .pe-frame__text { grid-column: 8 / 13; }
 }
+@media (max-width: 599px) { .pe-also > span:first-child { flex-basis: 100%; margin: 0 0 4px; } }
+
+/* Hero: titular a la escala de la frase grande de Clínica/home (antes hasta 86px), más compacto.
+   1.08 de interlineado para que los descendentes de Poppins (p, g) no toquen la línea de abajo. */
+@media (min-width: 600px) {
+  .pe-hero h1 { font-size: clamp(36px, 3.9vw, 72px); line-height: 1.08; letter-spacing: -0.04em; margin-bottom: 24px; }
+}
+
+/* Botón "Ver procedimiento": más chico y plano. Sin el brillo radial abajo al centro ni la sombra
+   proyectada, que lo hacían ver abombado ("panza") en el medio. */
+.pe-frame .pe-frame__cta.glass-btn {
+  height: 40px; padding: 0 14px 0 16px; gap: 6px; font-size: 14px; font-weight: 500; border-radius: 6px;
+  background: rgba(18, 22, 32, 0.62);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.pe-frame .pe-frame__cta.glass-btn svg { width: 14px; height: 14px; }
+@media (hover: hover) and (pointer: fine) {
+  .pe-frame .pe-frame__cta.glass-btn:hover { background: rgba(18, 22, 32, 0.74); }
+}
+
+/* Cirugía mamaria = especialidad principal: frame más alto, sello y lista de todas las cirugías mamarias */
+.pe-frame--featured .pe-frame__image { aspect-ratio: 16 / 10; }
+.pe-frame__badge {
+  display: inline-flex; align-items: center; height: 26px; margin-top: 16px; padding: 0 11px;
+  border-radius: 999px; background: #0b0b0f; color: #fff;
+  font-size: 12px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase;
+}
+.pe-frame--featured h3 { margin-top: 14px; font-size: clamp(36px, 3.6vw, 64px); }
+.pe-frame__list { list-style: none; margin: 0 0 28px; padding: 0; border-top: 1px solid rgba(11, 11, 15, .12); }
+.pe-frame__list li { border-bottom: 1px solid rgba(11, 11, 15, .12); }
+.pe-frame__list a {
+  display: flex; align-items: center; justify-content: space-between; min-height: 44px;
+  font-size: 16px; font-weight: 600; letter-spacing: -.01em; color: #0b0b0f; text-decoration: none;
+  transition: opacity 200ms ease-out;
+}
+.pe-frame__list a svg { color: rgba(11, 11, 15, .45); transition: transform 200ms ease-out; }
+@media (hover: hover) and (pointer: fine) {
+  .pe-frame__list a:hover { opacity: .6; }
+  .pe-frame__list a:hover svg { transform: translate(2px, -2px); }
+}
+@media (max-width: 899px) { .pe-frame--featured .pe-frame__image { aspect-ratio: 4 / 3; } }

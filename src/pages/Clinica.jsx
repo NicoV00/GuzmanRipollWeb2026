@@ -14,6 +14,7 @@ import Footer from "../components/UI/Footer"
 import About from "../components/clinica/about"
 import Conexion from "../components/clinica/conexion"
 import { PurposeSection } from "../components/clinica/PurposeSection"
+import ScrollEdge from "../components/UI/ScrollEdge";
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -152,7 +153,8 @@ export default function Clinica({ id }) {
               // teléfono: más grande y con más peso para que la frase tenga presencia
               fontSize: { xs: "clamp(29px, 8.2vw, 36px)", sm: "36px", md: "clamp(36px, 3.9vw, 72px)" },
               fontWeight: 500,
-              lineHeight: { xs: 1.04, md: 1.0 },
+              // a 1.0 la "g" de "cirugía" tocaba la línea de abajo: Poppins tiene descendentes largos
+              lineHeight: { xs: 1.1, md: 1.1 },
               color: "#111",
               mb: { xs: "40px", md: "40px" },
               letterSpacing: "-0.04em",
@@ -253,11 +255,19 @@ export default function Clinica({ id }) {
           },
         }}>
           {/* 01 NUESTRO PROPÓSITO */}
-          <Box data-clinic-frame sx={{ gridColumn: "1 / -1", position: "relative", minHeight: { xs: "110svh", md: "135svh" }, overflow: "hidden", isolation: "isolate", bgcolor: "#111", px: { xs: "20px", md: "70px" }, display: "grid", alignItems: "start", pt: { xs: "64px", md: "100px" } }}>
-            <Box component="img" data-clinic-photo src="/images/grande.webp" alt="" aria-hidden="true" sx={{ position: "absolute", inset: "-10% 0", width: "100%", height: "120%", objectFit: "cover", filter: "grayscale(1) brightness(.55)", zIndex: -2 }} />
-            <Box aria-hidden="true" sx={{ position: "absolute", inset: 0, zIndex: -1, pointerEvents: "none", background: "linear-gradient(180deg, rgba(0,0,0,.68), rgba(0,0,0,.18) 75%)" }} />
-            <Box aria-hidden="true" sx={{ ...imageGrainSx, zIndex: -1, opacity: 0.45 }} />
+          <Box data-clinic-frame sx={{ gridColumn: "1 / -1", position: "relative", minHeight: { xs: "100svh", md: "100svh" }, pb: { xs: "96px", md: "140px" }, clipPath: "inset(-3px 0 -3px 0)" /* recorta como overflow hidden, pero deja 3px arriba y abajo para los bordes (ScrollEdge) */, isolation: "isolate", bgcolor: "#111", px: { xs: "20px", md: "70px" }, display: "grid", alignItems: "start", pt: { xs: "64px", md: "100px" } }}>
+            {/* fondo recortado al bloque: la foto sobresale por el parallax y, si llegaba al borde de
+                arriba, su filo antialiaseado se mezclaba con el del ScrollEdge y dejaba una fila gris */}
+            <Box aria-hidden="true" sx={{ position: "absolute", inset: 0, overflow: "hidden", zIndex: -1, pointerEvents: "none" }}>
+              <Box component="img" data-clinic-photo src="/images/grande.webp" alt="" sx={{ position: "absolute", inset: "-10% 0", width: "100%", height: "120%", objectFit: "cover", filter: "grayscale(1) brightness(.55)" }} />
+              <Box sx={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(0,0,0,.68), rgba(0,0,0,.18) 75%)" }} />
+              <Box sx={{ ...imageGrainSx, opacity: 0.45 }} />
+            </Box>
+            {/* mismo borde con rampa que el bloque de contacto de la home: se invierte al scrollear */}
+            <ScrollEdge edge="top" mode="invert" color="#FAFFFF" height={{ base: 10, md: "clamp(12px, 0.95vw, 18px)" }} x1={130} ramp={85} k={14} />
             <PurposeSection dark />
+            {/* abajo: arranca con la rampa y termina recto (como el final del hero de la home) */}
+            <ScrollEdge edge="bottom" mode="flatten" color="#FAFFFF" height={{ base: 10, md: "clamp(12px, 0.95vw, 18px)" }} x1={130} ramp={85} k={14} />
           </Box>
 
           {/* 02 LIDERAZGO — Dr. Guzmán Ripoll (imagen del cirujano) */}

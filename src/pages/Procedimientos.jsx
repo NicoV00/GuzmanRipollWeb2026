@@ -7,35 +7,43 @@ import { procedimientoPath, procedimientosData } from "../data/procedimientos";
 import GrainFlowBackground from "../components/UI/GrainFlowBackground";
 import Footer from "../components/UI/Footer";
 import "./ProcedimientosEditorial.css";
-import "../components/UI/GlassButton.css";
+import ProcFrame from "../components/procedimientos/ProcFrame";
 import CTACard from "../components/procedimientos/CTACard";
 
-/* Los cuatro procedimientos, mismo tamaño y descripciones de largo parejo */
+/* Cirugía mamaria es la especialidad principal: va primero, en un frame destacado que reúne
+   todas las cirugías mamarias. Después, los otros dos caminos. */
+const FEATURED = {
+  id: "01", tag: "Cirugía mamaria", title: "Cirugía mamaria", image: "/images/bias.webp",
+  description: "Forma, posición y proporción de las mamas, planificadas según tu anatomía.",
+};
+const MAMARIAS = [
+  ["01a", "Aumento mamario"],
+  ["01b", "Mastopexia"],
+  ["01c", "Reducción mamaria"],
+  ["01d", "Reconstrucción mamaria"],
+  ["01e", "Ginecomastia"],
+];
 const PROCS = [
-  { id: "01", tag: "Cirugía mamaria", title: "Cirugía mamaria", image: "/images/bias.webp", description: "Forma, posición y proporción de las mamas, según tu anatomía." },
-  { id: "01a", tag: "Cirugía mamaria", title: "Aumento mamario", image: "/images/aumento.webp", description: "Volumen y proyección planificados con simulación 3D." },
-  { id: "02", tag: "Contorno corporal", title: "Lipoescultura VASER", image: "/images/lipo.webp", description: "Tecnología de ultrasonido para definir el contorno corporal." },
-  { id: "06", tag: "Sin cirugía", title: "Tratamientos no invasivos", image: "/images/indibaa.webp", description: "Cuidado de la piel y el contorno, sin pasar por quirófano." },
+  { id: "02", tag: "Contorno corporal", title: "Lipoescultura VASER", image: "/images/lipo.webp", description: "Tecnología de ultrasonido para definir el contorno corporal.",
+    facts: [["Tipo", "Ambulatoria"], ["Duración", "2–3 h"], ["Reposo", "7–10 días"]] },
+  { id: "06", tag: "Sin cirugía", title: "Tratamientos no invasivos", image: "/images/indibaa.webp", objectPosition: "center 40%", description: "Cuidado de la piel y el contorno, sin pasar por quirófano.",
+    facts: [["Lugar", "Consultorio"], ["Sesión", "30–60 min"], ["Reposo", "Mínimo"]] },
 ];
 
-/* Cada procedimiento es un frame propio: shader apagado de fondo (grano azul), imagen apaisada
-   y texto en blanco; los frames alternan imagen izquierda / derecha */
-function ProcedureFrame({ item, index }) {
-  const flip = index % 2 === 1;
+/* Cirugía mamaria primero, destacada: sello y la lista de todas las cirugías mamarias
+   (en lugar de los datos). Después, los otros caminos, alternando el lado de la imagen. */
+function FeaturedFrame({ item }) {
   return (
-    <section className={`pe-frame${flip ? " pe-frame--flip" : ""}`}>
-      <Link className="pe-frame__image" to={procedimientoPath(item.id)} tabIndex={-1} aria-hidden="true">
-        <img src={item.image} alt="" loading="lazy" decoding="async" />
-      </Link>
-      <div className="pe-frame__text">
-        <div className="pe-frame__meta"><span>/{String(index + 1).padStart(2, "0")}</span><span>{item.tag}</span></div>
-        <h3>{item.title}</h3>
-        <p>{item.description}</p>
-        <Link className="pe-frame__cta glass-btn" to={procedimientoPath(item.id)}>
-          Ver procedimiento <ArrowUpRight size={16} aria-hidden="true" />
-        </Link>
-      </div>
-    </section>
+    <ProcFrame item={item} index={1} featured cta="Ver cirugía mamaria">
+      <span className="pe-frame__badge">Especialidad principal</span>
+      <ul className="pe-frame__list">
+        {MAMARIAS.filter(([id]) => procedimientosData[id]).map(([id, title]) => (
+          <li key={id}>
+            <Link to={procedimientoPath(id)}>{title}<ArrowUpRight size={14} aria-hidden="true" /></Link>
+          </li>
+        ))}
+      </ul>
+    </ProcFrame>
   );
 }
 
@@ -58,15 +66,11 @@ export default function Procedimientos() {
       <div id="explorar" className="pe-wrap pe-content">
         <div className="pe-head">
           <h2>Procedimientos</h2>
-          <p>Cuatro caminos, un mismo criterio: planificar con precisión y acompañarte en cada etapa.</p>
+          <p>La cirugía mamaria es nuestra especialidad. Contorno corporal y tratamientos sin cirugía, con el mismo criterio: planificar con precisión y acompañarte en cada etapa.</p>
         </div>
-        <div className="pe-frames">{PROCS.map((item, i) => <ProcedureFrame key={item.id} item={item} index={i} />)}</div>
-        <div className="pe-also">
-          <span>También abordamos</span>
-          {[["01b", "Mastopexia"], ["01c", "Reducción mamaria"], ["01d", "Reconstrucción mamaria"]].map(([id, title]) =>
-            procedimientosData[id]
-              ? <Link key={id} className="pe-pill" to={procedimientoPath(id)}>{title}</Link>
-              : <span key={id} className="pe-pill">{title}</span>)}
+        <div className="pe-frames">
+          <FeaturedFrame item={FEATURED} />
+          {PROCS.map((item, i) => <ProcFrame key={item.id} item={item} index={i + 2} flip={i % 2 === 0} />)}
         </div>
       </div>
 

@@ -24,11 +24,12 @@ export const phoneBtn = {
 
 export const phoneBtnPrimary = {
   ...phoneBtn,
+  // azul noche de la pantalla de carga (#030a19): todos los botones azules del sitio usan este
   color: "#fff",
-  backgroundImage: "linear-gradient(180deg, #3275ff 0%, #285df5 100%)",
+  backgroundColor: "#030a19",
   boxShadow:
-    "0 1px 1px rgba(20, 31, 87, 0.2), 0 2px 4px -2px rgba(20, 31, 87, 0.4), 0 1px 5px -2px rgba(20, 31, 87, 0.4), 0 0 0 1px #2b64f8, inset 0 1px 0.5px rgba(255, 255, 255, 0.13)",
-  "&:hover": { filter: "brightness(1.05)" },
+    "0 1px 1px rgba(3, 10, 25, 0.2), 0 2px 4px -2px rgba(3, 10, 25, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.10), inset 0 0 0 1px rgba(255, 255, 255, 0.08)",
+  "&:hover": { backgroundColor: "#0a1730" },
 };
 
 export const phoneBtnSecondary = {
@@ -64,7 +65,7 @@ export const phoneBtnPrimaryLight = {
 export const btnSecondaryNavy = {
   ...phoneBtn,
   color: "#fff",
-  backgroundColor: "#0b1633",
+  backgroundColor: "#030a19",
   boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.10), inset 0 0 0 1px rgba(255, 255, 255, 0.16), 0 1px 2px rgba(0, 0, 0, 0.25)",
-  "&:hover": { backgroundColor: "#111f45" },
+  "&:hover": { backgroundColor: "#0a1730" },
 };

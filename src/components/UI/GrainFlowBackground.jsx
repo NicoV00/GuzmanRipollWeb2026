@@ -116,6 +116,7 @@ uniform vec2 u_repV;     // repulsión: hacia dónde se mueve el cursor (uv, sua
 uniform vec4 u_rep2;     // repulsión: hueco · presencia del cursor (0..1) · borde de arena · grano de la repulsión
 uniform float u_scrollOn;  // 1: el apagado también sigue al scroll (cambio de luz al salir del hero)
 uniform float u_scrollDim; // 0 arriba de todo · 1 ya pasado el hero
+uniform float u_px;      // px de dispositivo por px CSS (teléfono a 2x): trama y ruido se miden en px CSS
 uniform float u_dimLevel;  // intensidad a la que baja cuando está apagado por scroll (= la de la sección de abajo)
 
 // Rampa medida pixel a pixel de la referencia y girada de verde agua a nuestro azul:
@@ -182,7 +183,7 @@ void main() {
   float ty = texture2D(u_trail, uv + vec2(0.0, px.y)).r - texture2D(u_trail, uv - vec2(0.0, px.y)).r;
   // La estela se compara contra ruido: con valor alto cubre todo; al apagarse quedan islas que se parten
   // se disuelve en grano: el umbral es mayormente ruido por pixel
-  float nz = fbm2(gl_FragCoord.xy / 60.0 + vec2(t * 0.12, -t * 0.08)) * 0.4 + hash(gl_FragCoord.xy + 17.0) * 0.6;
+  float nz = fbm2(gl_FragCoord.xy / (60.0 * u_px) + vec2(t * 0.12, -t * 0.08)) * 0.4 + hash(gl_FragCoord.xy + 17.0) * 0.6;
   // multiplicativo: sin estela no hay efecto (antes el ruido solo podía prender manchas fijas)
   // humo suave: semitransparente, sin bordes duros; el ruido solo lo motea un poco
   float smoke = smoothstep(0.0, 0.4, tr * (0.75 + 0.5 * (1.0 - nz)));   // humo suave, semitransparente
@@ -249,7 +250,7 @@ void main() {
 
   // Trama de la tela (como la referencia): grilla de celdas de 6px con líneas oscuras finas,
   // que se dobla con los pliegues. Se ve en medios tonos y luces; el humo la borra.
-  vec2 fc = fcv;
+  vec2 fc = fcv / u_px;
   // La estela también ondula la trama (los hilos se corren por donde pasó el cursor)
   vec2 bend = vec2((w2.x - 0.5) * 22.0 + (w1.y - 0.5) * 8.0, (w2.y - 0.5) * 14.0);
   // Medida sobre la referencia (FFT + autocorrelación): red de nudos de 8px x 5px girada ~7°.
@@ -424,7 +425,7 @@ export default function GrainFlowBackground({ poster, className = "", style = {}
       res: U(prog, "u_res"), debug: U(prog, "u_debug"), time: U(prog, "u_time"), seed: U(prog, "u_grainSeed"), trail: U(prog, "u_trail"),
       tPrev: U(trailProg, "u_prev"), tRes: U(trailProg, "u_res"), tA: U(trailProg, "u_a"), tB: U(trailProg, "u_b"),
       logo: U(prog, "u_logo"), logoOn: U(prog, "u_logoOn"), logoBox: U(prog, "u_logoBox"), logoAmt: U(prog, "u_logoAmt"), gray: U(prog, "u_gray"), lp: U(prog, "u_lp"), shape: U(prog, "u_shape"), rep: U(prog, "u_rep"), rep2: U(prog, "u_rep2"), repV: U(prog, "u_repV"),
-      scrollOn: U(prog, "u_scrollOn"), scrollDim: U(prog, "u_scrollDim"), dimLevel: U(prog, "u_dimLevel"),
+      scrollOn: U(prog, "u_scrollOn"), px: U(prog, "u_px"), scrollDim: U(prog, "u_scrollDim"), dimLevel: U(prog, "u_dimLevel"),
       tAspect: U(trailProg, "u_aspect"), tRadius: U(trailProg, "u_radius"), tForce: U(trailProg, "u_force"), tTime: U(trailProg, "u_time"),
     };
 
@@ -457,9 +458,18 @@ export default function GrainFlowBackground({ poster, className = "", style = {}
     let running = false;
     let targets = [];
 
+    let pxScale = 1;
     const resize = () => {
       // canvas chicos (íconos): se dibujan a la densidad real de la pantalla para que el grano tenga definición
-      const dpr = canvas.clientWidth < 240 ? Math.min(window.devicePixelRatio || 1, 3) * 2 : 1;
+      // teléfono: a 1x el shader se estiraba ~3x y se veía borroso; 1.5x lo define sin trabar la GPU
+      // (2x eran 4 veces los píxeles y el teléfono perdía frames). Tope de ~1.1 MP por canvas.
+      const phone = window.matchMedia("(max-width:899.95px)").matches;
+      let dpr = canvas.clientWidth < 240 ? Math.min(window.devicePixelRatio || 1, 3) * 2 : phone ? Math.min(window.devicePixelRatio || 1, 1.5) : 1;
+      if (phone && canvas.clientWidth >= 240) {
+        const area = canvas.clientWidth * canvas.clientHeight * dpr * dpr;
+        if (area > 1.1e6) dpr = Math.max(1, dpr * Math.sqrt(1.1e6 / area));
+      }
+      pxScale = canvas.clientWidth < 240 ? 1 : dpr;
       const w = Math.min(Math.round(canvas.clientWidth * dpr), 1920);
       const h = Math.round(canvas.clientHeight * (w / Math.max(canvas.clientWidth, 1)));
       // targets vacío también: en StrictMode el segundo montaje encuentra el canvas ya dimensionado
@@ -467,7 +477,7 @@ export default function GrainFlowBackground({ poster, className = "", style = {}
         canvas.width = w;
         canvas.height = h;
         targets.forEach((t) => { gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fb); });
-        const tw = Math.max(1, Math.round(w / 2)), th = Math.max(1, Math.round(h / 2));   // estela a media resolución: se difumina menos por paso
+        const tw = Math.max(1, Math.round(w / (2 * pxScale))), th = Math.max(1, Math.round(h / (2 * pxScale)));   // la estela es humo: no necesita la densidad extra   // estela a media resolución: se difumina menos por paso
         targets = [makeTarget(gl, tw, th), makeTarget(gl, tw, th)];
       }
     };
@@ -482,10 +492,12 @@ export default function GrainFlowBackground({ poster, className = "", style = {}
       if (!cur.has) { last.x = cur.x; last.y = cur.y; cur.has = true; }
     };
     window.addEventListener("pointermove", onMove, { passive: true });
+    // teléfono: las secciones apagadas casi no se veían; más luz (la velocidad queda igual: más rápida a 30 fps se ve a saltos)
+    const phoneBoost = window.matchMedia("(max-width:599.95px)").matches;
     const speed = reduced ? 0.35 : 1;
     const rep = { x: 0.5, y: 0.5, p: 0 };   // cursor suavizado para la repulsión del logo
 
-    let lastT = 6.0 + timeOffset + ((performance.now() - CLOCK0) / 1000) * (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0.35 : 1);
+    let lastT = 6.0 + timeOffset + ((performance.now() - CLOCK0) / 1000) * speed;
     let prevT = lastT;
     let vel = 0; // velocidad del gesto en altos de pantalla por segundo, suavizada
     const draw = (t) => {
@@ -538,7 +550,8 @@ export default function GrainFlowBackground({ poster, className = "", style = {}
       gl.uniform1f(u.fadeLen, host ? fadeLen * k : 0);
       gl.uniform1f(u.time, t);
       gl.uniform1f(u.debug, debugTrail ? 1 : 0);
-      gl.uniform1f(u.level, LV.level ?? level);
+      gl.uniform1f(u.px, pxScale);
+      gl.uniform1f(u.level, (LV.level ?? level) * (phoneBoost && muted ? 1.45 : 1));
       gl.uniform1f(u.grainAmount, grainAmount);
       gl.uniform1f(u.cover, coverHero ? 1 : 0);
       gl.uniform1f(u.lightSpread, lightSpread);
@@ -587,7 +600,7 @@ export default function GrainFlowBackground({ poster, className = "", style = {}
       }
       gl.uniform1f(u.scrollOn, dimOnScroll ? 1 : 0);
       gl.uniform1f(u.scrollDim, sd);
-      gl.uniform1f(u.dimLevel, dimLevel);
+      gl.uniform1f(u.dimLevel, dimLevel * (phoneBoost ? 1.4 : 1));
       gl.uniform1f(u.seed, 0.0); // grano fijo: no vibra; cambia de color solo cuando la luz se mueve encima (arena)
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };

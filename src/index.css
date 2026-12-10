@@ -330,3 +330,32 @@ body {
   backface-visibility: hidden;
 }
 .ba-track::-webkit-scrollbar { display: none; }
+
+/* Escala tipográfica única (misma que src/styles/typeScale.js) */
+:root {
+  --t-display: clamp(34px, 9vw, 48px);
+  --t-title: clamp(34px, 9.4vw, 42px);
+}
+@media (min-width: 900px) {
+  :root { --t-display: clamp(40px, 5.2vw, 86px); --t-title: clamp(44px, 3.6vw, 60px); }
+}
+
+/* Etiqueta única del sitio (procedimientos, resultados, datos de un caso): gris, fina, radio mínimo. */
+.gr-tag {
+  display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 3px;
+  background: #E9EBEF; color: #0b0b0f; font-family: Poppins, sans-serif; font-size: 13px; font-weight: 500;
+  letter-spacing: -0.005em; line-height: 1; white-space: nowrap; text-decoration: none;
+  transition: background-color 160ms ease-out;
+}
+@media (hover: hover) and (pointer: fine) { a.gr-tag:hover { background: #DEE1E6; } }
+.gr-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+/* Enlace con flecha: subrayado fino y flecha propia que se corre apenas en hover. */
+.gr-arrow-link {
+  display: inline-flex; align-items: center; gap: 8px; padding-bottom: 3px;
+  font-family: Poppins, sans-serif; font-size: 13px; font-weight: 500; color: #0b0b0f; text-decoration: none;
+  border-bottom: 1px solid rgba(11, 11, 15, 0.9);
+}
+.gr-arrow-link svg { width: 9px; height: 9px; flex: none; transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1); }
+@media (hover: hover) and (pointer: fine) { .gr-arrow-link:hover svg { transform: translate(2px, -2px); } }
+@media (prefers-reduced-motion: reduce) { .gr-arrow-link svg { transition: none; } }

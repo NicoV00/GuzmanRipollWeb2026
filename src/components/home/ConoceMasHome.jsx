@@ -66,7 +66,8 @@ export default function ConoceMasHome({ sharedBackground = false }) {
   /* Párrafo grande (estructura de propagande: fila de etiquetas arriba y la frase a todo el ancho).
      Mezcla al cirujano con la clínica: especialidad, lugar y cómo se trabaja. */
   const statement =
-    "Rehumanizamos la cirugía mamaria: en Punta del Este, el Dr. Guzmán Ripoll une criterio médico, simulación 3D y tecnología para acompañarte de la primera consulta al alta.";
+    // Los dos pilares del manual de marca ("Conexión humana, innovación tecnológica"), con el Dr. como sujeto
+    "En Punta del Este, el Dr. Guzmán Ripoll se dedica a la cirugía mamaria con la precisión de la tecnología y la cercanía de un equipo que te acompaña de la primera consulta al alta.";
 
   // Reveal por líneas (mismo efecto de máscara que el hero/contacto):
   // cada línea entra desde abajo dentro de su propia línea, al scrollear.
@@ -77,6 +78,9 @@ export default function ConoceMasHome({ sharedBackground = false }) {
     let splits = [];
     let tweens = [];
     let cancelled = false;
+    // párrafos que ya entraron: se les quita el corte en líneas para que el texto vuelva a
+    // fluir solo (si no, al cambiar el ancho las líneas fijas se parten y queda todo cortado)
+    const done = new WeakSet();
 
     const run = () => {
       if (cancelled) return;
@@ -84,6 +88,7 @@ export default function ConoceMasHome({ sharedBackground = false }) {
       root.querySelectorAll("[data-line-reveal]").forEach((el) => {
         // Ignora la copia oculta del layout (desktop vs mobile)
         if (el.offsetParent === null) return;
+        if (done.has(el)) return;
 
         // text-indent del párrafo grande: al partir en líneas-bloque lo
         // heredarían todas; se preserva solo en la primera.
@@ -122,6 +127,11 @@ export default function ConoceMasHome({ sharedBackground = false }) {
               start: "top 88%",
               toggleActions: "play none none none",
             },
+            onComplete: () => {
+              done.add(el);
+              split.revert();
+              el.style.textIndent = "";
+            },
           })
         );
       });
@@ -150,6 +160,29 @@ export default function ConoceMasHome({ sharedBackground = false }) {
       ScrollTrigger.refresh();
     };
 
+    // deshace los cortes y animaciones pendientes (al desmontar o al cambiar el ancho)
+    const reset = () => {
+      tweens.forEach((tw) => {
+        tw.scrollTrigger?.kill();
+        tw.kill();
+      });
+      splits.forEach((s) => s.revert());
+      root.querySelectorAll("[data-line-reveal]").forEach((el) => { el.style.textIndent = ""; });
+      tweens = [];
+      splits = [];
+    };
+
+    // si cambia el ancho antes de que un párrafo entre, se vuelve a partir con el ancho nuevo
+    let lastW = window.innerWidth;
+    let resizeTimer;
+    const onResize = () => {
+      if (window.innerWidth === lastW) return;
+      lastW = window.innerWidth;
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => { reset(); run(); }, 200);
+    };
+    window.addEventListener("resize", onResize);
+
     // Espera a que carguen las fuentes para que el corte de líneas sea el real
     const timer = setTimeout(() => {
       if (document.fonts?.ready) document.fonts.ready.then(run);
@@ -159,18 +192,17 @@ export default function ConoceMasHome({ sharedBackground = false }) {
     return () => {
       cancelled = true;
       clearTimeout(timer);
-      tweens.forEach((tw) => {
-        tw.scrollTrigger?.kill();
-        tw.kill();
-      });
-      splits.forEach((s) => s.revert());
+      clearTimeout(resizeTimer);
+      window.removeEventListener("resize", onResize);
+      reset();
     };
   }, []);
 
   const WHITE = "#F5F7FB";
   const label = {
     fontFamily: "Poppins, sans-serif",
-    fontSize: { xs: "16px", md: "20px" },
+    // mismo tamaño que los rótulos del hero: 18px en teléfono, 16px tablet, 20px desde 900px
+    fontSize: { xs: "18px", sm: "16px", md: "20px" },
     fontWeight: 600,
     letterSpacing: "0.01em",
     textTransform: "uppercase",

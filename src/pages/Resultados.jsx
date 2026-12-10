@@ -1,5 +1,6 @@
 import React from "react";
 import { ResultsCarousel } from "../components/resultados/results-carousel";
+import CasosInstagram from "../components/resultados/CasosInstagram";
 import useSEO from "../hooks/useSEO";
 import { PAGE_SEO } from "../seo/seo";
 
@@ -16,6 +17,7 @@ export default function Resultados() {
     }}>
       {/* NavBar ya está incluido en App.js, no lo duplicamos aquí */}
       <main style={{ paddingTop: '80px' }}>
+        <CasosInstagram />
         <ResultsCarousel />
       </main>
     </div>

@@ -5,8 +5,7 @@ import ResultadosTabs from "../components/home/ResultadosTabs";
 import Testimonios from "../components/home/Testimonios";
 import Especialistas from "../components/home/Especialistas";
 import Faq from "../components/home/faq";
-import CTAFinalHome from "../components/home/CTAFinalHome";
-import Footer from "../components/UI/Footer";
+import CTAFooterHome from "../components/home/CTAFooterHome";
 import ScrollReveal from "../components/UI/ScrollReveal";
 
 /* Secciones de la home que no se ven al cargar. Van en su propio chunk y se montan después
@@ -30,9 +29,9 @@ export default function HomeBelowFold({ techFooter }) {
 
       <ScrollReveal><Faq number="05" /></ScrollReveal>
 
-      <ScrollReveal><CTAFinalHome /></ScrollReveal>
-
-      <Footer backgroundColor="#FAFFFF" cardBackgroundColor="#EBEDEF" />
+      {/* CTA + footer en un solo bloque oscuro con borde que se invierte al scrollear.
+          Para volver al CTA en card + footer aparte: CTAFinalHome + Footer (ver git). */}
+      <CTAFooterHome />
     </>
   );
 }

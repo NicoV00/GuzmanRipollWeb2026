@@ -24,6 +24,14 @@ const EASE = [0.23, 1, 0.32, 1];
 const TAB_LABELS = ["Confianza", "Simulación", "Tecnología", "Recuperación"];
 const AUTOPLAY_MS = 8000;
 
+// Textos de la fila de abajo: frase clave + dos frases de apoyo (el texto largo queda en `cards`)
+const SHORT = [
+  { lead: "Seguridad primero", text: "Protocolos internacionales y un equipo con trayectoria en cada procedimiento. Cada etapa se planifica y se controla, de la primera consulta al alta." },
+  { lead: "Mirá tu resultado antes", text: "Con Crisalix 3D ves una simulación de tu cuerpo antes de decidir. Comparás volúmenes y formas en la consulta y elegís con información." },
+  { lead: "Equipos de vanguardia", text: "DuoGlide, INDIBA y Morpheus8 complementan la cirugía: reafirman la piel, acompañan la recuperación y ayudan a lograr resultados naturales." },
+  { lead: "Acompañamiento real", text: "Seguimiento cercano del preoperatorio al alta, siempre a un mensaje. El equipo responde tus dudas en el día a día y te acompaña en cada control." },
+];
+
 const rise = {
   hidden: { opacity: 0, y: 8, filter: "blur(6px)" },
   shown: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.6, ease: EASE } },
@@ -34,22 +42,26 @@ const stagger = { hidden: {}, shown: { transition: { staggerChildren: 0.08 } } }
    la ilustración ocupa el panel entero y textos cortos vía `infos`). La clásica no cambia. */
 const TECH = { bg: "#141416", panel: "#1d1d21", second: "#6F93F7" };
 
-export default function ResultadosTabs({ variant = "classic", infos } = {}) {
+export default function ResultadosTabs({ variant = "classic", infos: infosProp } = {}) {
   const tech = variant === "tech";
+  const infos = infosProp ?? SHORT;
   const [active, setActive] = useState(0);
   const [dekaOpen, setDekaOpen] = useState(false);
   const [mark, setMark] = useState({ left: 0, width: 0, ready: false });
-  const [userPicked, setUserPicked] = useState(false);
+  const [hold, setHold] = useState(false); // el cursor sobre el panel o la fila pausa el avance
   const rootRef = useRef(null);
   const listRef = useRef(null);
   const tabRefs = useRef([]);
   const inView = useInView(rootRef, { margin: "-20% 0px" });
   const reduce = useReducedMotion();
 
+  // Elegir reinicia el anillo de esa columna; el avance sigue desde ahí
+  const [lap, setLap] = useState(0);
   const select = useCallback((i) => {
-    setUserPicked(true); // si el usuario elige, el autoplay deja de pelear con él
     setActive(i);
+    setLap((l) => l + 1);
   }, []);
+  const next = useCallback(() => setActive((a) => (a + 1) % cards.length), []);
 
   // La marca desliza bajo la pestaña activa (se mide: los anchos dependen de la fuente)
   const measure = useCallback(() => {
@@ -64,12 +76,9 @@ export default function ResultadosTabs({ variant = "classic", infos } = {}) {
     return () => window.removeEventListener("resize", measure);
   }, [measure]);
 
-  // Autoplay suave: solo en pantalla, sin reduced motion y hasta que el usuario elija
-  useEffect(() => {
-    if (!inView || reduce || userPicked) return undefined;
-    const id = setInterval(() => setActive((a) => (a + 1) % cards.length), AUTOPLAY_MS);
-    return () => clearInterval(id);
-  }, [inView, reduce, userPicked]);
+  // Autoplay: lo marca el anillo de la columna activa (al completarse pasa a la siguiente).
+  // Se pausa fuera de pantalla y con el cursor encima; con reduced motion no avanza solo.
+  const paused = !inView || hold;
 
   // Lightbox del video de Recuperación
   useEffect(() => {
@@ -235,6 +244,8 @@ export default function ResultadosTabs({ variant = "classic", infos } = {}) {
           variants={rise}
           id="res-panel"
           role="tabpanel"
+          onMouseEnter={() => setHold(true)}
+          onMouseLeave={() => setHold(false)}
           aria-labelledby={`res-tab-${active}`}
           sx={{
             position: "relative",
@@ -290,23 +301,39 @@ export default function ResultadosTabs({ variant = "classic", infos } = {}) {
 
           {/* Escritorio: las cuatro; la activa se ilumina y cualquiera se puede tocar */}
           <Box
+            onMouseEnter={() => setHold(true)}
+            onMouseLeave={() => setHold(false)}
             sx={{
               display: { xs: "none", md: "grid" },
               gridTemplateColumns: "repeat(4, 1fr)",
-              columnGap: "56px",
+              columnGap: "48px",
               px: "32px",
               textAlign: "left",
             }}
           >
-            {cards.map((c, i) => (
-              <Box
-                key={c.title}
-                onClick={() => select(i)}
-                sx={{ cursor: "pointer", transition: "opacity 300ms ease", opacity: active === i ? 1 : 0.5, "&:hover": { opacity: 1 } }}
-              >
-                <Info card={c} tone={active === i ? "on" : "off"} info={infos?.[i]} />
-              </Box>
-            ))}
+            {cards.map((c, i) => {
+              const on = active === i;
+              return (
+                <Box
+                  key={c.title}
+                  onClick={() => select(i)}
+                  sx={{
+                    position: "relative",
+                    cursor: "pointer",
+                    // la activa se adelanta 4px: se lee "esta es la que se ve arriba" sin otro adorno
+                    transform: on ? "translateY(-4px)" : "none",
+                    opacity: on ? 1 : 0.45,
+                    transition: "transform 420ms cubic-bezier(0.23,1,0.32,1), opacity 300ms ease",
+                    "&:hover": { opacity: on ? 1 : 0.8 },
+                  }}
+                >
+                  {on && !reduce && (
+                    <Ring key={`${i}-${lap}`} paused={paused} onDone={next} />
+                  )}
+                  <Info card={c} tone={on ? "on" : "off"} info={infos?.[i]} />
+                </Box>
+              );
+            })}
           </Box>
         </Box>
           </>
@@ -372,7 +399,39 @@ export default function ResultadosTabs({ variant = "classic", infos } = {}) {
   );
 }
 
-/* Icono + frase clave en negrita + texto (patrón accessgrid) */
+/* Anillo de progreso de la columna activa (arriba a la derecha): se completa en AUTOPLAY_MS
+   y entonces pasa a la siguiente. Pausado = se congela donde está. */
+function Ring({ paused, onDone }) {
+  const C = 2 * Math.PI * 6;
+  return (
+    <Box
+      component="svg"
+      viewBox="0 0 16 16"
+      aria-hidden="true"
+      sx={{
+        position: "absolute",
+        right: 0,
+        top: "4px",
+        width: "16px",
+        height: "16px",
+        transform: "rotate(-90deg)",
+        "@keyframes resRing": { from: { strokeDashoffset: C }, to: { strokeDashoffset: 0 } },
+        "& .arc": {
+          strokeDasharray: C,
+          strokeDashoffset: C,
+          animation: `resRing ${AUTOPLAY_MS}ms linear forwards`,
+          animationPlayState: paused ? "paused" : "running",
+        },
+      }}
+    >
+      <circle cx="8" cy="8" r="6" fill="none" stroke="rgba(255,255,255,0.14)" strokeWidth="1.5" />
+      <circle className="arc" cx="8" cy="8" r="6" fill="none" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" onAnimationEnd={onDone} />
+    </Box>
+  );
+}
+
+/* Icono suelto (sin baldosa) + frase clave + una línea. Jerarquía por peso y color:
+   frase 500 en blanco, texto 400 al 56%; mismo tamaño para que se lea como una sola idea. */
 function Info({ card, tone, info }) {
   const Icon = card.Icon;
   const on = tone === "on";
@@ -382,29 +441,21 @@ function Info({ card, tone, info }) {
         role="img"
         aria-label={card.title}
         sx={{
-          /* ícono en una baldosa fina: borde de 1px, fondo apenas más claro, ícono a 20px */
-          width: "40px",
-          height: "40px",
-          display: "grid",
-          placeItems: "center",
-          mb: "18px",
-          borderRadius: "8px",
+          width: "24px",
+          height: "24px",
+          mb: "22px",
           color: on ? WHITE : MUTED,
-          backgroundColor: on ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.025)",
-          boxShadow: on
-            ? "inset 0 0 0 1px rgba(255,255,255,0.14), inset 0 1px 0 rgba(255,255,255,0.08)"
-            : "inset 0 0 0 1px rgba(255,255,255,0.08)",
-          transition: "color 300ms ease, background-color 300ms ease, box-shadow 300ms ease",
-          "& svg": { width: "20px", height: "20px", display: "block" },
+          transition: "color 300ms ease",
+          "& svg": { width: "24px", height: "24px", display: "block", strokeWidth: 1.2 },
         }}
       >
         <Icon />
       </Box>
       <Box
         component="p"
-        sx={{ m: 0, fontFamily: "Poppins", fontSize: "0.92rem", lineHeight: 1.55, fontWeight: 400, color: "rgba(245,247,251,0.62)" }}
+        sx={{ m: 0, maxWidth: { xs: "none", md: "30ch" }, fontFamily: "Poppins", fontSize: "15px", lineHeight: 1.7, fontWeight: 400, letterSpacing: "-0.005em", color: "rgba(245,247,251,0.56)", textWrap: "pretty" }}
       >
-        <Box component="strong" sx={{ fontWeight: 600, color: WHITE }}>
+        <Box component="strong" sx={{ fontWeight: 500, color: WHITE }}>
           {info?.lead ?? card.subtitle}.
         </Box>{" "}
         {info?.text ?? card.text}

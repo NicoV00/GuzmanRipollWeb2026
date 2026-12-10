@@ -141,20 +141,20 @@ export default function HowWeEvaluate({
           cursor: "pointer",
           WebkitTapHighlightColor: "transparent",
           "& .hwe-seg": {
-            backgroundColor: open ? "rgba(0,0,0,0.075)" : "rgba(0,0,0,0.045)",
+            backgroundColor: open ? "#e4e4e8" : "#eeeef0",
             transition: "background-color .25s cubic-bezier(.22,1,.36,1), transform .25s cubic-bezier(.22,1,.36,1)",
           },
-          "&:hover .hwe-seg": { backgroundColor: "rgba(0,0,0,0.075)" },
+          "&:hover .hwe-seg": { backgroundColor: "#e4e4e8" },
           "&:active .hwe-seg": { transform: "scale(0.975)" },
-          "&:focus-visible": { outline: "2px solid #0081C7", outlineOffset: "3px", borderRadius: "100px" },
+          "&:focus-visible": { outline: "2px solid #0081C7", outlineOffset: "3px", borderRadius: "6px" },
         }}
       >
         <Box
           className="hwe-seg"
           sx={{
-            width: { xs: 40, md: 46 },
-            height: { xs: 40, md: 46 },
-            borderRadius: "100px",
+            width: 40,
+            height: 40,
+            borderRadius: "6px",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -165,7 +165,7 @@ export default function HowWeEvaluate({
             component="svg"
             viewBox="0 0 24 24"
             aria-hidden
-            sx={{ width: 22, height: 22 }}
+            sx={{ width: 20, height: 20 }}
             fill="none"
             stroke="rgba(0,0,0,0.5)"
             strokeWidth="1.6"
@@ -182,15 +182,15 @@ export default function HowWeEvaluate({
         <Box
           className="hwe-seg"
           sx={{
-            height: { xs: 40, md: 46 },
+            height: 40,
             display: "flex",
             alignItems: "center",
-            px: { xs: "14px", md: "20px" },
-            borderRadius: "100px",
+            px: "16px",
+            borderRadius: "6px",
             fontFamily: "Poppins, sans-serif",
-            fontSize: { xs: "13.5px", md: "15px" },
-            fontWeight: 400,
-            color: "rgba(0,0,0,0.55)",
+            fontSize: "14px",
+            fontWeight: 500,
+            color: "#26262b",
             whiteSpace: "nowrap",
             letterSpacing: "-0.01em",
           }}

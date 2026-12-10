@@ -5,6 +5,9 @@ import { procedimientosData, procedimientoPath } from "../data/procedimientos.js
 import { faqItems } from "../data/faq.js"
 import { preguntasAprobadas, PREGUNTAS_PUBLICADA } from "../data/preguntas.js"
 
+// FAQ por cirugía: apagado hasta validar los textos con el Dr. (la página tampoco lo muestra)
+const FAQ_POR_CIRUGIA = false
+
 export const SITE_URL = "https://www.guzmanripoll.com"
 export const DOCTOR_NAME = "Dr. Guzmán Ripoll"
 export const DEFAULT_OG_IMAGE = "/images/foto-perfil-guzman.webp"
@@ -185,7 +188,7 @@ export function procedimientoSEO(number, proc = procedimientosData[number]) {
   const crumbs = [["Inicio", "/"], ["Procedimientos", "/procedimientos"]]
   if (parent) crumbs.push([parent.title, procedimientoPath(proc.parent)])
   crumbs.push([proc.title, path])
-  const faqNode = proc.faq?.length
+  const faqNode = FAQ_POR_CIRUGIA && proc.faq?.length
     ? [{
         "@type": "FAQPage",
         "@id": `${abs(path)}#faq`,

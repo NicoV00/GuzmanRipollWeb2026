@@ -1,0 +1,41 @@
+/* Página índice de Cirugía mamaria (usa la base .pe-* de ProcedimientosEditorial.css) */
+.cm-content { padding-top: 96px; padding-bottom: 40px; }
+
+.cm-feature { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 20px; align-items: end; padding-bottom: 96px; }
+.cm-feature__image { grid-column: 1 / 8; display: block; overflow: hidden; border-radius: 4px; aspect-ratio: 16 / 11; background: #e8e9e9; }
+.cm-feature__image img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 400ms ease-out; }
+.cm-feature__text { grid-column: 8 / 13; padding-left: 20px; }
+.cm-eyebrow { display: block; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: .02em; color: #7a808b; }
+.cm-feature h2 { margin: 16px 0 18px; font-size: var(--t-title); font-weight: 400; line-height: 1.04; letter-spacing: -.04em; color: #0b0b0f; }
+.cm-feature p { margin: 0; max-width: 460px; font-size: 16px; line-height: 1.6; color: #555b66; text-wrap: pretty; }
+.cm-feature ul { list-style: none; margin: 24px 0 0; padding: 0; border-top: 1px solid rgba(15,23,42,.14); }
+.cm-feature li { padding: 12px 0; border-bottom: 1px solid rgba(15,23,42,.14); font-size: 15px; color: #17191e; }
+.cm-feature__cta { display: inline-flex; align-items: center; gap: 14px; margin-top: 28px; padding: 13px 18px; background: #101a30; color: #fff; border-radius: 6px; text-decoration: none; font-size: 14px; }
+
+.cm-head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 20px; align-items: end; padding-top: 80px; border-top: 1px solid rgba(15,23,42,.14); margin-bottom: 42px; }
+.cm-head h2 { grid-column: 1 / 8; margin: 0; font-size: var(--t-title); font-weight: 400; line-height: 1.04; letter-spacing: -.04em; color: #0b0b0f; }
+.cm-head p { grid-column: 9 / 13; margin: 0; font-size: 15px; line-height: 1.6; color: #666b76; }
+
+.cm-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 20px; }
+.cm-card .pe-card__image { aspect-ratio: 4 / 3; }
+
+.cm-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 72px; padding-top: 32px; border-top: 1px solid rgba(15,23,42,.14); }
+.cm-actions > span { margin-right: 12px; font-size: 15px; font-weight: 500; color: #17191e; }
+
+@media (hover: hover) and (pointer: fine) { .cm-feature__image:hover img { transform: scale(1.02); } }
+
+@media (max-width: 1023px) {
+  .cm-feature__image { grid-column: 1 / -1; }
+  .cm-feature__text { grid-column: 1 / -1; padding: 28px 0 0; }
+  .cm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cm-head h2, .cm-head p { grid-column: 1 / -1; }
+  .cm-head p { margin-top: 16px; }
+}
+@media (max-width: 599px) {
+  .cm-content { padding-top: 48px; }
+  .cm-feature { padding-bottom: 56px; }
+  .cm-grid { grid-template-columns: 1fr; }
+  .cm-head { padding-top: 56px; }
+  .cm-actions { margin-top: 48px; }
+  .cm-actions > span { width: 100%; margin-bottom: 8px; }
+}

@@ -46,7 +46,8 @@ export default function NavBar() {
     const id = setInterval(check, 800) // cambios de ruta / contenido que carga después
     return () => { window.removeEventListener('scroll', check); window.removeEventListener('resize', check); clearInterval(id) }
   }, [])
-  const navCase = 'uppercase'
+  // prueba: solo mayúscula inicial (volver a 'uppercase' para el original)
+  const navCase = 'none'
   /* Variante de prueba ?nav=chips (se recuerda en la pestaña; ?nav=classic vuelve): links como fichas de
      vidrio (gris sobre oscuro, esmerilado blanco sobre claro) y la activa en ficha sólida */
   const [navChips] = useState(() => {
@@ -455,10 +456,11 @@ export default function NavBar() {
                 justifyContent: 'center',
                 color: isMenuOpen ? 'black' : 'inherit',
                 fontFamily: "'Poppins', sans-serif",
-                fontWeight: '500',
+                // mayúscula y mismo tamaño/peso que los rótulos del hero móvil (18px, 600)
+                fontWeight: '600',
                 fontSize: '18px',
                 letterSpacing: '0px',
-                textTransform: navCase,
+                textTransform: 'uppercase',
                 position: 'relative',
                 overflow: 'hidden',
                 minWidth: 'auto',

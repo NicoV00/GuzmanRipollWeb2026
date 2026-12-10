@@ -1,4 +1,4 @@
-import { Box } from "@mui/material";
+import { Box, useMediaQuery } from "@mui/material";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 // eslint-disable-next-line no-unused-vars -- motion se usa como <motion.x> (el config no tiene jsx-uses-vars)
@@ -440,34 +440,48 @@ export function TrustIllustration() {
 }
 
 /* ── 02 Simulación: el modelo Crisalix pasa de antes a después ──
-   El marco entra y se asienta; cada pocos segundos una linea fina barre el torso y deja el
-   resultado, el contorno del marco se dibuja de nuevo y un pulso de cuadrados punteados
-   sale del centro, encendiendose al pasar. La etiqueta se decodifica. */
-// maxi2.webp (897×788): torso "antes" centrado en (190, 390), "después" en (697, 400).
-const torsoImg = (cx, cy) => ({
-  position: "absolute",
-  width: "272%",
-  maxWidth: "none",
-  left: `${50 - (cx / 897) * 272}%`,
-  top: "50%",
-  marginTop: `${-(cy / 897) * 272}%`,
-  pointerEvents: "none",
-  userSelect: "none",
-});
-
-const SQ = 56;
+   Una sola tarjeta (un filete de 1px parejo, sin marco de vidrio ni contorno extra) con los
+   videos 3D de Crisalix girando. Cada pocos segundos una línea barre la tarjeta y deja el otro
+   estado; la etiqueta rota sobre su eje (cae una palabra, sube la otra) y un pulso de cuadrados
+   punteados sale del centro. Se dibuja a tamaño real: nada se escala con transform. */
 const SQUARES = [];
-for (let r = -3; r <= 2; r++) for (let c = -3; c <= 3; c++) SQUARES.push({ r, c, d: Math.hypot(r + 0.5, c) });
+for (let r = -3; r <= 2; r++) for (let c = -4; c <= 3; c++) SQUARES.push({ r, c, d: Math.hypot(r + 0.5, c + 0.5) });
+const WIPE = [0.65, 0, 0.35, 1];
+
+function SimVideo({ src, poster, playing, alt }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    if (playing) v.play().catch(() => {});
+    else v.pause();
+  }, [playing]);
+  return (
+    <video
+      ref={ref}
+      src={src}
+      poster={poster}
+      aria-label={alt}
+      muted
+      loop
+      playsInline
+      preload="metadata"
+      style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 40%", transform: "scale(1.06)" }}
+    />
+  );
+}
 
 export function SimulationIllustration() {
   const ref = useRef(null);
-  const { step, inView, reduce } = useCycle(ref, 2, 2900);
+  const { step, inView, reduce } = useCycle(ref, 2, 3200);
   const after = step === 1;
+  const wide = useMediaQuery("(min-width:900px)", { noSsr: true });
+  const SQ = wide ? 84 : 52;
+  const W = SQ * 4 - 12;
 
   return (
-    <IllustrationPanel sx={{ "@media (min-width:900px)": { "& .sim-scale": { transform: "scale(1.7)" } } }}>
-      <Box className="sim-scale" sx={{ position: "absolute", inset: 0, transformOrigin: "50% 50%" }}>
-      {/* Pulso de cuadrados punteados */}
+    <IllustrationPanel>
+      {/* Pulso de cuadrados punteados (la tarjeta tapa los 4×4 del centro) */}
       <Box
         aria-hidden="true"
         sx={{
@@ -482,101 +496,93 @@ export function SimulationIllustration() {
             key={`${r}${c}-${step}`}
             initial={{ borderColor: "rgba(255,255,255,0.07)" }}
             animate={
-              inView && !reduce && d > 0.5
-                ? { borderColor: ["rgba(255,255,255,0.07)", `rgba(255,255,255,${Math.max(0.12, 0.6 - d * 0.12)})`, "rgba(255,255,255,0.07)"] }
+              inView && !reduce && d > 1.5
+                ? { borderColor: ["rgba(255,255,255,0.07)", `rgba(255,255,255,${Math.max(0.12, 0.6 - d * 0.1)})`, "rgba(255,255,255,0.07)"] }
                 : {}
             }
-            transition={{ duration: 1.1, delay: 0.2 + d * 0.14, ease: "easeOut", times: [0, 0.22, 1] }}
-            style={{
-              position: "absolute",
-              left: "50%",
-              top: "50%",
-              width: SQ,
-              height: SQ,
-              marginLeft: c * SQ - SQ / 2,
-              marginTop: r * SQ,
-              border: "0.75px dashed",
-            }}
+            transition={{ duration: 1, delay: 0.15 + d * 0.1, ease: "easeOut", times: [0, 0.22, 1] }}
+            style={{ position: "absolute", left: "50%", top: "50%", width: SQ, height: SQ, marginLeft: c * SQ, marginTop: r * SQ, border: "0.75px dashed" }}
           />
         ))}
       </Box>
 
       <motion.div
         ref={ref}
-        initial={{ opacity: 0, scale: 0.96, filter: "blur(6px)" }}
-        animate={inView ? { opacity: 1, scale: 1, filter: "blur(0px)" } : {}}
-        transition={{ duration: 0.45, ease: EASE }}
+        initial={reduce ? false : { opacity: 0, y: 10, filter: "blur(6px)" }}
+        animate={inView ? { opacity: 1, y: 0, filter: "blur(0px)" } : {}}
+        transition={{ duration: 0.5, ease: EASE }}
         style={{
           position: "absolute",
           left: "50%",
           top: "50%",
-          width: SQ * 3 - 12,
-          height: SQ * 4 - 12,
-          marginLeft: -(SQ * 3 - 12) / 2,
-          marginTop: -(SQ * 4 - 12) / 2,
-          padding: 5,
-          borderRadius: 12,
-          background: "linear-gradient(160deg, rgba(255,255,255,0.14), rgba(255,255,255,0.04))",
-          backdropFilter: "blur(14px) saturate(1.4)",
-          WebkitBackdropFilter: "blur(14px) saturate(1.4)",
-          boxShadow: "inset 0 0 0 0.75px rgba(255,255,255,0.22), inset 1px 1px 0 rgba(255,255,255,0.35), 0 18px 40px -16px rgba(0,0,0,0.55)",
+          width: W,
+          height: W,
+          marginLeft: -W / 2,
+          marginTop: -W / 2,
+          borderRadius: wide ? 14 : 10,
+          overflow: "hidden",
+          background: "#fff",
+          // un solo filete parejo en todo el contorno + sombra de apoyo
+          boxShadow: "0 0 0 1px rgba(255,255,255,0.18), 0 28px 56px -24px rgba(0,0,0,0.7)",
         }}
       >
-        <Box
-          sx={{
+        <SimVideo src="/videos/antes.mp4" poster="/videos/antes-poster.webp" playing={inView && !reduce} alt="Simulación Crisalix: antes" />
+        <motion.div
+          initial={false}
+          animate={{ clipPath: after ? "inset(0% 0 0 0)" : "inset(0 0 100% 0)" }}
+          transition={{ duration: reduce ? 0 : 0.6, ease: WIPE }}
+          style={{ position: "absolute", inset: 0 }}
+        >
+          <SimVideo src="/videos/despues.mp4" poster="/videos/despues-poster.webp" playing={inView && !reduce} alt="Simulación Crisalix: después" />
+        </motion.div>
+        {/* línea de barrido: acompaña el borde del corte */}
+        {!reduce && (
+          <motion.div
+            key={step}
+            initial={{ top: "0%", opacity: 0 }}
+            animate={{ top: "100%", opacity: [0, 1, 1, 0] }}
+            transition={{ top: { duration: 0.6, ease: WIPE }, opacity: { duration: 0.6, times: [0, 0.12, 0.8, 1] } }}
+            style={{ position: "absolute", left: 0, right: 0, height: 1, marginTop: -0.5, background: "#2F62EC", boxShadow: "0 0 10px rgba(47,98,236,0.6)" }}
+          />
+        )}
+        {/* etiqueta: la palabra rota sobre el eje X (cae "Antes", sube "Después") y la píldora acompaña el ancho */}
+        <motion.div
+          layout
+          transition={{ layout: { duration: 0.35, ease: EASE } }}
+          style={{
             position: "absolute",
-            inset: 5,
-            borderRadius: "7px",
+            left: 10,
+            bottom: 10,
+            height: 24,
+            padding: "0 10px",
+            borderRadius: 6,
+            background: "rgba(16,18,24,0.78)",
+            backdropFilter: "blur(10px)",
+            WebkitBackdropFilter: "blur(10px)",
+            color: WHITE,
+            fontSize: 11.5,
+            fontWeight: 500,
+            letterSpacing: "0.01em",
+            display: "flex",
+            alignItems: "center",
             overflow: "hidden",
-            background: "#EFF1F3",
-            boxShadow: "0 1px 3px rgba(0,0,0,0.25)",
+            perspective: 240,
           }}
         >
-          <Box component="img" src="/images/maxi2.webp" alt="Simulación Crisalix: antes" loading="lazy" decoding="async" sx={torsoImg(190, 390)} />
-          <motion.div
-            initial={false}
-            animate={{ clipPath: after ? "inset(0% 0 0 0)" : "inset(0 0 100% 0)" }}
-            transition={{ duration: 0.9, ease: SNAP }}
-            style={{ position: "absolute", inset: 0, background: "#EFF1F3" }}
-          >
-            <Box component="img" src="/images/maxi2.webp" alt="Simulación Crisalix: después" loading="lazy" decoding="async" sx={torsoImg(697, 400)} />
-          </motion.div>
-          <motion.div
-            initial={false}
-            animate={{ top: after ? "100%" : "0%", opacity: [0, 1, 1, 0] }}
-            transition={{ top: { duration: 0.9, ease: SNAP }, opacity: { duration: 0.9, times: [0, 0.1, 0.85, 1] } }}
-            style={{
-              position: "absolute",
-              left: 0,
-              right: 0,
-              height: 1,
-              background: "rgba(255,255,255,0.95)",
-              boxShadow: "0 0 6px rgba(255,255,255,0.8), 0 0 1px rgba(0,0,0,0.4)",
-            }}
-          />
-          <Box
-            sx={{
-              position: "absolute",
-              left: 8,
-              bottom: 8,
-              height: 20,
-              px: "8px",
-              borderRadius: "4px",
-              background: "rgba(20,22,28,0.42)",
-              backdropFilter: "blur(10px) saturate(1.4)",
-              WebkitBackdropFilter: "blur(10px) saturate(1.4)",
-              boxShadow: "inset 0 0 0 0.5px rgba(255,255,255,0.25)",
-              color: WHITE,
-              fontSize: "10.5px",
-              fontWeight: 500,
-              display: "flex",
-              alignItems: "center",
-            }}
-          >
-            <DecodeText key={after ? "d" : "a"} text={after ? "Después" : "Antes"} mode={inView ? "sweep" : "still"} delay={after ? 500 : 0} sweep={520} />
-          </Box>
-        </Box>
-        <Trace key={step} play={inView} radius={10} />
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.span
+              key={after ? "d" : "a"}
+              layout="position"
+              initial={reduce ? { opacity: 0 } : { rotateX: -90, y: 9, opacity: 0 }}
+              animate={{ rotateX: 0, y: 0, opacity: 1 }}
+              exit={reduce ? { opacity: 0 } : { rotateX: 90, y: -9, opacity: 0 }}
+              transition={{ duration: 0.38, ease: EASE, delay: after ? 0.18 : 0 }}
+              style={{ display: "block", transformOrigin: "50% 50% -6px", backfaceVisibility: "hidden", whiteSpace: "nowrap" }}
+            >
+              {after ? "Después" : "Antes"}
+            </motion.span>
+          </AnimatePresence>
+        </motion.div>
       </motion.div>
 
       <Box sx={{ position: "absolute", left: 14, top: 12, display: "flex", alignItems: "center", gap: "7px", fontSize: "10.5px", color: G300 }}>
@@ -607,7 +613,6 @@ export function SimulationIllustration() {
         }}
       >
         Pedí tu simulación <span className="arr">›</span>
-      </Box>
       </Box>
     </IllustrationPanel>
   );

@@ -1,0 +1,14 @@
+/* Procedimientos de la home: cards apiladas (ver ProcStack en VerMasProcedimientosHome.jsx) */
+.ps-stack { display: flex; flex-direction: column; gap: 24px; }
+.ps-item {
+  position: sticky;
+  /* debajo de la nav; cada una 16px más abajo para que asome el borde de la anterior */
+  top: calc(96px + var(--i) * 16px);
+}
+.ps-item .pe-frame { will-change: transform; }
+/* sombra de profundidad: se enciende cuando la card queda tapada */
+.ps-shade {
+  position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit;
+  background: rgba(10, 14, 22, 0.14); opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) { .ps-item { position: relative; top: auto; } }

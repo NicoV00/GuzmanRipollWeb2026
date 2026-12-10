@@ -68,16 +68,18 @@ export const PurposeSection = ({ dark = false }) => {
                 gridTemplateColumns: "repeat(12, 1fr)",
                 gap: { xs: "20px", md: "20px" },
                 mt: { xs: "60px", md: "100px" },
-                mb: { xs: "60px", md: "100px" },
+                mb: 0,
             }}>
             {/* Big Headline - Word by Word Reveal */}
             <Box sx={{
                 gridColumn: { xs: "1 / 13", md: "1 / 12" },
-                mb: { xs: "40px", md: "110px" }
+                mb: { xs: "56px", md: "140px" }
             }}>
                 <Typography sx={{
                     fontFamily: "Poppins, sans-serif",
                     ...T_DISPLAY,
+                    // en el bloque oscuro de Clínica: misma medida que el titular del hero de la página
+                    ...(dark && { fontSize: { xs: "clamp(34px, 9.4vw, 42px)", sm: "40px", md: "clamp(36px, 3.9vw, 72px)" }, fontWeight: 500, lineHeight: 1.08, letterSpacing: "-0.04em" }),
                     pb: "0.14em",   // la "g" de la última línea no se corta (el contenedor recorta lo que sobresale)
                     color: dark ? "#F5F7FB" : "black",
                     textAlign: "left",

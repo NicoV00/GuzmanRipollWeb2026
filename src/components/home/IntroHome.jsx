@@ -31,7 +31,14 @@ function heroParam(name) {
    ni depende de si cae sobre la zona clara u oscura del shader. Mismo alto para alinear. */
 /* Secundario de vidrio: mismo material que la barra flotante de teléfono (GlassButton.css) */
 
+
+const SHOW_SPECIALTY = false
 import { useHeroMix } from "./MixHeroVisual";
+
+// Rótulo del hero ("Cirugía plástica y estética…") y SCROLL: igual que los rótulos de la fila de
+// Clínica que sigue (ConoceMasHome `label`): 16px → 20px desde 900px, 600, 0.01em, 1.2, #F5F7FB
+const HERO_LABEL_SIZE = { sm: '16px', md: '20px' };
+const HERO_LABEL_WHITE = '#F5F7FB';
 
 export default function IntroHome({ sharedBackground = false }) {
   const [isPinned, setIsPinned] = useState(true);
@@ -196,7 +203,8 @@ export default function IntroHome({ sharedBackground = false }) {
           alignItems: { xs: 'flex-start', sm: 'flex-start', md: 'flex-start', lg: 'flex-start' },
           justifyContent: 'flex-start',
           marginBottom: { xs: '0px', sm: '40px', md: '50px' },
-          ...(phoneShader && { position: 'absolute', top: '50%', left: '20px', right: '20px', transform: 'translateY(-50%)', textAlign: 'left', alignItems: 'flex-start' }),
+          // 46%: centro óptico entre los rótulos de arriba y la fila de abajo (al 50% exacto se ve caída)
+          ...(phoneShader && { position: 'absolute', top: '46%', left: '20px', right: '20px', transform: 'translateY(-50%)', textAlign: 'left', alignItems: 'flex-start' }),
           /* tablet y escritorio: el titular en UNA sola línea, centrado en el medio de todo el hero,
              con la letra lo más grande que entra en el ancho de la grilla */
           '@media (min-width:600px)': {
@@ -313,7 +321,7 @@ export default function IntroHome({ sharedBackground = false }) {
           alignItems: { xs: 'flex-start', sm: 'flex-start', md: 'flex-start' },
           justifyContent: 'flex-start',
           alignSelf: { sm: 'end' },
-          '@media (min-width:600px)': { position: 'absolute', gridColumn: '1 / -1 !important', gridRow: 'auto !important', left: 0, bottom: '24px', width: 'min(540px, 58%)', marginTop: 0, '& .intro-animate': { whiteSpace: 'nowrap', maxWidth: '100%', fontSize: '18px' }, '@media (min-width:900px)': { bottom: '28px' }, '@media (min-width:1200px)': { bottom: '32px' } },
+          '@media (min-width:600px)': { position: 'absolute', gridColumn: '1 / -1 !important', gridRow: 'auto !important', left: 0, bottom: '24px', width: 'min(540px, 58%)', marginTop: 0, '& .intro-animate': { whiteSpace: 'nowrap', maxWidth: '100%', fontSize: HERO_LABEL_SIZE.sm, lineHeight: 1.2, letterSpacing: '0.01em', '@media (min-width:900px)': { fontSize: HERO_LABEL_SIZE.md } }, '@media (min-width:900px)': { bottom: '28px' }, '@media (min-width:1200px)': { bottom: '32px' } },
           marginTop: { xs: phoneShader ? '0px' : '24px', sm: '-30px', md: 'auto' },
           ...(phoneShader && { width: 'calc(100% - 80px)' }),
           marginBottom: { xs: '0px', md: '0px' },
@@ -322,20 +330,21 @@ export default function IntroHome({ sharedBackground = false }) {
         <Typography
           component="h1"
           className="intro-animate"
-          color="#E9E9E9"
+          color={HERO_LABEL_WHITE}
           fontFamily={'Poppins'}
           sx={{
             fontSize: {
               xs: 'clamp(15px, 4.1vw, 17px)',
               sm: 'clamp(14px, 3vw, 15px)',
-              md: 'clamp(16px, 2vw, 18px)',
-              lg: 'clamp(18px, 1.8vw, 20px)'
+              // desde 600px manda HERO_LABEL_SIZE (ver el contenedor); acá queda igual por claridad
+              md: HERO_LABEL_SIZE.md
             },
             textAlign: { xs: 'left', sm: 'left', md: 'left' },
             marginBottom: 0,
-            letterSpacing: { xs: '-0.2px', sm: '-0.3px', md: '-0.5px', lg: '-0.8px' },
+            letterSpacing: { xs: '-0.2px', sm: '-0.3px', md: '-0.01em' },
             lineHeight: 1.18,
             
+            // rótulo en mayúsculas (como SCROLL y los eyebrows); la nav y el footer van con inicial
             fontWeight: 600,
             textTransform: 'uppercase',
             maxWidth: { xs: '92%', sm: '100%', md: '90%' },
@@ -346,14 +355,15 @@ export default function IntroHome({ sharedBackground = false }) {
           <>Cirugía plástica y estética<br />Punta del Este, Uruguay</>
         </Typography>
 
-        {/* Solo teléfono: segundo párrafo, como en el hero de referencia */}
-        <Typography
+        {/* Segundo párrafo ("Especialista en cirugía mamaria…"): oculto en la prueba de bajada única.
+            Volver a mostrarlo: SHOW_SPECIALTY = true */}
+        {SHOW_SPECIALTY && <Typography
           className="intro-animate"
           fontFamily={'Poppins'}
           sx={{
             display: 'block',
             textAlign: 'left',
-            // teléfono: 18px, igual que "Menú" y "Contacto" (todas las mayúsculas del hero del mismo tamaño)
+            // teléfono: 18px, igual que "MENÚ" y "CONTACTO" (todas las mayúsculas del hero del mismo tamaño)
             fontSize: { xs: '18px', md: '18px', lg: '20px' },
             '@media (max-width:599.95px)': { letterSpacing: '0px' },
             lineHeight: 1.18,
@@ -368,7 +378,7 @@ export default function IntroHome({ sharedBackground = false }) {
           }}
         >
           <>Especialista en cirugía mamaria<br />estética y reconstructiva</>
-        </Typography>
+        </Typography>}
 
 
       </Box>
@@ -396,15 +406,14 @@ export default function IntroHome({ sharedBackground = false }) {
         }}
       >
         <Typography
-          color="#ffffff"
+          color={HERO_LABEL_WHITE}
           fontFamily={'Poppins'}
           sx={{
-            fontSize: {
-              xs: '16px', sm: '16px', md: '18px', lg: '20px'
-            },
+            // mismo tamaño y tracking que el rótulo de la izquierda
+            fontSize: { xs: '16px', ...HERO_LABEL_SIZE },
             fontWeight: 600,
-            lineHeight: 1.18,
-            letterSpacing: '0.5px'
+            lineHeight: 1.2,
+            letterSpacing: { xs: '0.5px', sm: '0.01em' }
           }}
         >
           SCROLL

@@ -382,17 +382,6 @@ html.tl-mode .mobile-glass-filter { display: none !important; }
 .tl-hero .tl-h1 { font-size: clamp(34px, 3.4vw, 46px); }
 .tf__word { display: inline-flex; line-height: 1; font-weight: 400; letter-spacing: -0.045em; white-space: nowrap; color: transparent; -webkit-text-stroke: 1px #dcdde2; }
 .tf__word span { display: inline-block; }
-.tf__guide { position: absolute; display: block; --line: #e6e7eb; }
-.tf__guide--h1, .tf__guide--h2, .tf__guide--h3 { left: -22%; right: -22%; height: 1px; transform-origin: 50% 50%; background: linear-gradient(90deg, transparent, var(--line) 22%, var(--line) 78%, transparent); }
-.tf__guide--h1 { top: 0.12em; }
-.tf__guide--h2 { top: 50%; }
-.tf__guide--h3 { bottom: 0.12em; }
-.tf__guide--v1, .tf__guide--v2, .tf__guide--v3, .tf__guide--v4 { top: -20%; bottom: -20%; width: 1px; transform-origin: 50% 50%; background: linear-gradient(180deg, transparent, var(--line) 35%, var(--line) 65%, transparent); }
-/* aligned to real edges: iso = 0 → 0.86em, gap 0.18em, word starts at 1.04em */
-.tf__guide--v1 { left: 0; }
-.tf__guide--v2 { left: 0.86em; }
-.tf__guide--v3 { left: 1.04em; }
-.tf__guide--v4 { right: 0; }
 .tf__bottom { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 24px 0 28px; font-size: 12.5px; color: var(--muted); }
 .tf__legal { display: flex; gap: 20px; }
 .tf__legal .tf__link { font-size: 12.5px; color: var(--muted); }
@@ -471,18 +460,6 @@ html.tl-mode::-webkit-scrollbar, html.tl-mode body::-webkit-scrollbar { display:
 html.tl-mode::-webkit-scrollbar-thumb, html.tl-mode body::-webkit-scrollbar-thumb { background: #c4c5cc; border-radius: 10px; border: 3px solid transparent; background-clip: content-box; }
 
 
-/* guías de la firma punteadas (como los rieles del sitio), con fundido en las puntas */
-.tf__guide { --line: #d3d5db; }
-.tf__guide--h1, .tf__guide--h2, .tf__guide--h3 {
-  background: repeating-linear-gradient(90deg, var(--line) 0 4px, transparent 4px 8px);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
-}
-.tf__guide--v1, .tf__guide--v2, .tf__guide--v3, .tf__guide--v4 {
-  background: repeating-linear-gradient(180deg, var(--line) 0 4px, transparent 4px 8px);
-  -webkit-mask-image: linear-gradient(180deg, transparent, #000 30%, #000 70%, transparent);
-  mask-image: linear-gradient(180deg, transparent, #000 30%, #000 70%, transparent);
-}
 
 /* Footer alineado a la grilla del sitio (márgenes de 70px, contenido a la izquierda) y títulos neutros */
 .tf .tl-wrap { width: 100%; max-width: 1920px; padding-inline: 70px; }
@@ -516,10 +493,10 @@ html.tl-mode::-webkit-scrollbar-thumb, html.tl-mode body::-webkit-scrollbar-thum
 /* Abajo: © a la izquierda y "Datos y privacidad" a la derecha, en la misma línea también en teléfono */
 .tf .tf__bottom { flex-direction: row; align-items: center; justify-content: space-between; }
 
-/* Navegación y footer comparten mayúsculas y peso. */
-.tf .tf__title, .tf .tf__link { font-weight: 500; letter-spacing: -0.01em; text-transform: uppercase; }
+/* Navegación y footer comparten peso; solo mayúscula inicial, como la nav de arriba (antes: uppercase). */
+.tf .tf__title, .tf .tf__link { font-weight: 500; letter-spacing: -0.01em; text-transform: none; }
 .tf .tf__col .tf__link { color: #25272c; }
-.tf .tf__bottom { font-weight: 500; letter-spacing: -0.01em; text-transform: uppercase; }
+.tf .tf__bottom { font-weight: 500; letter-spacing: -0.01em; text-transform: none; }
 .tn__link, .tn__dropItem, .tn__dropAll, .tn__sheetLink { text-transform: uppercase; }
 @media (min-width: 900px) {
   .tl-home-foot .tf__col * { font-size: 18px; line-height: 1.35; }
@@ -533,7 +510,6 @@ html.tl-mode::-webkit-scrollbar-thumb, html.tl-mode body::-webkit-scrollbar-thum
 .tf--shader .tf__bottom, .tf--shader .tf__legal .tf__link { color: rgba(245, 247, 251, 0.55) !important; }
 .tf--shader .tf__word { -webkit-text-stroke-color: rgba(245, 247, 251, 0.42) !important; }
 .tf--shader .tf__iso { filter: grayscale(1) brightness(6); opacity: 0.32 !important; }
-.tf--shader .tf__guide { --line: rgba(245, 247, 251, 0.14) !important; }
 .tf--shader::before { background: rgba(245, 247, 251, 0.14) !important; }
 
 
@@ -542,3 +518,6 @@ html.tl-mode::-webkit-scrollbar-thumb, html.tl-mode body::-webkit-scrollbar-thum
 .tf--shader .tf__iso { opacity: 0.45 !important; }
 /* fila de abajo (© y Datos y privacidad) en minúscula, como texto legal */
 .tf .tf__bottom, .tf .tf__bottom .tf__link { text-transform: none !important; }
+
+/* Home: CTA y footer son un solo bloque, sin la línea divisoria entre los dos */
+.cta-foot .tf--shader::before { display: none; }

@@ -1,0 +1,9 @@
+/* borde con forma (ScrollEdge): capas que solo se escalan en Y (compuestas en GPU) */
+.scroll-edge {
+  position: absolute; left: 0; width: 100%;
+  display: block; z-index: 5; pointer-events: none;
+  height: calc(var(--se-h) + 2px);
+  will-change: transform;
+}
+@media (min-width: 900px) { .scroll-edge { height: calc(var(--se-h-md) + 2px); } }
+.scroll-edge-seam { position: absolute; left: 0; width: 100%; height: 3px; z-index: 5; pointer-events: none; }

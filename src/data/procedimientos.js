@@ -19,7 +19,7 @@ const todosLosProcedimientos = {
       anestesia: "General",
       duracion: "90 minutos"
     },
-    tecnica: "La técnica se define según la anatomía y los objetivos de cada paciente. Cuando es necesario elevar y remodelar la mama, una opción es la mastopexia con cicatriz en L, que puede combinarse con implantes si también se busca volumen. La elección depende de la calidad de la piel, la cantidad de tejido y el grado de caída. Contamos con tecnología Crisalix para previsualizar posibles resultados en 3D antes de la cirugía.",
+    tecnica: "La cirugía mamaria agrupa distintos procedimientos, y cada uno responde a un objetivo diferente: el aumento mamario suma volumen y proyección con implantes; la mastopexia eleva y remodela la mama (por ejemplo con cicatriz en L, que evita extenderla hacia el escote) y puede combinarse con implantes; la reducción mamaria alivia el peso y las molestias de un volumen excesivo; la cirugía secundaria permite retirar o recambiar implantes previos por rotura, contractura o malposición; y la reconstrucción restituye la mama después de una mastectomía. La indicación se define en consulta según la anatomía, la calidad de la piel y lo que busca cada paciente, con simulación 3D Crisalix cuando hay implantes.",
     recuperacion: "Reposo laboral por 7 días con retorno progresivo a las actividades, pudiendo realizar deporte al mes de la cirugía.",
     // Mención del protocolo tal cual lo comunica la clínica (sin especificaciones médicas)
     protocolo: {
@@ -27,13 +27,16 @@ const todosLosProcedimientos = {
       hashtag: "#earlybreastrecoveryexperience",
     },
     subprocedimientos: [
-      { name: "Pexia Mamaria", description: "Levantamiento del tejido mamario descendido." },
-      { name: "Reducción Mamaria", description: "Disminución del volumen excesivo para aliviar molestias." },
-      { name: "Ginecomastia", description: "Corrección del desarrollo mamario en hombres." },
-      { name: "Reconstrucción", description: "Restauración de volumen y forma post-mastectomía." }
+      { name: "Aumento mamario", description: "Volumen y proyección con implantes, planificados a medida." },
+      { name: "Mastopexia", description: "Elevar y remodelar la mama; con o sin implantes." },
+      { name: "Reducción mamaria", description: "Menos peso y volumen para aliviar molestias." },
+      { name: "Cirugía secundaria", description: "Explantación o recambio de implantes previos." },
+      { name: "Reconstrucción", description: "Restauración de volumen y forma post-mastectomía." },
+      { name: "Ginecomastia", description: "Corrección del desarrollo mamario en hombres." }
     ],
     relacionadosTitulo: "Procedimientos de cirugía mamaria",
     relacionados: ["01a", "01b", "01c", "01d", "01e"],
+    casos: ["mastopexia-l-315", "reduccion-mamaria", "explantacion-recambio"],
   },
   "02": {
     number: "02",
@@ -121,7 +124,7 @@ const todosLosProcedimientos = {
       anestesia: "General",
       duracion: "90 minutos"
     },
-    tecnica: "La vía de abordaje y el plano del implante se eligen según la anatomía y los objetivos de cada paciente. Si además de aportar volumen se busca elevar la mama, el aumento puede combinarse con una mastopexia. Una opción es la mastopexia con cicatriz en L, que permite elevar y remodelar el tejido; su indicación depende de la calidad de la piel, la cantidad de tejido y el grado de caída. Con Crisalix podés ver una previsualización 3D de posibles resultados antes de la cirugía.",
+    tecnica: "El implante se elige a medida: volumen, perfil y plano de colocación se definen según el tórax, la calidad de los tejidos y el estilo de vida de cada paciente. Usamos con frecuencia el plano dual (Dual Plane), que combina cobertura muscular en la parte superior con una mama de aspecto natural, y volúmenes moderados —por ejemplo entre 255 y 320 cc— que buscan armonía con la estructura corporal y un resultado estable en el tiempo. En pacientes deportistas la planificación también apunta a una recuperación ágil y a volver al entrenamiento de forma progresiva. Con Crisalix podés ver una previsualización 3D de posibles resultados antes de la cirugía. Si además hay caída de la mama, se evalúa asociar una mastopexia.",
     candidatos: "Mujeres mayores de edad, con buena salud general, que desean más volumen, que perdieron volumen después del embarazo, la lactancia o un descenso de peso, o que presentan asimetrías entre ambas mamas. Si además hay caída de la mama, puede indicarse asociar una mastopexia. Se recomienda esperar al menos 6 meses después de terminar la lactancia.", // A CONFIRMAR: 6 meses
     recuperacion: "Reposo laboral por 7 días con retorno progresivo a las actividades, pudiendo realizar deporte al mes de la cirugía. Durante las primeras semanas se indica el uso de un sostén posquirúrgico.", // A CONFIRMAR: sostén
     protocolo: {
@@ -139,6 +142,7 @@ const todosLosProcedimientos = {
       { question: "¿Qué es el protocolo de rápida recuperación?", answer: "Es el protocolo #earlybreastrecoveryexperience, pensado para que retomes tus actividades lo antes posible y con el menor malestar, con el acompañamiento del equipo en cada etapa." }, // A CONFIRMAR: descripción del protocolo
     ],
     relacionados: ["01b", "01c"],
+    casos: ["aumento-315-un-ano", "aumento-320-deportista", "aumento-255-un-ano"],
   },
   "01b": {
     number: "01b",
@@ -169,6 +173,7 @@ const todosLosProcedimientos = {
       { question: "¿Cuánto dura el resultado?", answer: "Es un resultado duradero, pero nuevos embarazos, cambios de peso y el paso del tiempo pueden hacer que la mama vuelva a descender con los años." },
     ],
     relacionados: ["01a", "01c"],
+    casos: ["mastopexia-l-315", "mastopexia-implantes"],
   },
   "01c": {
     number: "01c",
@@ -200,6 +205,7 @@ const todosLosProcedimientos = {
       { question: "¿El resultado es definitivo?", answer: "Es un resultado duradero. Cambios importantes de peso, embarazos o el paso del tiempo pueden modificar el volumen y la forma de las mamas." },
     ],
     relacionados: ["01b", "01a", "01e"],
+    casos: ["reduccion-mamaria"],
   },
   "01d": {
     number: "01d",

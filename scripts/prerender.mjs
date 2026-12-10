@@ -18,6 +18,9 @@ import { procedimientosData, procedimientoPath } from "../src/data/procedimiento
 import { faqItems } from "../src/data/faq.js"
 import { preguntasGrupos, PENDIENTE_LABEL } from "../src/data/preguntas.js"
 
+// FAQ por cirugía: apagado hasta validar los textos con el Dr. (la página tampoco lo muestra)
+const FAQ_POR_CIRUGIA = false
+
 const DIST = join(dirname(fileURLToPath(import.meta.url)), "..", "dist")
 const template = readFileSync(join(DIST, "index.html"), "utf8")
 
@@ -101,7 +104,7 @@ function procedimientoBody(p) {
     : ""
   const parent = p.parent && procedimientosData[p.parent]
   const parentCrumb = parent ? ` › <a href="${procedimientoPath(p.parent)}">${esc(parent.title)}</a>` : ""
-  const faq = p.faq?.length
+  const faq = FAQ_POR_CIRUGIA && p.faq?.length
     ? `<h2>Preguntas frecuentes sobre ${esc(p.title.toLowerCase())}</h2>${p.faq.map((f) => `<h3>${esc(f.question)}</h3><p>${esc(f.answer)}</p>`).join("")}`
     : ""
   const rel = p.relacionados?.length

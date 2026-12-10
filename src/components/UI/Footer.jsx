@@ -98,12 +98,14 @@ const brandBaseStyles = {
 };
 
 export default function Footer(props) {
-  const classic = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("footer") === "classic";
+  const q = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("footer") : null;
+  const classic = q === "classic";
+  const plano = q === "plano"; // prueba: mismo footer sobre azul sólido, sin shader
   // Mismo footer que la home en todas las páginas (columnas al centro, firma contenida, sin curva)
   if (!classic) return (
     <div style={{ position: "relative", isolation: "isolate", background: "#030a19" }}>
       <div aria-hidden="true" style={{ position: "absolute", inset: 0, zIndex: -1, pointerEvents: "none" }}>
-        <GrainFlowBackground muted level={0.22} timeOffset={77} />
+        {!plano && <GrainFlowBackground muted level={0.22} timeOffset={77} />}
       </div>
       <div className="tl tl-home-foot" style={{ background: "transparent" }}><TechFooter onShader /></div>
     </div>

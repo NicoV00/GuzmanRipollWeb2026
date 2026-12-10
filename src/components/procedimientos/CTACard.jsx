@@ -5,6 +5,7 @@ import { ArrowRight } from 'lucide-react';
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import GrainFlowBackground from "../UI/GrainFlowBackground";
+import { phoneBtnPrimary } from "../UI/phoneButtons";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -86,7 +87,7 @@ export default function CTACard({
           justifyContent: { xs: "center", md: "space-between" },
           backgroundColor: "#030a19",
           isolation: "isolate",
-          borderRadius: "12px", // mismo radio que los bloques de la página
+          borderRadius: "16px", // un poco más que los bloques (12px): es el cierre de la página
           position: "relative",
           overflow: "hidden",
           textDecoration: "none",
@@ -165,36 +166,19 @@ export default function CTACard({
           {/* Button: Agenda tu consulta con flechita ultra clean */}
           <Box
             sx={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 1.5,
-              backgroundColor: "#ffffff",
-              color: "#0B1528",
-              px: { xs: 2.5, md: 3 },
-              py: { xs: 1, md: 1.2 },
-              borderRadius: "12px",
-              fontSize: { xs: "13px", md: "14px" },
-              fontWeight: 600,
-              letterSpacing: "0.01em",
-              fontFamily: "Poppins, sans-serif",
-              transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
-              boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
-              "&:hover": {
-                transform: "translateY(-3px)",
-                boxShadow: "0 10px 24px rgba(0,0,0,0.2)",
-                backgroundColor: "#f8fafc"
-              },
-              "&:hover .arrow-icon": {
-                transform: "translateX(4px)"
-              }
+              ...phoneBtnPrimary,
+              gap: "8px",
+              height: "44px",
+              padding: "0 18px",
+              "&:hover .arrow-icon": { transform: "translateX(3px)" },
             }}
           >
             {buttonText}
             <ArrowRight
               className="arrow-icon"
-              size={20}
+              size={16}
               strokeWidth={2}
-              style={{ transition: "transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)" }}
+              style={{ transition: "transform 200ms cubic-bezier(0.23, 1, 0.32, 1)" }}
             />
           </Box>
         </Box>

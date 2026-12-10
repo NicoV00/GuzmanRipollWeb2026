@@ -1,0 +1,117 @@
+// Últimos casos antes/después publicados en instagram.com/dr.guzmanripoll.
+// Imágenes recortadas y limpiadas con scripts/procesar-ig.py (originales en originales-resultados/instagram, fuera de git).
+const IG = "https://www.instagram.com/dr.guzmanripoll/p/";
+const img = (slug, n) => ({
+  antes: `/images/resultados/ig/${slug}-${n}-antes.webp`,
+  despues: `/images/resultados/ig/${slug}-${n}-despues.webp`,
+});
+
+export const casosInstagram = [
+  {
+    slug: "mastopexia-l-315",
+    titulo: "Mastopexia en L con implantes",
+    categoria: "Cirugía mamaria",
+    fecha: "2026-12-03",
+    datos: ["Mastopexia en L", "Implantes 315 cc"],
+    url: `${IG}DgfoXQPkYhZ/`,
+    pares: [{ ...img("mastopexia-l-315", 1), vista: "Frente" }, { ...img("mastopexia-l-315", 2), vista: "Perfil" }],
+    texto: [
+      "Una cicatriz más corta y un escote libre de cicatrices son parte de nuestros objetivos al planificar una mastopexia.",
+      "En esta paciente realizamos una mastopexia en L con implantes de 315 cc.",
+      "¿Por qué elegimos esta técnica? Porque nos permite elevar y remodelar la mama, recuperar el volumen y buscar una adecuada estabilidad, evitando extender la cicatriz hacia la región medial del surco mamario.",
+      "De esta manera, buscamos reducir el impacto de las cicatrices al momento de vestir o lucir un escote.",
+      "La elección de la técnica quirúrgica siempre responde a la anatomía, las necesidades y las expectativas de cada paciente.",
+    ],
+  },
+  {
+    slug: "aumento-315-un-ano",
+    titulo: "Aumento mamario en plano dual",
+    categoria: "Cirugía mamaria",
+    fecha: "2026-11-26",
+    datos: ["Implantes 315 cc", "Dual Plane", "1 año"],
+    url: `${IG}DgNY_LtEV3R/`,
+    pares: [{ ...img("aumento-315-un-ano", 1), vista: "Frente" }, { ...img("aumento-315-un-ano", 2), vista: "Perfil" }],
+    texto: [
+      "Un buen resultado no solo se valora en los primeros meses, sino también por su evolución en el tiempo.",
+      "Paciente a un año de su aumento mamario con implantes de 315 cc en plano dual (Dual Plane).",
+      "Buscamos lograr una mama armónica, natural y, fundamentalmente, estable en el tiempo.",
+      "La elección del implante y de la técnica quirúrgica debe ser individualizada, respetando la anatomía y los deseos de cada paciente. Cada paciente es única. Su cirugía también debe serlo.",
+    ],
+  },
+  {
+    slug: "aumento-320-deportista",
+    titulo: "Aumento mamario y vida deportiva",
+    categoria: "Cirugía mamaria",
+    fecha: "2026-11-14",
+    datos: ["Implantes 320 cc", "Perfil moderado"],
+    url: `${IG}DfuZNceEYdX/`,
+    pares: [{ ...img("aumento-320-deportista", 1), vista: "Frente" }, { ...img("aumento-320-deportista", 2), vista: "Perfil" }],
+    texto: [
+      "¿Es posible aumentar el volumen mamario y volver rápidamente a una vida deportiva activa?",
+      "Esta paciente, profesora de educación física, entrena a diario y buscaba dos objetivos: lograr mayor armonía y proporción mamaria, y una recuperación ágil, con la menor interrupción posible de su actividad deportiva.",
+      "Teniendo en cuenta su anatomía, las características de su tórax y su estilo de vida, elegimos implantes de 320 cc, perfil moderado.",
+      "La planificación quirúrgica estuvo orientada a conseguir un resultado natural y favorecer una recuperación rápida, segura y una reincorporación progresiva al ejercicio.",
+      "Porque el objetivo no es solo mejorar la estética, sino también respetar el ritmo de vida de cada paciente.",
+    ],
+  },
+  {
+    slug: "mastopexia-implantes",
+    titulo: "Mamas más firmes y estables",
+    categoria: "Cirugía mamaria",
+    fecha: "2026-11-09",
+    datos: ["Mastopexia"],
+    url: `${IG}Dfhy_2ikTkF/`,
+    pares: [{ ...img("mastopexia-implantes", 1), vista: "Frente" }],
+    texto: [
+      "Cuando vestirse deja de ser algo simple. Elegir ropa, sentirse cómoda frente al espejo o usar lo que realmente le gusta puede convertirse en una dificultad cotidiana.",
+      "Nuestra paciente consultó por disconformidad con la forma y caída de sus mamas. Su deseo era lograr unas mamas más firmes, estables y de apariencia natural.",
+      "Porque detrás de cada cirugía hay un porqué. Y entenderlo es fundamental.",
+    ],
+  },
+  {
+    slug: "reduccion-mamaria",
+    titulo: "Reducción mamaria funcional",
+    categoria: "Cirugía mamaria",
+    fecha: "2026-07-21",
+    datos: ["Reducción mamaria"],
+    url: `${IG}DbEhOR2jNMz/`,
+    pares: [{ ...img("reduccion-mamaria", 1), vista: "Frente" }, { ...img("reduccion-mamaria", 2), vista: "Perfil" }],
+    texto: [
+      "Durante años convivió con dificultad para hacer actividad física, incomodidad para encontrar ropa y molestias permanentes en su vida cotidiana.",
+      "Es el momento en que la cirugía de reducción mamaria no es solamente una cirugía estética, sino que se transforma en una cirugía funcional. Para muchas mujeres representa un cambio profundo en su calidad de vida.",
+      "En este caso realizamos una reducción mamaria adaptada a su anatomía, buscando aliviar los síntomas y obtener una mama proporcionada, funcional y natural.",
+      "El resultado no solo cambió la forma de sus mamas. Cambió su manera de vivir.",
+    ],
+  },
+  {
+    slug: "aumento-255-un-ano",
+    titulo: "Aumento mamario, evolución a 1 año",
+    categoria: "Cirugía mamaria",
+    fecha: "2026-06-14",
+    datos: ["Implantes 255 cc", "1 año"],
+    url: `${IG}DZlLsnjEZ8m/`,
+    pares: [{ ...img("aumento-255-un-ano", 1), vista: "Frente" }, { ...img("aumento-255-un-ano", 2), vista: "Perfil" }],
+    texto: [
+      "Nuestra paciente buscaba realzar el volumen mamario de forma armónica, manteniendo una apariencia natural y acorde a su estructura corporal.",
+      "Se realizó un aumento mamario con implantes de 255 cc, logrando una mayor proyección, mejor definición del escote y una silueta equilibrada, respetando sus proporciones naturales.",
+      "A un año de la cirugía se aprecia la correcta adaptación de los implantes, la evolución de los tejidos y un resultado estable, natural y armónico.",
+      "Cada paciente es única: el tamaño y tipo de implante se seleccionan de manera personalizada según los objetivos estéticos y las características anatómicas de cada caso.",
+    ],
+  },
+  {
+    slug: "explantacion-recambio",
+    titulo: "Explantación y reconstrucción mamaria",
+    categoria: "Cirugía mamaria secundaria",
+    fecha: "2026-05-19",
+    datos: ["Retiro 425 cc + cápsula", "Mastopexia L-T", "Implantes 235 cc", "6 meses"],
+    url: `${IG}DYiV2EajO7y/`,
+    pares: [{ ...img("explantacion-recambio", 1), vista: "Frente" }, { ...img("explantacion-recambio", 2), vista: "Perfil" }],
+    texto: [
+      "Explantación por rotura de implante con reconstrucción mamaria mediante mastopexia en L-T e implantes, a 6 meses de evolución.",
+      "Objetivo: retiro de implante roto y de gran volumen (425 cc) junto a la cápsula, y reconstrucción mamaria con reposicionamiento de tejidos y colocación de nuevos implantes de 235 cc.",
+      "La explantación con recambio de implantes permite retirar implantes previos —por rotura, cambios estéticos, contractura capsular o malposición— y reconstruir la mama mediante una nueva planificación quirúrgica, buscando un resultado más armónico, proporcional y natural.",
+      "Además del recambio protésico, se realizó una mastopexia en L-T para mejorar la posición, forma y definición mamaria, adaptando el resultado a la anatomía y objetivos actuales de la paciente.",
+      "Más que un cambio estético, muchas veces este tipo de cirugía busca recuperar confort, bienestar y confianza.",
+    ],
+  },
+];

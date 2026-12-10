@@ -73,10 +73,13 @@ export default function Especialistas() {
         </Box>
 
         {/* Fila de etiquetas, como un índice */}
-        <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", columnGap: "24px", rowGap: "20px", borderTop: `1px solid ${RULE}`, pt: "16px" }}>
-          <Typography sx={{ ...label, fontSize: { xs: "16px", md: "18px" }, fontWeight: 600, color: "rgba(245,247,251,0.45)", textAlign: "left", fontVariantNumeric: "tabular-nums" }}>04</Typography>
-          <Typography sx={{ ...label, fontSize: { xs: "16px", md: "18px" }, fontWeight: 600, color: WHITE, textAlign: "right" }}>Especialidad</Typography>
-          <Typography sx={{ ...label, color: MUTED, gridColumn: { xs: "1 / -1", md: "2" } }}>
+        {/* como estaba: número + etiqueta a la izquierda, bajada a la derecha, en la misma fila */}
+        <Box sx={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1.4fr)", columnGap: "24px", borderTop: `1px solid ${RULE}`, pt: "16px" }}>
+          <Typography sx={{ ...label, color: WHITE }}>
+            <Box component="span" sx={{ color: FAINT, mr: "10px", fontVariantNumeric: "tabular-nums" }}>/04</Box>
+            Especialidad
+          </Typography>
+          <Typography sx={{ ...label, color: MUTED }}>
             Historia clínica, simulación 3D y técnicas de vanguardia en cada paso.
           </Typography>
         </Box>

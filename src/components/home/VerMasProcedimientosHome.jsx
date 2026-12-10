@@ -1,8 +1,11 @@
 import { Box, Typography } from "@mui/material";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { Link as RouterLink } from "react-router-dom";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, ArrowUpRight } from "lucide-react";
+import "../../pages/ProcedimientosEditorial.css";
+import ProcFrame from "../procedimientos/ProcFrame";
 import { procedimientoPath } from "../../data/procedimientos";
+import { phoneBtnSecondary } from "../UI/phoneButtons";
 
 // Lista compartida con las variantes ?look=tech y ?look=frame (no sacar items de acá).
 export const procedures = [
@@ -67,21 +70,8 @@ const titleSx = {
   letterSpacing: "-0.04em",
   lineHeight: 1.04,
 };
-const pillSx = {
-  alignItems: "center",
-  gap: "4px",
-  borderRadius: "999px",
-  bgcolor: "#EDEEF1",
-  color: "#0b1530",
-  textDecoration: "none",
-  fontFamily: font,
-  fontSize: "14px",
-  fontWeight: 500,
-  flexShrink: 0,
-  border: "1px solid transparent",
-  transition: "border-color 160ms ease-out",
-  "@media (hover:hover)": { "&:hover": { borderColor: "rgba(15,23,42,0.4)" } },
-};
+/* "Ver todos": el secundario del sitio (gris plano, radio 6px), no una pill aparte */
+const pillSx = { ...phoneBtnSecondary, gap: "4px", flexShrink: 0 };
 
 function ProcCell({ p, label, index, big, span = 4, fullXs = false }) {
   const first = index === 0;
@@ -108,7 +98,7 @@ function ProcCell({ p, label, index, big, span = 4, fullXs = false }) {
         sx={{
           overflow: "hidden",
           borderRadius: "6px",
-          aspectRatio: { xs: first ? "16 / 11" : fullXs ? "16 / 9" : "1 / 1", md: big ? "16 / 10" : span === 6 ? "16 / 8" : "4 / 3" },
+          aspectRatio: { xs: "16 / 11", md: "4 / 3" },
           bgcolor: "#EBEDEF",
         }}
       >
@@ -259,7 +249,39 @@ function MobileProcCarousel({ list }) {
 }
 
 /* misma corrección de color para todas las fotos: tono cálido parejo, menos saturación */
-const GRADE = "saturate(1.1) contrast(1.07) brightness(1.03)";   // piel viva: más color y contraste, sin sepia
+const GRADE = "saturate(0.88) contrast(1.03)";   // piel natural: las fotos ya son cálidas; saturar más las volvía naranjas
+
+
+/* ───────── Escritorio y tablet: cards apiladas ─────────
+   Mismos frames que la página de Procedimientos (imagen + texto en gris de la marca). Cada card
+   queda fija (sticky) un poco más abajo que la anterior y la siguiente sube por encima; la de abajo
+   se achica y se sombrea apenas, atado al scroll. Solo transform y opacity: lo hace la GPU. */
+// Datos de cada frame: specs y recuperación de src/data/procedimientos.js
+const STACK = [
+  { id: "01", tag: "Cirugía mamaria", title: "Cirugía mamaria", image: "/images/mama.webp",
+    description: "Forma, posición y proporción, según tu anatomía.",
+    facts: [["Tipo", "Ambulatoria"], ["Simulación", "3D Crisalix"], ["Reposo", "7 días"]] },
+  { id: "01a", tag: "Cirugía mamaria", title: "Aumento mamario", image: "/images/aumento.webp",
+    description: "Volumen y proyección, con simulación 3D antes de decidir.",
+    facts: [["Duración", "90 min"], ["Simulación", "3D Crisalix"], ["Reposo", "7 días"]] },
+  { id: "02", tag: "Contorno corporal", title: "Lipoescultura VASER", image: "/images/lipo.webp",
+    description: "Ultrasonido para definir el contorno corporal.",
+    facts: [["Tipo", "Ambulatoria"], ["Duración", "2–3 h"], ["Reposo", "7–10 días"]] },
+  { id: "06", tag: "Sin cirugía", title: "Tratamientos no invasivos", image: "/images/indibaa.webp", objectPosition: "center 40%",
+    description: "Piel y contorno, sin pasar por quirófano.",
+    facts: [["Lugar", "Consultorio"], ["Sesión", "30–60 min"], ["Reposo", "Mínimo"]] },
+];
+
+/* Tablet y escritorio: grilla de 2 por fila (antes: cards apiladas con sticky, ver git) */
+function ProcGrid() {
+  return (
+    <div className="pf-grid">
+      {STACK.map((item, i) => (
+        <ProcFrame key={item.id} item={item} index={i + 1} variant="card" imgStyle={{ filter: GRADE }} />
+      ))}
+    </div>
+  );
+}
 
 export default function VerMasProcedimientosHome() {
   const list = HOME.map((h) => ({ ...h, p: procedures.find((p) => p.name === h.name) })).filter((h) => h.p);
@@ -289,7 +311,7 @@ export default function VerMasProcedimientosHome() {
           <Typography component="h2" sx={{ ...titleSx, color: "text.primary" }}>Especialistas en</Typography>
           <Typography component="p" sx={{ ...titleSx, color: "#808080" }}>cirugía mamaria</Typography>
         </Box>
-        <Box component={RouterLink} to="/procedimientos" sx={{ ...pillSx, display: { xs: "none", md: "inline-flex" }, height: 40, px: "16px" }}>
+        <Box component={RouterLink} to="/procedimientos" sx={{ ...pillSx, display: { xs: "none", md: "inline-flex" } }}>
           Ver todos <ChevronRight size={15} strokeWidth={1.75} />
         </Box>
       </Box>
@@ -299,25 +321,12 @@ export default function VerMasProcedimientosHome() {
         <MobileProcCarousel list={list} />
       </Box>
 
-      {/* Líneas compartidas: cada celda dibuja arriba y a la derecha; el contenedor cierra izquierda y abajo */}
-      <Box
-        sx={{
-          display: { xs: "none", sm: "grid" },
-          gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", md: "repeat(12, minmax(0, 1fr))" },
-          borderLeft: line,
-          borderBottom: line,
-        }}
-      >
-        {list.map((h, i) => {
-          /* fila 2 reparte las 12 columnas entre las que queden (2 → mitad cada una, 3 → tercios);
-             en teléfono, si la última queda sola, ocupa todo el ancho */
-          const rest = Math.max(list.length - 2, 1);
-          const lastAlone = i === list.length - 1 && (list.length - 1) % 2 === 1;
-          return <ProcCell key={h.name} p={h.p} label={h.label} index={i} big={i < 2} span={12 / rest} fullXs={lastAlone} />;
-        })}
+      {/* Tablet y escritorio: cards apiladas (la grilla de 4 celdas sigue en ProcCell, sin usar) */}
+      <Box sx={{ display: { xs: "none", sm: "block" } }}>
+        <ProcGrid />
       </Box>
 
-      <Box component={RouterLink} to="/procedimientos" sx={{ ...pillSx, display: { xs: "inline-flex", md: "none" }, mt: "24px", height: 44, px: "18px" }}>
+      <Box component={RouterLink} to="/procedimientos" sx={{ ...pillSx, display: { xs: "inline-flex", md: "none" }, mt: "24px", height: 44 }}>
         Ver todos los procedimientos <ChevronRight size={15} strokeWidth={1.75} />
       </Box>
     </Box>

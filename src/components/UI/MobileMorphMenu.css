@@ -16,7 +16,7 @@
 .mm-actions { display:flex; gap:10px; }
 .mm-btn { flex:1; min-height:46px; display:inline-flex; align-items:center; justify-content:center; padding:4px 8px; border:1px solid rgba(180,205,225,.3); border-radius:2px; font-size:13px; font-weight:700; text-transform:uppercase; text-decoration:none; text-align:center; }
 .mm-btn-ghost { color:var(--ink); background:transparent; }
-.mm-btn-primary { color:#eef6fb; background:#16374c; }
+.mm-btn-primary { color:#eef6fb; background:#030a19; }
 .mm-card a,.mm-card button { -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
 .mm-card a:focus-visible,.mm-card button:focus-visible { outline:2px solid #8cc7e7; outline-offset:2px; }
 .mm-row:active,.mm-sub a:active,.mm-close:active,.mm-btn:active { background:rgba(132,185,218,.14); }
@@ -54,7 +54,7 @@
 .mm-divider { margin: 4px 0 14px; background: rgba(15,23,42,.1); }
 .mm-btn { font-family: 'Poppins', sans-serif; font-size: 15px; font-weight: 500; min-height: 46px; border-color: rgba(15,23,42,.16); }
 .mm-btn-ghost { color: var(--ink); background: rgba(255,255,255,.5); }
-.mm-btn-primary { color: #fff; background: #0b1633; border-color: #0b1633; }
+.mm-btn-primary { color: #fff; background: #030a19; border-color: #030a19; }
 .mm-row:active, .mm-sub a:active, .mm-close:active, .mm-btn-ghost:active { background: rgba(15,23,42,.06); }
 .mm-logo img { filter: invert(1); }
 .mm-scrim { background: rgba(10,14,24,.28); }

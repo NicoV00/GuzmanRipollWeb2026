@@ -197,12 +197,16 @@ export function ContactSection({ id }) {
     return () => ctx.revert();
   }, [isMobile]);
 
-  const renderFormCard = (suffix = '', extraClass = '') => (
+  const formTitle = (
+    <>
+      Cirugía estética especializada<br />
+      y resultados naturales
+    </>
+  );
+
+  const renderFormCard = (suffix = '', extraClass = '', withTitle = true) => (
     <div data-reveal className={`contact-form-wrapper ${extraClass}`}>
-      <h3 className="contact-form-title">
-        Cirugía estética especializada<br />
-        y resultados naturales
-      </h3>
+      {withTitle && <h3 className="contact-form-title">{formTitle}</h3>}
 
       <form onSubmit={handleSubmit} onFocus={handleFormFocus} className="contact-form">
         <div className="contact-form-field">
@@ -286,48 +290,47 @@ export function ContactSection({ id }) {
       {/* DESKTOP */}
       {!isMobile && (
       <div className="contact-desktop">
-        <div className="contact-left">
-          {renderFormCard('')}
-        </div>
+        {/* fila 1: título | datos */}
+        <h3 data-reveal className="contact-form-title contact-d-title">{formTitle}</h3>
 
-        <div className="contact-right">
-          <div className="contact-info">
-            <div data-reveal className="contact-row">
-              <span style={LABEL}>CONSULTAS</span>
-              <a href="mailto:info@guzmanripoll.com" style={VALUE}>
-                info@guzmanripoll.com
-              </a>
-            </div>
-
-            <div data-reveal className="contact-row">
-              <span style={LABEL}>TELÉFONO</span>
-              <a href="tel:+59892566656" style={VALUE}>
-                +598 92 566 656
-              </a>
-            </div>
+        <div className="contact-info contact-d-info">
+          <div data-reveal className="contact-row">
+            <span style={LABEL}>CONSULTAS</span>
+            <a href="mailto:info@guzmanripoll.com" style={VALUE}>
+              info@guzmanripoll.com
+            </a>
           </div>
 
-          <div data-reveal className="contact-bottom">
-            <div className="contact-address">
-              <span style={LABEL}>CLÍNICA</span>
+          <div data-reveal className="contact-row">
+            <span style={LABEL}>TELÉFONO</span>
+            <a href="tel:+59892566656" style={VALUE}>
+              +598 92 566 656
+            </a>
+          </div>
+        </div>
 
-              <p>
-                Clínica Select
-                <br />
-                Av. Roosevelt, 20100
-                <br />
-                Maldonado, Uruguay.
-              </p>
-            </div>
+        {/* fila 2: formulario | clínica + imagen (misma altura que el formulario) */}
+        {renderFormCard('', 'contact-d-form', false)}
 
-            <div className="contact-image-wrap">
-              <img
-                src="/images/contacto.webp"
-                alt="Clínica Guzmán Ripoll"
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
+        <div data-reveal className="contact-bottom contact-d-bottom">
+          <div className="contact-address">
+            <span style={LABEL}>CLÍNICA</span>
+            <p>
+              Clínica Select
+              <br />
+              Av. Roosevelt, 20100
+              <br />
+              Maldonado, Uruguay.
+            </p>
+          </div>
+
+          <div className="contact-image-wrap">
+            <img
+              src="/images/contacto.webp"
+              alt="Clínica Guzmán Ripoll"
+              loading="lazy"
+              decoding="async"
+            />
           </div>
         </div>
       </div>
@@ -414,39 +417,26 @@ const CONTACT_CSS = `
            DESKTOP
         ========================= */
         .contact-desktop {
-          height: 100dvh;
+          /* Un frame: dos filas. Arriba título | datos; abajo formulario | clínica + imagen.
+             Todo centrado en el alto de la pantalla, con una separación contenida entre filas. */
+          min-height: max(100dvh, 640px);
           display: grid;
           grid-template-columns: repeat(12, 1fr);
+          grid-template-rows: auto auto;
+          align-content: center;
           column-gap: 24px;
+          row-gap: clamp(56px, 8vh, 96px);
           padding: 132px 64px 64px;
           box-sizing: border-box;
           overflow: hidden;
           position: relative;
           z-index: 1;
-          align-items: center;
         }
 
-        .contact-left {
-          grid-column: 1 / 7;
-          display: flex;
-          flex-direction: column;
-          justify-content: flex-start;
-          align-items: flex-start;
-          height: 100%;
-          /* ═══ AJUSTA ESTE VALOR PARA SUBIR/BAJAR TODO EL BLOQUE IZQUIERDO ═══ */
-          padding-top: 8%;  /* Aumenta para bajar, disminuye para subir */
-        }
-
-        .contact-right {
-          grid-column: 8 / 13;
-          display: flex;
-          flex-direction: column;
-          justify-content: flex-start;
-          align-items: stretch;
-          height: 100%;
-          gap: 44px;
-          padding-top: 8%;
-        }
+        .contact-d-title { grid-column: 1 / 7; grid-row: 1; margin-bottom: 0 !important; }
+        .contact-d-info  { grid-column: 8 / 13; grid-row: 1; align-self: start; padding-top: 4px; /* óptico: mayúscula con mayúscula del título */ }
+        .contact-d-form  { grid-column: 1 / 7; grid-row: 2; height: auto !important; }
+        .contact-d-bottom { grid-column: 8 / 13; grid-row: 2; }
 
         .contact-title {
           margin: 0;
@@ -528,11 +518,9 @@ const CONTACT_CSS = `
           display: grid;
           grid-template-columns: 2fr 3fr;
           column-gap: 24px;
-          align-items: end;  /* Alinea al fondo */
+          align-items: stretch;
           width: 100%;
-          height: 400px;
           will-change: transform, opacity, filter;
-          margin-bottom: 40px;  /* Margen inferior - ajusta aquí */
         }
 
         .contact-address {
@@ -562,8 +550,8 @@ const CONTACT_CSS = `
 
         .contact-image-wrap {
           width: 100%;
-          height: calc(100% - 70px);
-          margin-top: 70px;  /* Baja la imagen */
+          height: 100%;
+          min-height: 260px;
           overflow: hidden;
           border-radius: 4px;
           background: #bdbdb9;
@@ -589,7 +577,7 @@ const CONTACT_CSS = `
           will-change: transform, opacity, filter;
           display: flex;
           flex-direction: column;
-          justify-content: flex-start;
+          justify-content: space-between;  /* título arriba, campos abajo */
           height: 100%;
         }
 
@@ -607,7 +595,7 @@ const CONTACT_CSS = `
           max-width: none;  /* Sin límite de ancho */
           width: 100%;
           /* ═══ AJUSTA ESTA SEPARACIÓN ENTRE TÍTULO Y CAMPOS ═══ */
-          margin-bottom: 40px;  /* Cambia este valor: menos = más cerca, más = más lejos */
+          margin-bottom: 40px;
           text-shadow: none;
         }
 
@@ -615,8 +603,6 @@ const CONTACT_CSS = `
           display: grid;
           grid-template-columns: repeat(3, minmax(0, 1fr));
           gap: 6px;
-          /* ═══ SUBIDOS LOS CAMPOS ═══ */
-          margin-top: 90px;  /* Ajusta: menos = más arriba, más = más abajo */
         }
 
         .contact-form-field {
