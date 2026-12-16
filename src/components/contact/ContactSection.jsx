@@ -482,6 +482,9 @@ const CONTACT_CSS = `
           justify-content: space-between;
           align-self: stretch;
           text-align: left;
+          /* "CLÍNICA" arranca en el borde de arriba de la foto (70px), menos el aire propio de la letra */
+          padding-top: 67px;
+          box-sizing: border-box;
         }
 
         .contact-address p {
