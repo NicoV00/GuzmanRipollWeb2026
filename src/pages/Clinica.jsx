@@ -72,9 +72,9 @@ export default function Clinica({ id }) {
   }, []);
 
   const logos = [
-    { src: '/images/logo-apaisado.png', alt: 'FILACP — Federación Ibero Latinoamericana de Cirugía Plástica' },
-    { src: '/images/logo-scpreu.png', alt: 'SCPREU — Sociedad de Cirugía Plástica y Reconstructiva del Uruguay' },
-    { src: '/images/alam-logo.webp', alt: 'ALAM — Asociación Latinoamericana de Microcirugía', size: 78 },
+    { src: '/images/filacp-color.webp', alt: 'FILACP — Federación Ibero Latinoamericana de Cirugía Plástica', size: 70 },
+    { src: '/images/scpreu-color.webp', alt: 'SCPREU — Sociedad de Cirugía Plástica y Reconstructiva del Uruguay', size: 66 },
+    { src: '/images/alam-color.webp', alt: 'ALAM — Asociación Latinoamericana de Microcirugía', size: 98 },
   ];
 
   /* Grano fino y fijo como el del shader (mismo carácter de arena) + un velo azul noche muy suave:
@@ -287,14 +287,15 @@ export default function Clinica({ id }) {
             </Box>
             <Box sx={{
               display: "grid", gridTemplateColumns: { xs: "repeat(3, minmax(0, 1fr))", md: "repeat(3, minmax(0, 1fr))" },
-              borderTop: "1px solid rgba(15,23,42,.12)", borderBottom: "1px solid rgba(15,23,42,.12)",
-              borderLeft: "1px solid rgba(15,23,42,.12)", borderRight: "1px solid rgba(15,23,42,.12)",
+              border: "1px solid rgba(15,23,42,.28)",
             }}>
               {logos.map((logo, index) => (
                 <Box key={logo.src} sx={{
-                  minHeight: { xs: 108, md: 150 }, display: "flex", alignItems: "center",
+                  minHeight: { xs: 108, md: 180 }, display: "flex", alignItems: "center",
                   justifyContent: "center", p: { xs: "12px", md: "24px" },
-                  borderLeft: index ? "1px solid rgba(15,23,42,.1)" : 0,
+                  borderLeft: index ? "1px solid rgba(15,23,42,.28)" : 0,
+                  transition: "background-color .2s ease-out",
+                  "@media (hover: hover)": { "&:hover": { backgroundColor: "rgba(15,23,42,.05)" } },
                 }}>
                   <img src={logo.src} alt={logo.alt} loading="lazy" decoding="async"
                     style={{ maxHeight: logo.size || 46, maxWidth: "100%", width: "auto", height: "auto", objectFit: "contain", mixBlendMode: "multiply" }} />

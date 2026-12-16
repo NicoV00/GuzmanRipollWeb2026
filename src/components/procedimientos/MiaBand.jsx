@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
 import { procedimientoPath } from "../../data/procedimientos";
 import { whatsappHref } from "../../lib/contacto";
 import MiaMark from "./MiaMark";
@@ -42,7 +41,6 @@ export default function MiaBand({ to }) {
         </div>
         <a className="mia-band__mail" href="mailto:contacto@guzmanripoll.com?subject=Consulta%20desde%20la%20web%20-%20Mia%20Femtech">
           contacto@guzmanripoll.com
-          <ArrowRight size="1.45em" strokeWidth={2.4} aria-hidden="true" />
         </a>
       </div>
     </section>

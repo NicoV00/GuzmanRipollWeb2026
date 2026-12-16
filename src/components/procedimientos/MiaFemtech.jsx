@@ -35,7 +35,7 @@ const MIA_TONE = { bg: "#E8BDCD", fg: "#0b1530" };
 const MIA_ANSWER_BG = "#FBF2F6";
 
 const DATOS = [
-  ["Sin anestesia general", ""],
+  ["Sin anestesia general*", ""],
   ["Dos microincisiones en la axila", ""],
   ["90 minutos de principio a fin", ""],
   ["Vuelta a casa el mismo día", ""],
@@ -44,9 +44,9 @@ const DATOS = [
 const BENEFICIOS = [
   { icon: "hoja", t: "Sutil y natural", d: "Un aumento liviano, con aspecto y tacto natural en cualquier posición." },
   { icon: "corazon", t: "Sin cicatrices en el pecho", d: "Dos cicatrices mínimas, escondidas en el pliegue de la axila." },
-  { icon: "ojo", t: "Sin anestesia general", d: "Menos tiempo en el quirófano y menos complicaciones ligadas a la técnica." },
+  { icon: "ojo", t: "Sin anestesia general*", d: "Menos tiempo en el quirófano y menos complicaciones ligadas a la técnica." },
   { icon: "tejido", t: "Se preserva el tejido", d: "La mama no se diseca: menos dolor y una recuperación más corta." },
-  { icon: "diamante", t: "Implantes Motiva®", d: "Ergonomix2 Diamond®: complicaciones del dispositivo por debajo del 1%." },
+  { icon: "diamante", t: "Implantes Motiva®", d: "Ergonomix2 Diamond®: complicaciones del dispositivo por debajo del 1%.*" },
   { icon: "tilde", t: "Cirujano certificado", d: "Solo lo realizan cirujanos entrenados y certificados en Mia®." }, // A CONFIRMAR
 ];
 
@@ -54,9 +54,9 @@ const BENEFICIOS = [
 const COMPARACION = [
   ["Ideal si", "Buscás un cambio sutil, sin frenar tu rutina", "Buscás más volumen, o lo perdiste con el embarazo o la lactancia"],
   ["Volumen", "Una o dos tallas", "Amplio rango, a medida"],
-  ["Anestesia", "Sin anestesia general", "General"],
+  ["Anestesia", "Sin anestesia general*", "General"],
   ["Cicatrices", "Mínimas, en la axila", "En el surco, la areola o la axila"],
-  ["Vuelta a la rutina", "El mismo día", "7 días de reposo laboral"], // A CONFIRMAR
+  ["Vuelta a la rutina", "El mismo día*", "7 días de reposo laboral"], // A CONFIRMAR
 ];
 
 /* Para quién es y para quién no (lo pide la checklist de la marca). Mismo criterio que la FAQ "¿Quién es candidata?" */
@@ -65,14 +65,14 @@ const PARA_VOS = [
   { title: "La recuperación", items: ["Preferís evitar la anestesia general", "Necesitás volver pronto a tu rutina"] },
 ];
 const OTRA_OPCION = [
-  ["Buscás más volumen", "Aumento mamario tradicional", "01a"],
+  ["Buscás más volumen", "Aumento tradicional", "01a"],
   ["Tenés caída de la mama", "Mastopexia", "01b"],
 ];
 
 const PASOS = [
   { when: "Antes", t: "Consulta de evaluación", d: "Analizamos tu anatomía, tu piel y lo que buscás, y vemos juntos si Mia es la técnica indicada para vos." },
   { when: "Antes", t: "Planificación", d: "Elegimos el implante según tu cuerpo y te contamos cómo va a ser el día, paso a paso." },
-  { when: "El día", t: "Procedimiento", d: "Sin anestesia general, a través de dos microincisiones en la axila. Unos 90 minutos de principio a fin." },
+  { when: "El día", t: "Procedimiento", d: "Sin anestesia general,* a través de dos microincisiones en la axila. Unos 90 minutos de principio a fin." },
   { when: "Después", t: "Vuelta a casa y controles", d: "Volvés a tu casa ese mismo día y te acompañamos en cada control de tu evolución." },
 ];
 
@@ -243,7 +243,7 @@ export default function MiaFemtech() {
       <section className="mia-hero">
         <GlassTag tone="pink">Nuevo en Uruguay</GlassTag>{/* A CONFIRMAR: únicos en Uruguay */}
         <h1><span><MiaMark /></span><br /><span className="mia-nowrap">Armonización mamaria</span><br /><span className="mia-nowrap">mínimamente invasiva</span></h1>
-        <p>Un aumento sutil y natural, sin anestesia general, sin cicatrices en el pecho y con vuelta a casa el mismo día.</p>
+        <p>Un aumento sutil y natural, sin anestesia general,* sin cicatrices en el pecho y con vuelta a casa el mismo día.</p>
         <div className="mia-hero__actions">
           <a className="mia-btn mia-btn--pink" href={WA} target="_blank" rel="noopener noreferrer">Agendar consulta</a>
           <a className="mia-btn mia-btn--ghost" href="#que-es">Cómo funciona</a>
@@ -281,7 +281,7 @@ export default function MiaFemtech() {
 
       {/* ¿Es para vos? + comparación con el tradicional: las dos sobre el mismo shader */}
       <div ref={fitRef} className="mia-ink">
-      <MiaShader print base="#A14C74" ink="#C97D9C" deep="#7C3058" seed={27} />
+      <MiaShader print base="#BB5C81" ink="#DE97B0" deep="#94416A" seed={27} />
       <section className="mia-fit" aria-labelledby="mia-fit-title">
         <div className="pe-wrap mia-fit__inner">
           <div className="mia-fit__head">
@@ -362,7 +362,7 @@ export default function MiaFemtech() {
 
       {/* Notas de los claims (las pide la marca): debajo de las preguntas y con su mismo ancho */}
       <div className="pe-wrap mia-notes"><p>
-        El uso de anestesia general queda a criterio del cirujano y puede ser necesario en algunos casos según la historia clínica. Los resultados, la experiencia y el tiempo de recuperación con Mia® pueden variar de una persona a otra; consultá con tu médico antes de retomar tu actividad habitual. La tasa de complicaciones del dispositivo inferior al 1% surge de datos en archivo de Establishment Labs®. Mia Femtech®, Motiva® y Ergonomix2 Diamond® son marcas registradas de Establishment Labs S.A.
+        * El uso de anestesia general queda a criterio del cirujano y puede ser necesario en algunos casos según la historia clínica. Los resultados, la experiencia y el tiempo de recuperación con Mia® pueden variar de una persona a otra; consultá con tu médico antes de retomar tu actividad habitual. La tasa de complicaciones del dispositivo inferior al 1% surge de datos en archivo de Establishment Labs®. Mia Femtech®, Motiva® y Ergonomix2 Diamond® son marcas registradas de Establishment Labs S.A.
       </p></div>
 
       {/* Último CTA antes del footer: franja con la disposición de spring.tech · marca | { texto + botón } | íconos */}

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react"
+import React, { Fragment, useEffect, useRef } from "react"
 import { Box, Typography } from "@mui/material"
 import { gsap } from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
@@ -13,6 +13,8 @@ export const PurposeSection = ({ dark = false }) => {
 
     const headlineText = '"La belleza que buscamos no es solo estética, sino la que potencia tu bienestar, transformando tu confianza y tu equilibrio integral."'
     const words = headlineText.split(" ")
+    // Cortes de línea en teléfono, a mano: renglones parejos y ninguna palabra sola
+    const phoneBreakAfter = new Set([2, 6, 10, 13, 15, 18]) // …que | …solo | …que | bienestar, | …tu | …tu
 
     useEffect(() => {
         const ctx = gsap.context(() => {
@@ -79,18 +81,21 @@ export const PurposeSection = ({ dark = false }) => {
                     fontFamily: "Poppins, sans-serif",
                     ...T_DISPLAY,
                     // en el bloque oscuro de Clínica: misma medida que el titular del hero de la página
-                    ...(dark && { fontSize: { xs: "clamp(34px, 9.4vw, 42px)", sm: "40px", md: "clamp(36px, 3.9vw, 72px)" }, fontWeight: 500, lineHeight: 1.08, letterSpacing: "-0.04em" }),
+                    ...(dark && { fontSize: { xs: "min(calc((100vw - 40px) / 10.7), 42px)", sm: "40px", md: "clamp(36px, 3.9vw, 72px)" }, fontWeight: 500, lineHeight: 1.08, letterSpacing: "-0.04em" }),
                     pb: "0.14em",   // la "g" de la última línea no se corta (el contenedor recorta lo que sobresale)
                     color: dark ? "#F5F7FB" : "black",
                     textAlign: "left",
                     overflow: "hidden"
                 }}>
                     {words.map((word, i) => (
-                        <Box component="span" key={i} sx={{ display: "inline-block", overflow: "hidden", verticalAlign: "bottom", mr: "0.25em", pb: "0.14em", mb: "-0.14em" }}>
+                        <Fragment key={i}>
+                        <Box component="span" sx={{ display: "inline-block", overflow: "hidden", verticalAlign: "bottom", mr: "0.25em", pb: "0.14em", mb: "-0.14em" }}>
                             <Box component="span" className="headline-word" sx={{ display: "inline-block", willChange: "transform" }}>
                                 {word}
                             </Box>
                         </Box>
+                        {phoneBreakAfter.has(i) && <Box component="br" sx={{ display: { xs: "inline", sm: "none" } }} />}
+                        </Fragment>
                     ))}
                 </Typography>
             </Box>

@@ -65,7 +65,7 @@ export default function Conexion() {
         maxHeight: { md: "980px" },
         marginTop: 0,
         marginBottom: { xs: 6, md: 0 },
-        marginLeft: { xs: "20px", md: "var(--page-x)" },
+        marginLeft: "20px",   // en escritorio rompe el margen de la página y se estira hacia la izquierda
         marginRight: { xs: "20px", md: 0 },   // mismo margen a los dos lados en teléfono
         zIndex: 1,
         order: { xs: 1, md: 1 },
@@ -104,7 +104,8 @@ export default function Conexion() {
               ...sectionTitle,
               px: 0,
               whiteSpace: "nowrap",
-              mb: { xs: 5, md: 8 },
+              mt: { md: "24px" },   // apenas por debajo del borde de la foto
+              mb: { xs: 5, md: "clamp(64px, 6.25vw, 120px)" },
               textAlign: "left"
             }}
           >

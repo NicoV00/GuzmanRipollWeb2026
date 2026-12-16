@@ -57,38 +57,50 @@ void main(){
   gl_FragColor=vec4(c,1.);
 }`;
 
-/* Variante "print" (bloque "Mia es para vos?" + comparación, como "Made for your team" de spring.tech): formas
-   grandes tipo foto en dos tintas (deep → base → ink), con las líneas en TODO el bloque y grano de
-   impresión en los bordes de las formas. Debajo de los textos el claro se apaga: se lee siempre. */
+/* Variante "print" (bloque "Mia es para vos?" + comparación). Mismo efecto que la frase de arriba: color
+   plano y tintas que aparecen solo en líneas, cuyo grosor sale de la forma (donde no hay forma, no hay
+   rayado). Lo propio de este bloque: formas más grandes, con fundidos largos, y grano de impresión que
+   deshace las líneas en los bordes, como las fotos tratadas de spring.tech. */
 const FORM_PRINT = FORM.slice(0, FORM.indexOf("void main")) + `
+// pliegue: entra suave (0 → .20) y se funde todavía más de a poco a lo largo de w. Con una entrada
+// más corta el borde se ve como una línea dibujada
+float fold(float d,float w){ float k=smoothstep(0.,1.,(d-.12)/w); return smoothstep(0.,.20,d)*(1.-k); }
 void main(){
   vec2 px=gl_FragCoord.xy/uTex*uRes;
   vec2 n=px/uRes;                           // 0..1, y hacia arriba
   float top=uRes.y-px.y;                    // px desde arriba del bloque
-  vec2 uv=px/max(uRes.x*.62,min(uRes.y,900.));
-  float t=uT*.034;
-  vec2 q=vec2(fbm(uv*.95+vec2(t,-t*.5)),fbm(uv*.95+vec2(5.2-t*.4,1.3+t*.8)));
-  float f=fbm(uv*vec2(1.0,1.35)+q*2.1+vec2(-t*.5,2.4));
-  float g=fbm(uv*1.9+q.yx*1.6+vec2(8.1,t*.6));
-  float v=smoothstep(.36,.50,f)*.5+smoothstep(.50,.62,f)*.5; // dos mesetas con borde definido
-  v=mix(v,1.-v,smoothstep(.60,.68,g)*.55);                   // pliegues que cruzan la forma
-  float cols=smoothstep(.28,.42,n.x)*smoothstep(180.,310.,top);
-  float head=smoothstep(.40,.28,n.x)*smoothstep(410.,310.,top);
-  float low=smoothstep(540.,700.,top)*.9;    // de ahí para abajo está la tabla, a todo el ancho
-  float safe=uRes.x<921. ? .85 : max(max(cols,head*.8),low);
-  gl_FragColor=vec4(v*mix(1.,.5,safe),0.,0.,1.);
+  bool phone=uRes.x<600.;                   // teléfono: formas más chicas, para que se vea más de una por pantalla
+  vec2 uv=px/(phone ? uRes.x*1.5 : max(uRes.x*.62,min(uRes.y,900.)));
+  float t=uT*.03;
+  vec2 q=vec2(fbm(uv*.8+vec2(t,-t*.5)),fbm(uv*.8+vec2(5.2-t*.4,1.3+t*.8)));
+  float f=noise(uv*vec2(.95,1.25)+q*1.9+vec2(-t*.5,2.4))*.86+noise(uv*2.1+q*1.4+9.)*.14;
+  float g=noise(uv*1.15+q.yx*1.7+vec2(8.1,t*.6));
+  float a=fold(f-.47,.36);                  // sombra
+  if(phone) a=max(a,smoothstep(.46,.64,f)); // en teléfono, con más cuerpo
+  float b=fold(g-.48,.42)*(1.-a);           // luz, nunca encima de la sombra
+  // detrás de los textos la luz se apaga de a poco, en diagonal
+  float safe=phone ? .6 : uRes.x<921. ? .7 : smoothstep(0.,1.,clamp(n.x*.55+top/900.-.1,0.,1.));
+  gl_FragColor=vec4(a,b*mix(1.,.45,safe),0.,1.);
 }`;
 const LINES_PRINT = `${COMMON}
 uniform float uDpr; uniform float uRows; uniform sampler2D uForm;
 uniform vec3 uBase; uniform vec3 uInk; uniform vec3 uDeep;
+float tint(float k,float y,float aa,float g){ // k: cuánta forma hay · g: grano (-.5..+.5)
+  float body=smoothstep(.02,.30,k);
+  float w=k*.80+g*1.25*body*(1.2-k);        // el grano muerde el grosor de la línea, más en el fundido
+  return smoothstep(w+aa,w-aa,y)*body;
+}
 void main(){
   vec2 px=gl_FragCoord.xy/uDpr;
-  float v=texture2D(uForm,px/uRes).r;
-  float edge=abs(sin(v*6.28318));           // 1 en los bordes de las formas, 0 en los tres planos
-  float line=cos(px.y/${PERIOD}.*6.28318)*.5;
-  float grain=hash(floor(px*.8))-.5;
-  v+=line*(.17+.12*edge)+grain*(.07+.30*edge);
-  vec3 c=v<.5 ? mix(uDeep,uBase,clamp(v*2.,0.,1.)) : mix(uBase,uInk,clamp(v*2.-1.,0.,1.));
+  vec2 ab=texture2D(uForm,px/uRes).rg;
+  float y=abs(fract(px.y/${PERIOD}.)-.5)*2.; // 0 en el centro de la línea, 1 en el borde
+  float aa=2./(${PERIOD}.*uDpr)+.22;       // línea de borde blando: se insinúa, no se marca
+  float g=hash(floor(px*.9))*.65+hash(floor(px*.45)+31.)*.35-.5;
+  vec3 deep=uRes.x<600. ? uDeep*.86 : uDeep; // en teléfono la sombra es más profunda: más relieve y mejor lectura
+  vec3 c=uBase;
+  c=mix(c,uInk,ab.y*.26+tint(ab.y,y,aa,g)*.34);
+  c=mix(c,deep,ab.x*.40+tint(ab.x,y,aa,g)*.36);
+  c+=g*(.026+.085*max(ab.x,ab.y));           // grano fino en todo, más visible sobre las formas
   gl_FragColor=vec4(c,1.);
 }`;
 

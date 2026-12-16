@@ -359,8 +359,10 @@ const CONTACT_CSS = `
         /* =========================
            DESKTOP
         ========================= */
+        /* Una sola fila tan alta como el formulario: la foto y la dirección terminan
+           a la altura del widget de Cloudflare. */
         .contact-desktop {
-          height: calc(100dvh - var(--bar-h));
+          min-height: calc(100dvh - var(--bar-h));
           display: grid;
           grid-template-columns: repeat(12, 1fr);
           column-gap: 24px;
@@ -369,7 +371,8 @@ const CONTACT_CSS = `
           overflow: hidden;
           position: relative;
           z-index: 1;
-          align-items: center;
+          align-items: stretch;
+          align-content: start;
         }
 
         .contact-left {
@@ -378,7 +381,6 @@ const CONTACT_CSS = `
           flex-direction: column;
           justify-content: flex-start;
           align-items: flex-start;
-          height: 100%;
           padding-top: 8%;
         }
 
@@ -388,7 +390,6 @@ const CONTACT_CSS = `
           flex-direction: column;
           justify-content: flex-start;
           align-items: stretch;
-          height: 100%;
           gap: 44px;
           padding-top: 8%;
         }
@@ -472,8 +473,7 @@ const CONTACT_CSS = `
           column-gap: 24px;
           align-items: end;
           width: 100%;
-          height: 400px;
-          margin-bottom: 40px;
+          flex: 1 0 400px;
         }
 
         .contact-address {
@@ -520,6 +520,10 @@ const CONTACT_CSS = `
           transform: scale(1.025);
           will-change: transform;
         }
+
+        /* la foto llena el alto que le toca, sin imponer el suyo */
+        .contact-desktop .contact-image-wrap { position: relative; height: auto; }
+        .contact-desktop .contact-image-wrap img { position: absolute; inset: 0; }
 
         /* =========================
            FORMULARIO
@@ -617,8 +621,12 @@ const CONTACT_CSS = `
 
         .contact-turnstile {
           grid-column: 1 / -1;
-          min-height: 65px;
+          height: 65px;
         }
+
+        /* el aviso de envío cae debajo del formulario sin estirar la foto de al lado */
+        .contact-desktop .contact-form { position: relative; }
+        .contact-desktop .contact-form-status { position: absolute; top: calc(100% + 10px); left: 0; }
 
         .contact-form-status {
           grid-column: 1 / -1;
