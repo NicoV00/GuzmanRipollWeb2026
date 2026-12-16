@@ -1,0 +1,54 @@
+/* Páginas legales con el diseño de spring.tech/privacy (medidas tomadas de su CSS).
+   Fondo gris, documento de 900px y un índice blanco fijo a la derecha. */
+.legal {
+  --legal-ink: #1c1c1f;
+  --legal-text: #5f6068;
+  --legal-muted: #86878f;
+  --legal-rule: #f2f3f5;
+  --legal-on: #0077B8;      /* celeste de la marca (activo) */
+  --legal-hover: #BFE0F2;   /* celeste suave (hover) */
+  display: flex; justify-content: center; align-items: flex-start; gap: 32px;
+  padding: 151px var(--page-x, 64px) 120px;
+  background: #E6E6E6;
+  font-family: Poppins, sans-serif; text-align: left;
+}
+.legal__doc { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 32px; }
+.legal__head, .legal__body { width: 100%; max-width: 900px; }
+.legal__head { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+.legal__mark { width: 50px; height: 50px; object-fit: contain; display: block; }
+.legal__title { margin: 0; font-size: 54px; font-weight: 400; line-height: 1.2; letter-spacing: -0.02em; color: var(--legal-ink); }
+.legal__updated { margin: 0; padding-bottom: 20px; font-size: 18px; line-height: 1.1; letter-spacing: -0.01em; color: var(--legal-text); }
+.legal__body { display: flex; flex-direction: column; gap: 24px; font-size: 16px; line-height: 1.5; letter-spacing: -0.01em; color: var(--legal-text); }
+.legal__body p { margin: 0; }
+.legal__body a { color: var(--legal-ink); text-decoration: underline; text-underline-offset: 2px; }
+.legal__section { display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 140px; }
+.legal__section h2 { margin: 0; font-size: 22px; font-weight: 500; line-height: 1.4; letter-spacing: -0.01em; color: var(--legal-ink); }
+.legal__list { margin: 0; padding-left: 22px; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.legal__list li { position: relative; }
+.legal__list li::before { content: ""; position: absolute; top: 0.68em; left: -16px; width: 4px; height: 4px; background: currentColor; }
+
+.legal__toc { flex: 0 0 360px; position: sticky; top: 120px; background: #fff; }
+.legal__toc ul { margin: 0; padding: 0; list-style: none; }
+.legal__tocItem {
+  display: flex; align-items: center; gap: 14px; padding: 11px 20px;
+  border-bottom: 1px solid var(--legal-rule);
+  font-size: 15px; line-height: 1.45; color: var(--legal-muted); text-decoration: none;
+  transition: background-color 160ms ease-out, color 160ms ease-out;
+}
+.legal__toc li:last-child .legal__tocItem { border-bottom: 0; }
+.legal__tocItem::before { content: ""; flex: 0 0 4px; height: 4px; background: currentColor; }
+@media (hover: hover) { .legal__tocItem:hover { background: var(--legal-hover); color: var(--legal-ink); } }
+.legal__tocItem[data-active="true"] { background: var(--legal-on); color: #fff; }
+.legal__tocItem:focus-visible { outline: 2px solid var(--legal-ink); outline-offset: -2px; }
+
+@media (max-width: 1100px) {
+  .legal { padding-inline: 40px; }
+  .legal__toc { display: none; }
+}
+@media (max-width: 767px) {
+  .legal { padding: 148px 20px 100px; }
+  .legal__title { font-size: 30px; letter-spacing: -0.02em; }
+  .legal__updated { font-size: 15px; padding-bottom: 16px; }
+  .legal__body { gap: 18px; font-size: 15px; }
+  .legal__section h2 { font-size: 18px; }
+}

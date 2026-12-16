@@ -153,8 +153,8 @@ export function ResultsCarousel() {
       {/* Grid de 12 columnas */}
       <div
         style={{
-          paddingLeft: "70px",
-          paddingRight: "70px",
+          paddingLeft: "var(--page-x)",
+          paddingRight: "var(--page-x)",
           paddingBottom: "100px",
           maxWidth: "1920px",
           margin: "0 auto",

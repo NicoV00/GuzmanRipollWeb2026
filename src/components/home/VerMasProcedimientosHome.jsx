@@ -1,4 +1,5 @@
 import { Box, Typography } from "@mui/material";
+import { T_SECTION_NUM, T_SECTION_NAME } from "../../styles/typeScale";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import { ChevronRight, ArrowUpRight } from "lucide-react";
@@ -63,12 +64,15 @@ const HOME = [
 
 const font = "Poppins, sans-serif";
 const line = "1px solid rgba(15,23,42,0.08)";
+/* estilo spring.tech (igual que "FAQs" y Testimonios): un solo color, peso 500 */
 const titleSx = {
   fontFamily: font,
-  fontWeight: 400,
-  fontSize: { xs: "clamp(30px, 8.5vw, 40px)", md: "48px", xl: "60px" },
-  letterSpacing: "-0.04em",
-  lineHeight: 1.04,
+  fontWeight: 500,
+  fontSize: { xs: "clamp(34px, 9vw, 42px)", md: "clamp(40px, 3.2vw, 64px)" },
+  letterSpacing: "-0.035em",
+  lineHeight: 1.15,
+  textWrap: "balance",
+  m: 0,
 };
 /* "Ver todos": el secundario del sitio (gris plano, radio 6px), no una pill aparte */
 const pillSx = { ...phoneBtnSecondary, gap: "4px", flexShrink: 0 };
@@ -262,7 +266,7 @@ const STACK = [
     description: "Forma, posición y proporción, según tu anatomía.",
     facts: [["Tipo", "Ambulatoria"], ["Simulación", "3D Crisalix"], ["Reposo", "7 días"]] },
   { id: "01a", tag: "Cirugía mamaria", title: "Aumento mamario", image: "/images/aumento.webp",
-    description: "Volumen y proyección, con simulación 3D antes de decidir.",
+    description: "Volumen y proyección, a tu medida.",
     facts: [["Duración", "90 min"], ["Simulación", "3D Crisalix"], ["Reposo", "7 días"]] },
   { id: "02", tag: "Contorno corporal", title: "Lipoescultura VASER", image: "/images/lipo.webp",
     description: "Ultrasonido para definir el contorno corporal.",
@@ -272,12 +276,14 @@ const STACK = [
     facts: [["Lugar", "Consultorio"], ["Sesión", "30–60 min"], ["Reposo", "Mínimo"]] },
 ];
 
-/* Tablet y escritorio: grilla de 2 por fila (antes: cards apiladas con sticky, ver git) */
+/* Tablet y escritorio: un procedimiento por fila, imagen a la izquierda e info a la derecha
+   (como los equipos de No invasivos). ?cards=grid vuelve a la grilla de 2 por fila para comparar. */
 function ProcGrid() {
+  const grid = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("cards") === "grid";
   return (
-    <div className="pf-grid">
+    <div className={grid ? "pf-grid" : "pf-list"}>
       {STACK.map((item, i) => (
-        <ProcFrame key={item.id} item={item} index={i + 1} variant="card" imgStyle={{ filter: GRADE }} />
+        <ProcFrame key={item.id} item={item} index={i + 1} variant={grid ? "card" : "row"} flip={i % 2 === 1} imgStyle={{ filter: GRADE }} />
       ))}
     </div>
   );
@@ -291,7 +297,7 @@ export default function VerMasProcedimientosHome() {
       id="procedimientos-home-section" // lo usa MobileFloatingBar
       component="section"
       sx={{
-        px: { xs: "20px", md: "70px" },
+        px: { xs: "20px", md: "var(--page-x)" },
         pt: { xs: "64px", md: "120px" },
         pb: { xs: "72px", md: "120px" },
         bgcolor: "#FAFFFF",
@@ -301,15 +307,14 @@ export default function VerMasProcedimientosHome() {
       <Box sx={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: "24px", mb: { xs: "32px", md: "56px" } }}>
         <Box>
           <Box sx={{ display: "flex", alignItems: "baseline", gap: "10px", mb: { xs: "20px", md: "24px" } }}>
-            <Typography component="span" sx={{ fontFamily: font, fontSize: { xs: "16px", md: "18px" }, fontWeight: 600, color: "rgba(0,0,0,0.42)", lineHeight: 1 }}>
-              02
+            <Typography component="span" sx={T_SECTION_NUM}>
+              03
             </Typography>
-            <Typography component="span" sx={{ fontFamily: font, fontSize: { xs: "16px", md: "18px" }, fontWeight: 500, textTransform: "uppercase", color: "#000", letterSpacing: "0.03em", lineHeight: 1 }}>
+            <Typography component="span" sx={T_SECTION_NAME}>
               Procedimientos
             </Typography>
           </Box>
-          <Typography component="h2" sx={{ ...titleSx, color: "text.primary" }}>Especialistas en</Typography>
-          <Typography component="p" sx={{ ...titleSx, color: "#808080" }}>cirugía mamaria</Typography>
+          <Typography component="h2" sx={{ ...titleSx, color: "#0b1530" }}>Especialistas en cirugía mamaria</Typography>
         </Box>
         <Box component={RouterLink} to="/procedimientos" sx={{ ...pillSx, display: { xs: "none", md: "inline-flex" } }}>
           Ver todos <ChevronRight size={15} strokeWidth={1.75} />

@@ -5,6 +5,7 @@ import { phoneBtn, phoneBtnPrimary } from "../UI/phoneButtons";
 import { procedimientoPath } from "../../data/procedimientos";
 import "../../pages/ProcedimientosEditorial.css";
 import "./ProcFrame.css";
+import { whatsappHref } from "../../lib/contacto";
 
 /* Frame de un procedimiento (home y página de Procedimientos): imagen + texto.
    Texto en Poppins: rótulo chico, título liviano, una línea de bajada, tres datos que responden
@@ -12,7 +13,6 @@ import "./ProcFrame.css";
    sitio: primario azul "Ver procedimiento" y secundario "Consultar" (WhatsApp con el procedimiento
    ya escrito: es el canal por el que llegan las consultas). */
 
-const WA = "https://wa.me/59892566656";
 
 const btnSecondary = {
   ...phoneBtn,
@@ -24,10 +24,10 @@ const btnSecondary = {
 
 /* variant="card": tarjeta vertical (imagen arriba, texto abajo) para la grilla de 2 por fila de la
    home. Sin botones: "Ver procedimiento" como rótulo en mayúscula al pie y toda la tarjeta es link. */
-export default function ProcFrame({ item, index, flip = false, featured = false, variant = "row", cta = "Ver procedimiento", imgStyle, children, after }) {
+export default function ProcFrame({ item, flip = false, featured = false, variant = "row", cta = "Ver procedimiento", imgStyle, children, after }) {
   const card = variant === "card";
   const to = procedimientoPath(item.id);
-  const wa = `${WA}?text=${encodeURIComponent(`Hola, quiero consultar por ${item.title.toLowerCase()}.`)}`;
+  const wa = whatsappHref(item.title.toLowerCase());
   return (
     <section className={`pe-frame pf${card ? " pf--card" : ""}${flip && !card ? " pe-frame--flip" : ""}${featured ? " pe-frame--featured" : ""}`}>
       <Link className="pe-frame__image" to={to} tabIndex={-1} aria-hidden="true">
@@ -37,12 +37,10 @@ export default function ProcFrame({ item, index, flip = false, featured = false,
         {/* pf-main / pf-side: en la tarjeta ancha (≥1200px) los datos y el link pasan a una columna a la
             derecha; en el resto son display: contents y el texto queda en una sola columna */}
         <div className="pf-main">
-          <div className="pf-meta">
-            <span>{String(index).padStart(2, "0")}</span>
-            <span>{item.tag}</span>
-          </div>
+          {/* sin rótulo "01 CIRUGÍA MAMARIA": repetía el título. La destacada va sin bajada:
+              ya tiene la lista de cirugías y así entra a la altura de la foto */}
           <h3>{item.title}</h3>
-          <p>{item.description}</p>
+          {!featured && <p>{item.description}</p>}
         </div>
         <div className="pf-side">
           {item.facts && (

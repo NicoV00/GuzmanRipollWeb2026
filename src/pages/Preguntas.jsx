@@ -1,3 +1,4 @@
+import useEditorialMotion from "../hooks/useEditorialMotion";
 import { Box, Typography } from "@mui/material";
 import { Link as RouterLink } from "react-router-dom";
 import { useEffect } from "react";
@@ -7,6 +8,7 @@ import { preguntasGrupos, PENDIENTE_LABEL } from "../data/preguntas";
 import { procedimientoPath } from "../data/procedimientos";
 import AskAI from "../components/home/AskAI";
 import Footer from "../components/UI/Footer";
+import { WHATSAPP_HREF } from "../lib/contacto";
 
 /* Guía del paciente: todas las respuestas visibles (sin acordeón) para que se lean de un vistazo
    y para que Google y los asistentes de IA encuentren cada respuesta completa en la página.
@@ -44,6 +46,7 @@ function PendienteBadge() {
 }
 
 export default function Preguntas() {
+  const introRef = useEditorialMotion({ intro: ":scope > h1, :scope > p" });
   useSEO(PAGE_SEO["/preguntas"]);
   useEffect(() => { window.scrollTo(0, 0); }, []);
 
@@ -54,13 +57,13 @@ export default function Preguntas() {
           display: "grid",
           gridTemplateColumns: "repeat(12, 1fr)",
           columnGap: { md: "32px" },
-          px: { xs: "20px", md: "70px" },
+          px: { xs: "20px", md: "var(--page-x)" },
           pt: { xs: "132px", md: "180px" },
           pb: { xs: "48px", md: "96px" },
         }}
       >
         {/* Columna izquierda: título, índice y bloque de IA (fija en escritorio) */}
-        <Box
+        <Box ref={introRef}
           sx={{
             gridColumn: { xs: "1 / 13", md: "1 / 5" },
             alignSelf: "start",
@@ -162,7 +165,7 @@ export default function Preguntas() {
               Escribinos
             </Box>{" "}
             o por WhatsApp al{" "}
-            <Box component="a" href="https://wa.me/59892566656" sx={{ color: "#0b1530", fontWeight: 500, textUnderlineOffset: "3px" }}>
+            <Box component="a" href={WHATSAPP_HREF} sx={{ color: "#0b1530", fontWeight: 500, textUnderlineOffset: "3px" }}>
               +598 92 566 656
             </Box>
             .

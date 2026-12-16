@@ -23,10 +23,10 @@ export default function CTAFooterHome({ edgeColor = "#FAFFFF" }) {
       </Box>
 
       {/* borde superior con forma: lo claro de la sección de arriba entrando en el bloque; se invierte al scrollear */}
-      <ScrollEdge edge="top" mode="invert" color={edgeColor} height={{ base: 10, md: "clamp(12px, 0.95vw, 18px)" }} x1={130} ramp={85} k={14} />
+      <ScrollEdge edge="top" mode="invert" color={edgeColor} height={{ base: 22, md: "clamp(12px, 0.95vw, 18px)" }} x1={130} ramp={85} k={14} />
 
       {/* CTA centrado, como pausa final antes del footer */}
-      <Box sx={{ maxWidth: "1920px", mx: "auto", px: { xs: "20px", md: "70px" }, pt: { xs: "112px", md: "168px" }, pb: { xs: "88px", md: "136px" }, textAlign: "center" }}>
+      <Box sx={{ maxWidth: "1920px", mx: "auto", px: { xs: "20px", md: "var(--page-x)" }, pt: { xs: "112px", md: "168px" }, pb: { xs: "88px", md: "136px" }, textAlign: "center" }}>
         <ScrollReveal>
           <Typography
             component="h2"

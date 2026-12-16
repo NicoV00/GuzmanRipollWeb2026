@@ -113,6 +113,22 @@
   backdrop-filter: blur(var(--blur)) saturate(var(--sat)) var(--glass-f);
 }
 
+/* Modo plano (Safari/iOS y Firefox): sin refracción. Vidrio gris neutro semiopaco, con un blur
+   corto y un solo filete claro: se lee igual sobre fondos claros y oscuros y no se ve lechoso. */
+.mobile-glass-nav[data-refract="false"] {
+  /* gris neutro (sin tinte azul) y algo translúcido: se lee como vidrio, no como pastilla sólida */
+  background: linear-gradient(180deg, rgba(92, 94, 98, 0.62), rgba(70, 72, 76, 0.68));
+  -webkit-backdrop-filter: blur(24px) saturate(115%);
+  backdrop-filter: blur(24px) saturate(115%);
+  box-shadow:
+    0 12px 28px -14px rgb(0 0 0 / 0.35),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.mobile-glass-nav[data-refract="false"]::before,
+.mobile-glass-nav[data-refract="false"]::after { display: none; }
+.mobile-glass-halo[data-refract="false"] { display: none !important; }
+
 /* Modo copia (Safari/Firefox/iOS): sin backdrop-filter; una copia del fondo, filtrada
    con filter:url(), hace de vidrio. El velo blanco pasa a una capa propia encima. */
 .mobile-glass-nav[data-refract="copy"] {

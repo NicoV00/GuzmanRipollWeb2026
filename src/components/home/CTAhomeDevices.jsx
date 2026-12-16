@@ -198,6 +198,45 @@ const CHAT = [
 
 const SPRING = { type: "spring", duration: 0.42, bounce: 0.12 };
 
+/* Teclado (solo teléfono): distribución en español con ñ. La tecla de la última letra tipeada
+   se ilumina y muestra la vista ampliada arriba, como en un teclado real. */
+const KB_ROWS = [
+  ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p"],
+  ["a", "s", "d", "f", "g", "h", "j", "k", "l", "ñ"],
+  ["shift", "z", "x", "c", "v", "b", "n", "m", "del"],
+  ["123", "emoji", "space", "intro"],
+];
+const KB_PLAIN = { "á": "a", "é": "e", "í": "i", "ó": "o", "ú": "u", "ü": "u" };
+const kbKeyFor = (ch) => {
+  if (!ch) return null;
+  if (ch === " ") return "space";
+  const c = ch.toLowerCase();
+  const k = KB_PLAIN[c] || c;
+  return /[a-zñ]/.test(k) ? k : "123";
+};
+const KB_LABEL = { shift: "⇧", del: "⌫", space: "espacio", emoji: "☺", intro: "intro" };
+
+function ChatKeyboard({ draft }) {
+  const hit = kbKeyFor(draft.slice(-1));
+  return (
+    <div className="chat-kb" aria-hidden="true">
+      {KB_ROWS.map((row, r) => (
+        <div key={r} className={`chat-kb-row r${r}`}>
+          {row.map((k) => {
+            const fn = k.length > 1;
+            return (
+              <span key={k} className={`chat-k k-${fn ? k : "l"}${fn ? " fn" : ""}${hit === k ? " on" : ""}`} data-k={fn ? undefined : k}>
+                {KB_LABEL[k] ?? k}
+              </span>
+            );
+          })}
+        </div>
+      ))}
+      <span className="chat-kb-home" />
+    </div>
+  );
+}
+
 export function RecoveryChatIllustration() {
   const ref = useRef(null);
   const inView = useInView(ref, { margin: "-15% 0px" });
@@ -254,7 +293,7 @@ export function RecoveryChatIllustration() {
 
   // teléfono: panel más alto para que el iPhone se vea grande y casi entero
   return (
-    <IllustrationPanel sx={{ backgroundColor: "transparent", height: { xs: "440px", md: "310px" } }}>
+    <IllustrationPanel sx={{ backgroundColor: "transparent", height: { xs: "540px", md: "310px" } }}>
       <Box ref={ref} className="chat-stage">
         <span className="chat-glow" aria-hidden="true" />
         <motion.div
@@ -337,6 +376,7 @@ export function RecoveryChatIllustration() {
                   </motion.span>
                 </span>
               </div>
+              <ChatKeyboard draft={draft} />
             </div>
           </div>
         </motion.div>

@@ -17,7 +17,7 @@ export default function NotFound() {
         gridTemplateColumns: "repeat(12, minmax(0, 1fr))",
         gridTemplateRows: "auto auto 1fr",
         columnGap: "20px",
-        px: { xs: "20px", md: "70px" },
+        px: { xs: "20px", md: "var(--page-x)" },
         pt: { xs: "100px", md: "120px" },
         pb: { xs: "40px", md: "60px" },
       }}

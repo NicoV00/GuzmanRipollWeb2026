@@ -1,7 +1,7 @@
-import { useEffect } from "react";
-import { Box, Typography } from "@mui/material";
+import { useEffect, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import Footer from "../components/UI/Footer";
+import "./Legal.css";
 import useSEO from "../hooks/useSEO";
 import { PAGE_SEO } from "../seo/seo";
 
@@ -87,148 +87,94 @@ const secciones = [
 
 export default function PoliticaPrivacidad() {
   useSEO(PAGE_SEO["/politica-privacidad"]);
+  const [active, setActive] = useState(0);
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
 
+  // índice de la derecha: marca la sección que está leyendo (la última cuyo título ya pasó los 160px de arriba)
+  useEffect(() => {
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const els = secciones.map((_, i) => document.getElementById(`seccion-${i + 1}`));
+        let cur = 0;
+        els.forEach((el, i) => { if (el && el.getBoundingClientRect().top < 160) cur = i; });
+        // al final de la página, la última
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = els.length - 1;
+        setActive(cur);
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("scroll", onScroll); };
+  }, []);
 
+  const goTo = (e, i) => {
+    e.preventDefault();
+    const el = document.getElementById(`seccion-${i + 1}`);
+    if (!el) return;
+    const y = el.getBoundingClientRect().top + window.scrollY - 140;
+    if (window.__lenis?.scrollTo) window.__lenis.scrollTo(y);
+    else window.scrollTo({ top: y, behavior: "smooth" });
+  };
+
+  /* Diseño de spring.tech/privacy: fondo gris, texto a 900px de ancho y a la derecha un índice
+     blanco fijo que se pinta con el celeste de la marca en la sección que se está leyendo. */
   return (
-    <Box sx={{ backgroundColor: "#FAFFFF", minHeight: "100vh" }}>
-      {/* ─── Hero ─── */}
-      <Box sx={{
-        pt: { xs: 15, md: 22 },
-        pb: { xs: 6, md: 10 },
-        px: { xs: "20px", md: "70px" },
-        maxWidth: "1920px",
-        mx: "auto",
-      }}>
-        <Box sx={{ maxWidth: "820px", mx: "auto", textAlign: "left" }}>
-          {/* Eyebrow pill */}
-          <Box sx={{
-            display: "inline-flex",
-            alignItems: "center",
-            px: "14px",
-            py: "6px",
-            borderRadius: "999px",
-            backgroundColor: "rgba(0, 129, 199, 0.08)",
-            mb: { xs: 3, md: 4 },
-          }}>
-            <Typography sx={{
-              fontFamily: "Poppins, sans-serif",
-              fontSize: "12px",
-              fontWeight: 600,
-              letterSpacing: "0.08em",
-              textTransform: "uppercase",
-              color: "#0081C7",
-              lineHeight: 1,
-            }}>
-              Legales
-            </Typography>
-          </Box>
+    <>
+      <main className="legal">
+        <article className="legal__doc">
+          <header className="legal__head">
+            <img className="legal__mark" src="/images/GR_9_Isologo.png" alt="" aria-hidden="true" />
+            <h1 className="legal__title">Política de privacidad</h1>
+            <p className="legal__updated">Última actualización: julio 2026</p>
+          </header>
 
-          <Typography component="h1" sx={{
-            fontFamily: "Poppins, sans-serif",
-            fontSize: { xs: "34px", md: "56px" },
-            fontWeight: 500,
-            letterSpacing: { xs: "-1px", md: "-2px" },
-            lineHeight: 1.05,
-            color: "#111",
-            mb: { xs: 2, md: 3 },
-          }}>
-            Política de Privacidad
-          </Typography>
+          <div className="legal__body">
+            {secciones.map((s, i) => (
+              <section key={s.titulo} id={`seccion-${i + 1}`} className="legal__section">
+                <h2>{i + 1}. {s.titulo}</h2>
+                {s.parrafos.map((p, j) => <p key={j}>{p}</p>)}
+                {s.lista && (
+                  <ul className="legal__list">
+                    {s.lista.map((item, j) => <li key={j}>{item}</li>)}
+                  </ul>
+                )}
+                {s.cierre && <p>{s.cierre}</p>}
+              </section>
+            ))}
 
-          <Typography sx={{
-            fontFamily: "Poppins, sans-serif",
-            fontSize: { xs: "13px", md: "14px" },
-            color: "rgba(0,0,0,0.5)",
-          }}>
-            Última actualización: julio 2026
-          </Typography>
-        </Box>
-      </Box>
+            {/* El footer tiene un solo link ("Datos y privacidad"): desde acá se llega al detalle */}
+            <p>
+              Detalle de cómo tratamos los datos de las consultas:{" "}
+              <RouterLink to="/procesamiento-datos">Procesamiento de datos</RouterLink>.
+            </p>
+          </div>
+        </article>
 
-      {/* ─── Contenido ─── */}
-      <Box sx={{
-        px: { xs: "20px", md: "70px" },
-        pb: { xs: 10, md: 14 },
-        maxWidth: "1920px",
-        mx: "auto",
-      }}>
-        <Box sx={{
-          maxWidth: "820px",
-          mx: "auto",
-          textAlign: "left",
-          display: "flex",
-          flexDirection: "column",
-          gap: { xs: 5, md: 7 },
-        }}>
-          {secciones.map((s) => (
-            <Box key={s.titulo}>
-              <Typography component="h2" sx={{
-                fontFamily: "Poppins, sans-serif",
-                fontSize: { xs: "17px", md: "19px" },
-                fontWeight: 600,
-                color: "#111",
-                mb: 2,
-              }}>
-                {s.titulo}
-              </Typography>
+        <nav className="legal__toc" aria-label="Secciones">
+          <ul>
+            {secciones.map((s, i) => (
+              <li key={s.titulo}>
+                <a
+                  href={`#seccion-${i + 1}`}
+                  className="legal__tocItem"
+                  data-active={active === i}
+                  aria-current={active === i ? "true" : undefined}
+                  onClick={(e) => goTo(e, i)}
+                >
+                  {s.titulo}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </main>
 
-              {s.parrafos.map((p, i) => (
-                <Typography key={i} sx={{
-                  fontFamily: "Poppins, sans-serif",
-                  fontSize: { xs: "14px", md: "15px" },
-                  lineHeight: 1.8,
-                  color: "rgba(0,0,0,0.65)",
-                  mb: 1.5,
-                }}>
-                  {p}
-                </Typography>
-              ))}
-
-              {s.lista && (
-                <Box component="ul" sx={{ m: 0, pl: "22px", mb: 1.5 }}>
-                  {s.lista.map((item, i) => (
-                    <Typography key={i} component="li" sx={{
-                      fontFamily: "Poppins, sans-serif",
-                      fontSize: { xs: "14px", md: "15px" },
-                      lineHeight: 1.8,
-                      color: "rgba(0,0,0,0.65)",
-                      mb: 0.5,
-                    }}>
-                      {item}
-                    </Typography>
-                  ))}
-                </Box>
-              )}
-
-              {s.cierre && (
-                <Typography sx={{
-                  fontFamily: "Poppins, sans-serif",
-                  fontSize: { xs: "14px", md: "15px" },
-                  lineHeight: 1.8,
-                  color: "rgba(0,0,0,0.65)",
-                }}>
-                  {s.cierre}
-                </Typography>
-              )}
-            </Box>
-          ))}
-
-          {/* El footer tiene un solo link ("Datos y privacidad"): desde acá se llega al detalle */}
-          <Typography sx={{ fontFamily: "Poppins, sans-serif", fontSize: { xs: "14px", md: "15px" }, lineHeight: 1.8, color: "rgba(0,0,0,0.65)", mt: 2 }}>
-            Detalle de cómo tratamos los datos de las consultas:{" "}
-            <Box component={RouterLink} to="/procesamiento-datos" sx={{ color: "#0b1530", fontWeight: 500, textUnderlineOffset: "3px" }}>
-              Procesamiento de datos
-            </Box>
-            .
-          </Typography>
-        </Box>
-      </Box>
-
-      <Footer backgroundColor="#FAFFFF" cardBackgroundColor="#EBEDEF" />
-    </Box>
+      <Footer edgeColor="#E6E6E6" />
+    </>
   );
 }

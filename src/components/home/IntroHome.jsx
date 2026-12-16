@@ -130,15 +130,15 @@ export default function IntroHome({ sharedBackground = false }) {
       sx={{
         position: "relative",
         width: "100%",
-        minHeight: { xs: "auto", sm: "100dvh", md: "100vh" },
-        maxHeight: { xs: "none", sm: "100dvh", md: "100vh" },
+        minHeight: { xs: "auto", sm: "calc(100dvh - var(--bar-h))", md: "calc(100vh - var(--bar-h))" },
+        maxHeight: { xs: "none", sm: "calc(100dvh - var(--bar-h))", md: "calc(100vh - var(--bar-h))" },
         display: { xs: "flex", sm: "grid" },
         flexDirection: "column",
         gridTemplateColumns: "repeat(12, 1fr)",
-        paddingX: { xs: "20px", sm: "30px", md: "50px", lg: "70px" },
+        paddingX: { xs: "20px", sm: "30px", md: "50px", lg: "var(--page-x)" },
         columnGap: { xs: "15px", sm: "20px" },
         /* teléfono con shader: hero de pantalla completa, título arriba y bajada + botones abajo */
-        ...(phoneShader && { minHeight: "100svh", justifyContent: "flex-start", gap: "32px" }),
+        ...(phoneShader && { minHeight: "calc(100svh - var(--bar-h))", justifyContent: "flex-start", gap: "32px" }),
         paddingTop: { xs: mix ? "120px" : phoneShader ? "24px" : "132px", sm: "140px", md: "160px", lg: "180px", xl: "200px" },
         /* abajo = mismo margen que los costados en cada tamaño (30 / 50 / 70) */
         paddingBottom: { xs: mix ? "56px" : phoneShader ? "max(24px, env(safe-area-inset-bottom, 0px))" : "96px", sm: "24px", md: "28px", lg: "32px" },
@@ -215,7 +215,7 @@ export default function IntroHome({ sharedBackground = false }) {
             gap: '0.26em', whiteSpace: 'nowrap', pointerEvents: 'none',
             fontSize: 'calc((100vw - 2 * var(--hp)) / 20.3)',
             '@media (min-width:900px)': { '--hp': '50px' },
-            '@media (min-width:1200px)': { '--hp': '70px' },
+            '@media (min-width:1200px)': { '--hp': 'var(--page-x)' },
             '& > *': { width: 'auto !important', fontSize: 'inherit !important', letterSpacing: '-0.04em !important', lineHeight: '1.1 !important', whiteSpace: 'nowrap !important', flexWrap: 'nowrap !important', gap: '0.26em !important', justifyContent: 'center', textAlign: 'center' },
           },
         }}
@@ -388,7 +388,7 @@ export default function IntroHome({ sharedBackground = false }) {
           <Box component={RouterLink} to="/" aria-label="Inicio" sx={{ display: 'flex', minWidth: '44px', minHeight: '44px', alignItems: 'center' }}>
             <Box component="img" src="/images/GR_9_Isologo_Blanco.png" alt="Guzmán Ripoll" sx={{ width: '72px', height: 'auto' }} />
           </Box>
-          <Box component={RouterLink} to="/contacto" sx={{ color: '#fff', textDecoration: 'none', fontFamily: 'Poppins, sans-serif', fontSize: '18px', fontWeight: 600, textTransform: 'uppercase', minHeight: '44px', display: 'inline-flex', alignItems: 'center', touchAction: 'manipulation' }}>Contacto</Box>
+          <Box component={RouterLink} to="/contacto" sx={{ color: '#fff', textDecoration: 'none', fontFamily: 'Poppins, sans-serif', fontSize: '18px', fontWeight: 600, textTransform: 'uppercase', minHeight: '44px', display: 'inline-flex', alignItems: 'center', touchAction: 'manipulation' }}>Agendate</Box>
         </Box>
       )}
 

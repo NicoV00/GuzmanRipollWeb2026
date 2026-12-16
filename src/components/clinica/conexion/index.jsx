@@ -65,7 +65,7 @@ export default function Conexion() {
         maxHeight: { md: "980px" },
         marginTop: 0,
         marginBottom: { xs: 6, md: 0 },
-        marginLeft: { xs: "20px", md: "70px" },
+        marginLeft: { xs: "20px", md: "var(--page-x)" },
         marginRight: { xs: "20px", md: 0 },   // mismo margen a los dos lados en teléfono
         zIndex: 1,
         order: { xs: 1, md: 1 },
@@ -84,7 +84,7 @@ export default function Conexion() {
         gridColumn: { xs: '1 / 13', md: '7 / 13' },
         zIndex: 1,
         order: { xs: 2, md: 2 },
-        px: { xs: "20px", md: "70px" },
+        px: { xs: "20px", md: "var(--page-x)" },
         py: { xs: 2, md: 0 },
         display: "grid",
         gridTemplateColumns: { md: "repeat(6, 1fr)" },

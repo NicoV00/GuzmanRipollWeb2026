@@ -23,7 +23,8 @@ const secciones = [
   {
     titulo: "Cómo se procesan",
     parrafos: [
-      "Los datos enviados se reciben únicamente en las casillas y dispositivos de la clínica del Dr. Guzmán Ripoll y se utilizan exclusivamente para responderte y coordinar tu consulta. No se incorporan a bases de datos con fines publicitarios, no se venden ni se ceden a terceros.",
+      "Los datos enviados los recibe y gestiona únicamente la clínica del Dr. Guzmán Ripoll, y se utilizan exclusivamente para responderte, coordinar tu consulta y hacer el seguimiento de tu atención. No se incorporan a bases de datos con fines publicitarios, no se venden ni se ceden a terceros.",
+      "Para guardarlos de forma segura usamos proveedores tecnológicos que actúan solo por cuenta de la clínica: el alojamiento del sitio, una base de datos privada, el servicio de envío de correos y una planilla privada de Google, a la que acceden solo las personas que atienden las consultas.",
       "Cuando la comunicación se realiza por WhatsApp, el intercambio de mensajes se rige además por la política de privacidad de esa plataforma.",
     ],
   },
@@ -55,7 +56,7 @@ export default function ProcesamientoDatos() {
       <Box sx={{
         pt: { xs: 15, md: 22 },
         pb: { xs: 6, md: 10 },
-        px: { xs: "20px", md: "70px" },
+        px: { xs: "20px", md: "var(--page-x)" },
         maxWidth: "1920px",
         mx: "auto",
       }}>
@@ -106,7 +107,7 @@ export default function ProcesamientoDatos() {
 
       {/* ─── Contenido ─── */}
       <Box sx={{
-        px: { xs: "20px", md: "70px" },
+        px: { xs: "20px", md: "var(--page-x)" },
         pb: { xs: 10, md: 14 },
         maxWidth: "1920px",
         mx: "auto",

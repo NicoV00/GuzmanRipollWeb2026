@@ -24,12 +24,13 @@ export const phoneBtn = {
 
 export const phoneBtnPrimary = {
   ...phoneBtn,
-  // azul noche de la pantalla de carga (#030a19): todos los botones azules del sitio usan este
+  // celeste de la marca, plano (sin degradé ni brillo). Un punto más profundo que #0081C7
+  // (#0077B8) para que el texto blanco de 14px pase el contraste AA (4.9:1); a la vista es el mismo celeste.
   color: "#fff",
-  backgroundColor: "#030a19",
-  boxShadow:
-    "0 1px 1px rgba(3, 10, 25, 0.2), 0 2px 4px -2px rgba(3, 10, 25, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.10), inset 0 0 0 1px rgba(255, 255, 255, 0.08)",
-  "&:hover": { backgroundColor: "#0a1730" },
+  backgroundColor: "#0077B8",
+  boxShadow: "none",
+  transition: "transform 160ms cubic-bezier(0.32, 0.72, 0, 1), background-color 160ms ease-out",
+  "&:hover": { backgroundColor: "#00669E" },
 };
 
 export const phoneBtnSecondary = {

@@ -23,7 +23,12 @@ const ContactSection = lazy(() =>
 import NavBar from "./components/UI/NavBar";
 // Barra flotante en su propio chunk: trae el vidrio y el panel dialkit (con su fuente de Google),
 // que no hacen falta para pintar el hero. Aparece apenas termina de cargar.
+import useBrowserChromeColor from "./lib/useBrowserChromeColor";
+// Solo con ?bar=glass: por ahora se prueba SplitBar (dos botones pegados) en su lugar.
 const ContactFloatingBar = lazy(() => import("./components/UI/ContactFloatingBar"));
+import SplitBar from "./components/UI/SplitBar";
+import AnnouncementBar from "./components/UI/AnnouncementBar";
+const GLASS_BAR = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("bar") === "glass";
 import LenisScrollTriggerSetup from "./components/LenisScrollTriggerSetup";
 
 import { ThemeProvider, CssBaseline } from '@mui/material';
@@ -57,6 +62,9 @@ const NavButtons = () => (
 
 // 🎛️ GRID DEBUGGER COMPONENT
 
+const IS_SAFARI = typeof navigator !== "undefined" &&
+  /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
+
 // 🎯 COMPONENTE PRINCIPAL
 const App = () => {
   const [mode, setMode] = useState('light');
@@ -73,9 +81,8 @@ const App = () => {
           root
           autoRaf={false}
           options={{
-            lerp: 0.1, duration: 1.0, smoothTouch: false, smoothWheel: true,
-            wheelMultiplier: 1, touchMultiplier: 2, infinite: false, syncTouch: false,
-            syncTouchLerp: 0.1, prevent: false, virtualScroll: false,
+            // Inercia suave tipo sitio editorial; en Safari se deja el scroll nativo (regla del estudio).
+            lerp: 0.09, smoothWheel: !IS_SAFARI, wheelMultiplier: 1, syncTouch: false,
           }}
         >
           <AppShell toggleTheme={toggleTheme} />
@@ -91,6 +98,8 @@ function AppShell({ toggleTheme }) {
   const location = useLocation();
   const [displayLocation, setDisplayLocation] = useState(location);
   const [transitionPhase, setTransitionPhase] = useState("idle");
+  // barras del iPhone (notch y barra de Safari) del mismo color que la sección pegada a cada borde
+  useBrowserChromeColor(`${displayLocation.pathname}:${transitionPhase}`);
   
   const TRANSITION_STAGGER_MS = 80;
   const TRANSITION_BLOCK_COUNT = 4;
@@ -141,10 +150,9 @@ function AppShell({ toggleTheme }) {
       <LenisScrollTriggerSetup />
 
       <Box id="scroll-container" sx={{ textAlign: "center", overflowX: "clip", position: "relative", width: "100%", maxWidth: "100vw" }}>
+        <AnnouncementBar pathname={displayLocation.pathname} />
         <NavBar toggleTheme={toggleTheme} />
-        {true && (
-          <Suspense fallback={null}><ContactFloatingBar /></Suspense>
-        )}
+        {GLASS_BAR ? <Suspense fallback={null}><ContactFloatingBar /></Suspense> : <SplitBar />}
 
         {/* Carga la vista retrasada (la que decide el temporizador) */}
         <Suspense fallback={null}>

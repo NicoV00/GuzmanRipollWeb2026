@@ -13,7 +13,8 @@ export const AIS = [
 ];
 
 const SITE = "https://www.guzmanripoll.com";
-const srOnly = { position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" };
+// OJO: en sx de MUI, width/height: 1 = 100% (no 1px). Con "1px" la etiqueta oculta no estira la página.
+const srOnly = { position: "absolute", width: "1px", height: "1px", margin: "-1px", padding: 0, border: 0, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" };
 
 /* procedimiento (opcional): { title, path }. En las páginas de procedimiento el prompt
    apunta a esa página y pregunta por esa cirugía en particular. */
@@ -38,7 +39,7 @@ export const buildPrompt = (caso, procedimiento) => {
   ].join("\n\n");
 };
 
-export default function AskAI({ procedimiento }) {
+export default function AskAI({ procedimiento, flat = false }) {
   const [caso, setCaso] = useState("");
   const q = encodeURIComponent(buildPrompt(caso, procedimiento));
 
@@ -59,6 +60,58 @@ export default function AskAI({ procedimiento }) {
   const desc = procedimiento
     ? `Contale tu caso y consultá si el Dr. Guzmán Ripoll es el indicado para vos en ${enMinuscula(procedimiento.title)}.`
     : "Contale tu caso y consultá si el Dr. Guzmán Ripoll es el indicado para vos.";
+
+  /* flat: dentro de la respuesta de la FAQ. Sin caja de vidrio: texto, campo y botones planos
+     con el mismo borde fino y radio que los campos del formulario de contacto. */
+  if (flat) {
+    const line = "1px solid rgba(15,23,42,0.14)";
+    return (
+      <Box sx={{ fontFamily: font, textAlign: "left" }}>
+        <Box component="p" sx={{ m: "0 0 16px" }}>{desc} Abrilo en el asistente que uses; la indicación final siempre la define la consulta.</Box>
+        <Box component="label" sx={{ display: "block" }}>
+          <Box component="span" sx={srOnly}>Tu caso</Box>
+          <Box
+            component="textarea"
+            value={caso}
+            onChange={(e) => setCaso(e.target.value)}
+            placeholder={procedimiento ? `Ej: tengo 38 años y consulto por ${enMinuscula(procedimiento.title)}…` : "Ej: quiero un aumento mamario natural, tengo 34 años…"}
+            rows={3}
+            sx={{
+              display: "block", width: "100%", boxSizing: "border-box", resize: "none", p: "14px 16px",
+              border: line, borderRadius: "6px", bgcolor: "#fff",
+              font: `400 16px/1.45 ${font}`, color: ink, outline: "none", transition: "border-color 160ms ease-out, box-shadow 160ms ease-out",
+              "&::placeholder": { color: "#8b8f9e", fontSize: "15px" },
+              "&:focus": { borderColor: "#2b64f8", boxShadow: "0 0 0 3px rgba(43,100,248,0.12)" },
+            }}
+          />
+        </Box>
+        <Box sx={{ display: "flex", flexWrap: "wrap", gap: "8px", mt: "12px" }}>
+          {AIS.map((ai) => (
+            <Box
+              key={ai.name}
+              component="a"
+              href={ai.url(q)}
+              onClick={() => onAIClick(ai)}
+              target="_blank"
+              rel="noopener noreferrer"
+              sx={{
+                display: "inline-flex", alignItems: "center", gap: "6px", height: 40, px: "16px", borderRadius: "6px",
+                border: line, bgcolor: "#fff", font: `500 14px/1 ${font}`, color: ink, textDecoration: "none",
+                transition: "background-color 160ms ease-out, border-color 160ms ease-out, transform 160ms ease-out",
+                "& svg": { color: "#2b64f8", transition: "transform 200ms cubic-bezier(0.23,1,0.32,1)" },
+                "&:active": { transform: "scale(0.97)" },
+                "&:focus-visible": { outline: "2px solid #0b1530", outlineOffset: 2 },
+                "@media (hover:hover)": { "&:hover": { borderColor: "#2b64f8" }, "&:hover svg": { transform: "translate(1px,-1px)" } },
+              }}
+            >
+              {ai.name}
+              <ArrowUpRight size={14} strokeWidth={1.8} />
+            </Box>
+          ))}
+        </Box>
+      </Box>
+    );
+  }
 
   /* Mismo bloque que el look frame: caja gris con borde fino, campo blanco y botones chicos */
   return (

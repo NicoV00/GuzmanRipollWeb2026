@@ -5,20 +5,24 @@ import { ArrowRight } from 'lucide-react';
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import GrainFlowBackground from "../UI/GrainFlowBackground";
-import { phoneBtnPrimary } from "../UI/phoneButtons";
+import { phoneBtnPrimaryLight } from "../UI/phoneButtons";
 
 gsap.registerPlugin(ScrollTrigger);
 
 /* Valores del fondo y del logo de arena (se afinan en /logo-lab) */
 export const CTA_SAND = {
   // fondo: azul noche del branding (poco gris), una sola onda grande que avanza como impulso
-  level: 0.45, gray: 0, freq: 0.3, warp: 1.8, flow: 5,   // más luz y azul (antes 0.3 + gris: se veía casi negro)
-  // logo
-  amount: 0.3,
-  // estela del cursor sobre el logo
-  trailScale: 0.7, trailPush: 0.3, scatter: 0.2, wind: 0.2, dropout: 0.2,
-  // repulsión alrededor del cursor
-  radius: 0.12, strength: 0.15, hole: 0.15, rim: 0.1, grain: 0.1, follow: 0.25, fade: 0.12,
+  // misma tela y luz que las demás secciones con shader (antes 0.45 y franjas aceleradas: la luz y el
+  // grano cambiaban demasiado fuerte)
+  level: 0.3, gray: 0, freq: 1, warp: 1, flow: 1,
+  // logo: brillo de ahora (sutil); el movimiento vuelve a ser el del CTA original
+  amount: 0.36,
+  // estela con algo de arena (dispersión y viento moderados); sin granos que titilan (= las "estrellas")
+  trailScale: 1.3, trailPush: 0.3, scatter: 0.2, wind: 0.2, dropout: 0,
+  // repulsión: radio del área (en altos), strength = tamaño del hueco respecto del radio,
+  // rim = brillo de la arena juntada en el borde, follow/fade = inercia al seguir y al volver
+  // grain = cuánto varía el peso de cada grano (borde de arena)
+  radius: 0.2, strength: 0.75, hole: 0, rim: 0.3, grain: 0.5, follow: 0.14, fade: 0.07,
 };
 
 export default function CTACard({
@@ -73,7 +77,7 @@ export default function CTACard({
         position: "relative",
         mt: { xs: 6, md: 10 },
         mb: { xs: 6, md: 10 },
-        px: { xs: "20px", md: "70px" },
+        px: { xs: "20px", md: "var(--page-x)" },
       }}
     >
       <Box
@@ -166,7 +170,7 @@ export default function CTACard({
           {/* Button: Agenda tu consulta con flechita ultra clean */}
           <Box
             sx={{
-              ...phoneBtnPrimary,
+              ...phoneBtnPrimaryLight,
               gap: "8px",
               height: "44px",
               padding: "0 18px",

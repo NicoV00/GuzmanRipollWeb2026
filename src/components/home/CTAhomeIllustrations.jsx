@@ -641,7 +641,7 @@ const LOBES = [[214, 128, 9], [236, 146, 11], [262, 126, 8], [286, 148, 10], [62
 
 export function TechIllustration() {
   const ref = useRef(null);
-  const { step, inView } = useCycle(ref, TECH.length, 2900);
+  const { step, inView } = useCycle(ref, TECH.length, 3000); // 4 × 3 s = 12 s, la duración de la pestaña
   const t = TECH[step];
   const draw = (i) => ({
     initial: { pathLength: 0, opacity: 0 },
@@ -760,7 +760,7 @@ const NOTES = [
 
 export function RecoveryIllustration({ poster, onOpen }) {
   const ref = useRef(null);
-  const { step, inView } = useCycle(ref, NOTES.length, 2900);
+  const { step, inView } = useCycle(ref, NOTES.length, 3780); // 2 vueltas de avisos = 22,7 s, lo que dura el video
   const videoRef = (el) => {
     if (el) {
       // React no setea el atributo muted de forma confiable; sin el, iOS/Android bloquean el autoplay.

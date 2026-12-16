@@ -22,7 +22,7 @@ export default function GridOverlay() {
     <div className="grid-overlay" aria-hidden="true">
       <style>{`
         .grid-overlay { position: fixed; inset: 0; z-index: 2147482000; pointer-events: none;
-          display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 20px; padding-inline: 70px; }
+          display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 20px; padding-inline: var(--page-x); }
         .grid-overlay > i { background: rgba(255, 40, 90, 0.07); box-shadow: inset 1px 0 rgba(255, 40, 90, 0.35), inset -1px 0 rgba(255, 40, 90, 0.35); }
         .grid-overlay > b { position: fixed; top: 8px; right: 10px; font: 600 11px/1 Poppins, system-ui, sans-serif;
           color: #fff; background: rgba(255, 40, 90, 0.85); padding: 5px 7px; border-radius: 4px; letter-spacing: 0.02em; }

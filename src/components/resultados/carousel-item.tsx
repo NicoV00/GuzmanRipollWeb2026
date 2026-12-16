@@ -9,22 +9,20 @@ interface CarouselItemProps {
   isMobile?: boolean
 }
 
-const ITEM_HEIGHT = 525
+const ITEM_HEIGHT = 460
 const ITEM_HEIGHT_MOBILE = 460
 
 const labelStyle: React.CSSProperties = {
   position: "absolute",
-  bottom: "10px",
-  left: "10px",
-  padding: "4px 10px",
-  borderRadius: "999px",
-  backgroundColor: "rgba(7, 17, 28, 0.55)",
-  backdropFilter: "blur(6px)",
-  WebkitBackdropFilter: "blur(6px)",
+  bottom: "8px",
+  left: "8px",
+  padding: "3px 8px",
+  borderRadius: "2px",
+  backgroundColor: "rgba(11, 11, 12, 0.6)",
   color: "#fff",
-  fontSize: "11px",
+  fontSize: "10px",
   fontWeight: 500,
-  letterSpacing: "0.6px",
+  letterSpacing: "0.08em",
   textTransform: "uppercase",
   fontFamily: "Poppins, sans-serif",
   pointerEvents: "none",
@@ -64,12 +62,11 @@ export function CarouselItem({ item, index, itemWidth, isMobile = false }: Carou
         style={{
           width: "100%",
           height: `${itemHeight}px`,
-          borderRadius: "12px",
+          borderRadius: isMobile ? "6px" : 0,
           overflow: "hidden",
           position: "relative",
-          background: "linear-gradient(to bottom, #B8BABB, #B0B2B3, #A9ABAC)",
           display: "flex",
-          gap: "2px",
+          gap: "4px",
         }}
       >
         {isMobile ? (
@@ -123,7 +120,7 @@ export function CarouselItem({ item, index, itemWidth, isMobile = false }: Carou
           </>
         ) : (
         <>
-        <div style={{ position: "relative", width: "50%", height: "100%" }}>
+        <div style={{ position: "relative", flex: "1 1 0", height: "100%", borderRadius: "6px", overflow: "hidden", background: "#e6e6e6" }}>
           {antes && (
             <img
               src={antes}
@@ -135,7 +132,7 @@ export function CarouselItem({ item, index, itemWidth, isMobile = false }: Carou
           )}
           <span style={labelStyle}>Antes</span>
         </div>
-        <div style={{ position: "relative", width: "50%", height: "100%" }}>
+        <div style={{ position: "relative", flex: "1 1 0", height: "100%", borderRadius: "6px", overflow: "hidden", background: "#e6e6e6" }}>
           {despues && (
             <img
               src={despues}
@@ -151,53 +148,15 @@ export function CarouselItem({ item, index, itemWidth, isMobile = false }: Carou
         )}
       </div>
 
-      {/* Título y subtítulo en layout horizontal */}
-      <div
-        style={{
-          paddingTop: "12px",
-          width: "100%",
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "flex-end",
-          paddingBottom: "10px",
-        }}
-      >
-        <h3
-          style={{
-            color: "black",
-            fontSize: "18px",
-            fontWeight: 500,
-            lineHeight: 1.4,
-            margin: 0,
-            fontFamily: "Poppins, sans-serif",
-            textAlign: "left",
-          }}
-        >
+      {/* Pie igual a las tarjetas de casos de Instagram: título en mayúscula y dato en gris */}
+      <div style={{ paddingTop: "14px", width: "100%", textAlign: "left", fontFamily: "Poppins, sans-serif" }}>
+        <h3 style={{ margin: 0, fontSize: isMobile ? "16px" : "15px", fontWeight: 600, color: "#0b0b0c", textTransform: "uppercase", letterSpacing: "0.01em", lineHeight: 1.3 }}>
           {itemTitle}
         </h3>
-        <p
-          style={{
-            color: "black",
-            fontSize: "14px",
-            fontWeight: 500,
-            lineHeight: 1.4,
-            margin: 0,
-            fontFamily: "Poppins, sans-serif",
-            textAlign: "right",
-          }}
-        >
-          {itemSubtitle}
+        <p style={{ margin: "4px 0 0", fontSize: "13px", color: "rgba(11,11,12,0.55)" }}>
+          {itemSubtitle.replace(/[()]/g, "")}
         </p>
       </div>
-
-      {/* Línea separadora negra */}
-      <div
-        style={{
-          width: "100%",
-          height: "0.2px",
-          backgroundColor: "black",
-        }}
-      />
     </div>
   )
 }

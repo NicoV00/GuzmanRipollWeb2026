@@ -1,0 +1,43 @@
+.split-bar {
+  position: fixed; left: 20px; right: 20px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 1000;
+  display: none; grid-template-columns: 1fr 1fr; max-width: 480px; margin-inline: auto;
+  border-radius: 10px;
+  box-shadow: 0 12px 28px -10px rgba(11, 21, 48, .34);
+  opacity: 0; visibility: hidden; transform: translateY(calc(100% + 24px));
+  transition: transform 260ms cubic-bezier(0.32, 0.72, 0, 1), opacity 180ms ease-out, visibility 0s 260ms;
+}
+.split-bar.is-visible {
+  opacity: 1; visibility: visible; transform: none;
+  transition: transform 420ms cubic-bezier(0.23, 1, 0.32, 1), opacity 200ms ease-out, visibility 0s;
+}
+.split-bar__btn {
+  display: flex; align-items: center; justify-content: center; height: 56px; padding: 0 8px;
+  background: #fff; color: #0b1530; text-decoration: none; white-space: nowrap;
+  font: 500 15px/1 Poppins, sans-serif; letter-spacing: -.01em;
+  transition: background-color 160ms ease-out; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+/* el radio va en cada botón (no con overflow hidden): así la curva sale limpia, sin filo blanco */
+.split-bar__btn:first-child { border-radius: 10px 0 0 10px; }
+.split-bar__btn:last-child { border-radius: 0 10px 10px 0; }
+/* esquina suavizada (como el corner smoothing de Figma) donde el navegador la soporta */
+@supports (corner-shape: squircle) {
+  .split-bar, .split-bar__btn { corner-shape: squircle; }
+  .split-bar { border-radius: 16px; }
+  .split-bar__btn:first-child { border-radius: 16px 0 0 16px; }
+  .split-bar__btn:last-child { border-radius: 0 16px 16px 0; }
+}
+.split-bar__btn--main { background: #0077B8; color: #fff; }
+.split-bar__btn:active { background: #F0F1F3; }
+.split-bar__btn--main:active { background: #00669E; }
+.split-bar--mia .split-bar__btn--main { background: #B83E6E; }
+.split-bar--mia .split-bar__btn--main:active { background: #9E2F5B; }
+.split-bar__btn:focus-visible { outline: 2px solid #0b1530; outline-offset: -4px; }
+.split-bar__btn--main:focus-visible { outline-color: #fff; }
+@media (hover: hover) {
+  .split-bar__btn:hover { background: #F6F6F7; }
+  .split-bar__btn--main:hover { background: #00669E; }
+  .split-bar--mia .split-bar__btn--main:hover { background: #9E2F5B; }
+}
+@media (max-width: 1199px) { .split-bar { display: grid; } }
+@media (max-width: 360px) { .split-bar { left: 12px; right: 12px; } .split-bar__btn { font-size: 14px; } }
+@media (prefers-reduced-motion: reduce) { .split-bar, .split-bar.is-visible { transform: none; transition: opacity 120ms linear; } }

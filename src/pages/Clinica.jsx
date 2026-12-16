@@ -1,3 +1,4 @@
+import useEditorialMotion from "../hooks/useEditorialMotion";
 "use client"
 
 import React, { useEffect, useRef } from "react"
@@ -20,10 +21,9 @@ gsap.registerPlugin(ScrollTrigger)
 
 export default function Clinica({ id }) {
   const location = useLocation()
-  const heroContainerRef = useRef(null)
+  const heroContainerRef = useEditorialMotion({ intro: "[data-clinic-title]", blocks: "[data-clinic-copy]", images: "[data-clinic-photo]" })
   const stickyTextRef = useRef(null)
   const imageRef = useRef(null)
-  const headlineRef = useRef(null)
   const framesRef = useRef(null)
 
   useSEO(PAGE_SEO["/clinica"]);
@@ -71,30 +71,6 @@ export default function Clinica({ id }) {
     return () => mm.revert();
   }, []);
 
-  // Intro Animation useEffect
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      const tl = gsap.timeline({ defaults: { ease: "power3.out", duration: 1.2 } })
-
-      tl.fromTo(headlineRef.current,
-        { opacity: 0, y: 30 },
-        { opacity: 1, y: 0, delay: 0.2 }
-      )
-        .fromTo(stickyTextRef.current,
-          { opacity: 0, y: 20 },
-          { opacity: 1, y: 0 },
-          "-=0.8"
-        )
-        .fromTo(imageRef.current,
-          { opacity: 0, y: 20 },
-          { opacity: 1, y: 0 },
-          "-=1"
-        )
-    }, 100)
-
-    return () => clearTimeout(timer)
-  }, []);
-
   const logos = [
     { src: '/images/logo-apaisado.png', alt: 'FILACP — Federación Ibero Latinoamericana de Cirugía Plástica' },
     { src: '/images/logo-scpreu.png', alt: 'SCPREU — Sociedad de Cirugía Plástica y Reconstructiva del Uruguay' },
@@ -137,7 +113,7 @@ export default function Clinica({ id }) {
             isolation: "isolate",
             pt: { xs: "160px", md: "220px" },
             pb: { xs: "64px", md: "100px" },
-            px: { xs: "20px", md: "70px" },
+            px: { xs: "20px", md: "var(--page-x)" },
             backgroundColor: "#FAFFFF",
             width: "100%",
             textAlign: "left"
@@ -145,7 +121,7 @@ export default function Clinica({ id }) {
         >
           {/* Big Bold Headline */}
           <Typography
-            ref={headlineRef}
+            data-clinic-title=""
             variant="h1"
             sx={{
               fontFamily: "Poppins, sans-serif",
@@ -161,7 +137,6 @@ export default function Clinica({ id }) {
               textWrap: "pretty",
               maxWidth: "1100px",
               textAlign: "left",
-              opacity: 0,
             }}
           >
             Somos la clínica de cirugía mamaria que rehumaniza la medicina estética.
@@ -179,11 +154,10 @@ export default function Clinica({ id }) {
               ref={stickyTextRef}
               sx={{
                 gridColumn: { xs: "1 / -1", md: "1 / 7" },
-                opacity: 0,
                 order: { xs: 2, md: 0 }, // Subtext last on mobile
               }}
             >
-              <Typography component="div" sx={{
+              <Typography data-clinic-copy="" component="div" sx={{
                 "& p": { m: 0 },
                 "& p + p": { mt: "1em" },
                 fontFamily: "Poppins, sans-serif",
@@ -208,10 +182,9 @@ export default function Clinica({ id }) {
 
             {/* Right Column: Large Image */}
             <Box
-              ref={imageRef}
+              ref={imageRef} data-clinic-photo=""
               sx={{
                 gridColumn: { xs: "1 / -1", md: "7 / 13" },
-                opacity: 0,
                 order: { xs: 1, md: 0 }, // Image after title on mobile
               }}
             >
@@ -255,7 +228,7 @@ export default function Clinica({ id }) {
           },
         }}>
           {/* 01 NUESTRO PROPÓSITO */}
-          <Box data-clinic-frame sx={{ gridColumn: "1 / -1", position: "relative", minHeight: { xs: "100svh", md: "100svh" }, pb: { xs: "96px", md: "140px" }, clipPath: "inset(-3px 0 -3px 0)" /* recorta como overflow hidden, pero deja 3px arriba y abajo para los bordes (ScrollEdge) */, isolation: "isolate", bgcolor: "#111", px: { xs: "20px", md: "70px" }, display: "grid", alignItems: "start", pt: { xs: "64px", md: "100px" } }}>
+          <Box data-clinic-frame sx={{ gridColumn: "1 / -1", position: "relative", minHeight: { xs: "100svh", md: "100svh" }, pb: { xs: "96px", md: "140px" }, clipPath: "inset(-3px 0 -3px 0)" /* recorta como overflow hidden, pero deja 3px arriba y abajo para los bordes (ScrollEdge) */, isolation: "isolate", bgcolor: "#111", px: { xs: "20px", md: "var(--page-x)" }, display: "grid", alignItems: "start", pt: { xs: "64px", md: "100px" } }}>
             {/* fondo recortado al bloque: la foto sobresale por el parallax y, si llegaba al borde de
                 arriba, su filo antialiaseado se mezclaba con el del ScrollEdge y dejaba una fila gris */}
             <Box aria-hidden="true" sx={{ position: "absolute", inset: 0, overflow: "hidden", zIndex: -1, pointerEvents: "none" }}>
@@ -264,21 +237,22 @@ export default function Clinica({ id }) {
               <Box sx={{ ...imageGrainSx, opacity: 0.45 }} />
             </Box>
             {/* mismo borde con rampa que el bloque de contacto de la home: se invierte al scrollear */}
-            <ScrollEdge edge="top" mode="invert" color="#FAFFFF" height={{ base: 10, md: "clamp(12px, 0.95vw, 18px)" }} x1={130} ramp={85} k={14} />
+            <ScrollEdge edge="top" mode="invert" color="#FAFFFF" height={{ base: 22, md: "clamp(12px, 0.95vw, 18px)" }} x1={130} ramp={85} k={14} />
             <PurposeSection dark />
             {/* abajo: arranca con la rampa y termina recto (como el final del hero de la home) */}
-            <ScrollEdge edge="bottom" mode="flatten" color="#FAFFFF" height={{ base: 10, md: "clamp(12px, 0.95vw, 18px)" }} x1={130} ramp={85} k={14} />
+            <ScrollEdge edge="bottom" mode="flatten" color="#FAFFFF" height={{ base: 22, md: "clamp(12px, 0.95vw, 18px)" }} x1={130} ramp={85} k={14} />
           </Box>
 
           {/* 02 LIDERAZGO — Dr. Guzmán Ripoll (imagen del cirujano) */}
-          <Box data-clinic-frame sx={{ gridColumn: "1 / -1", display: "grid", gridTemplateColumns: "repeat(12, 1fr)", columnGap: "20px", minHeight: "100svh", alignContent: "center", transformOrigin: "center top", position: "relative", bgcolor: "#FAFFFF", px: { xs: "20px", md: "70px" }, pt: { xs: "64px", md: "120px" } }}><About /></Box>
+          <Box data-clinic-frame sx={{ gridColumn: "1 / -1", display: "grid", gridTemplateColumns: "repeat(12, 1fr)", columnGap: "20px", minHeight: "100svh", alignContent: "center", transformOrigin: "center top", position: "relative", bgcolor: "#FAFFFF", px: { xs: "20px", md: "var(--page-x)" }, pt: { xs: "64px", md: "120px" } }}><About /></Box>
 
           {/* LOGO GRID - Logos separados con gutter entre ellos */}
           <Box sx={{
             gridColumn: { xs: '1 / 13', md: '1 / 13' },
             zIndex: 1,
             width: '100%',
-            px: { xs: "20px", md: "70px" },
+            boxSizing: 'border-box',
+            px: { xs: "20px", md: "var(--page-x)" },
             pt: { xs: "48px", md: "72px" },
             pb: { xs: "72px", md: "120px" },
             backgroundColor: "#FAFFFF",
@@ -314,6 +288,7 @@ export default function Clinica({ id }) {
             <Box sx={{
               display: "grid", gridTemplateColumns: { xs: "repeat(3, minmax(0, 1fr))", md: "repeat(3, minmax(0, 1fr))" },
               borderTop: "1px solid rgba(15,23,42,.12)", borderBottom: "1px solid rgba(15,23,42,.12)",
+              borderLeft: "1px solid rgba(15,23,42,.12)", borderRight: "1px solid rgba(15,23,42,.12)",
             }}>
               {logos.map((logo, index) => (
                 <Box key={logo.src} sx={{

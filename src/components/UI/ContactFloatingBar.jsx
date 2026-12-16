@@ -7,6 +7,7 @@ import 'dialkit/styles.css';
 import GlassCopy from './GlassCopy.jsx';
 import { GlassFilter, dataUrlToBlobUrl, makeHaloMap, makeLensMap } from './glassMaps.jsx';
 import './ContactFloatingBar.css';
+import { WHATSAPP_HREF } from "../../lib/contacto";
 
 const navItems = [
   { label: 'Clinica', to: '/clinica' },
@@ -104,7 +105,9 @@ export default function ContactFloatingBar({ embedded = false, preset = null }) 
       typeof CSS !== 'undefined' &&
       CSS.supports('backdrop-filter', 'url(#a) blur(2px)') &&
       (typeof window.chrome === 'object' || navigator.vendor === 'Google Inc.');
-    setMode(chromium ? 'backdrop' : 'copy');
+    /* Safari/iOS y Firefox: vidrio plano y opaco ('blur'). La copia del fondo se veía
+       lechosa, saltaba de tamaño al montar y fallaba al interactuar en Safari. */
+    setMode(chromium ? 'backdrop' : 'blur');
   }, []);
   const dial = useDialKit('Glass bar', embedded ? DIAL_OPEN : DIAL_COLLAPSED, {
     id: 'glass-bar-v11-ios',
@@ -269,7 +272,7 @@ export default function ContactFloatingBar({ embedded = false, preset = null }) 
 
           <a
             className="mobile-glass-pill mobile-glass-icon"
-            href="https://wa.me/59892566656"
+            href={WHATSAPP_HREF}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Escribir por WhatsApp"
@@ -311,7 +314,7 @@ export default function ContactFloatingBar({ embedded = false, preset = null }) 
           <div className="mobile-glass-actions">
             <a
               className="mobile-glass-pill mobile-glass-wa"
-              href="https://wa.me/59892566656"
+              href={WHATSAPP_HREF}
               target="_blank"
               rel="noopener noreferrer"
               tabIndex={isPanelOpen ? 0 : -1}
@@ -332,7 +335,8 @@ export default function ContactFloatingBar({ embedded = false, preset = null }) 
       </Box>
 
       {/* Panel de ajuste en vivo; en producción solo con ?dial en la URL */}
-      {!preset && <DialRoot position={embedded ? 'top-right' : 'bottom-left'} productionEnabled={import.meta.env.DEV || (typeof window !== 'undefined' && window.location.search.includes('dial'))} />}
+      {/* panel de ajustes: solo con ?dial en la URL (también en local) */}
+      {!preset && typeof window !== 'undefined' && window.location.search.includes('dial') && <DialRoot position={embedded ? 'top-right' : 'bottom-left'} productionEnabled={typeof window !== 'undefined' && window.location.search.includes('dial')} />}
     </>
   );
 }

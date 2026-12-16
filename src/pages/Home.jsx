@@ -79,12 +79,12 @@ export default function Home({ toggleTheme }) {
       {/* clip-path en vez de overflow hidden: deja 3px abajo para la franja del borde (ScrollEdge) */}
       <Box sx={{ position: 'relative', isolation: 'isolate', clipPath: 'inset(0 0 -3px 0)' }}>
         <Box aria-hidden="true" sx={{ position: 'absolute', inset: 0, zIndex: -1, pointerEvents: 'none' }}>
-          <GrainFlowBackground poster="/images/hero-shader-poster.webp" coverHero="#hero-home" lightSpread={1} announce dimOnScroll dimLevel={isPhone ? 0.48 : 0.38} />
+          <GrainFlowBackground poster="/images/hero-shader-poster.webp" coverHero="#hero-home" lightSpread={isPhone ? 0.55 : 1} announce dimOnScroll dimLevel={isPhone ? 0.48 : 0.38} />
         </Box>
         <IntroHome sharedBackground />
         <ConoceMasHome sharedBackground />
         {/* final del bloque oscuro: lengüeta al centro (como Terminal) que se aplana al scrollear */}
-        <ScrollEdge edge="bottom" mode="flatten" color="#FAFFFF" height={{ base: 10, md: "clamp(12px, 0.95vw, 18px)" }} x1={130} ramp={85} k={14} />
+        <ScrollEdge edge="bottom" mode="flatten" color="#FAFFFF" height={{ base: 22, md: "clamp(12px, 0.95vw, 18px)" }} x1={130} ramp={85} k={14} />
       </Box>
       <Box sx={{ position: 'relative', zIndex: 10, backgroundColor: '#FAFFFF' }}>
         {/* Mientras carga, reserva alto para que el scroll no salte */}

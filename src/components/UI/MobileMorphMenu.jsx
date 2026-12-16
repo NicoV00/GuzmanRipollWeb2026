@@ -1,8 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { ChevronRight, X } from 'lucide-react';
 import './MobileMorphMenu.css';
+import { WHATSAPP_HREF } from "../../lib/contacto";
+import { procedimientoPath } from "../../data/procedimientos";
 
 /* Menú móvil: panel desplegable que sale del botón "Menú" (arriba a la derecha).
    Motion según la filosofía de Emil Kowalski (skill animate):
@@ -18,6 +20,7 @@ const EASE_OUT = [0.23, 1, 0.32, 1];
 
 export default function MobileMorphMenu({ open, origin, links, subLinks, onClose, onNavigate }) {
   const reduce = useReducedMotion();
+  const isMia = useLocation().pathname.startsWith(procedimientoPath("01f")); // en Mia el botón principal va en rosa
   const [expanded, setExpanded] = useState(false);
   const [vw, setVw] = useState(() => window.innerWidth);
   const closeRef = useRef(null);
@@ -175,10 +178,10 @@ export default function MobileMorphMenu({ open, origin, links, subLinks, onClose
           <motion.div className="mm-divider" variants={row} />
 
           <motion.div className="mm-actions" variants={row}>
-            <a className="mm-btn mm-btn-ghost" href="https://wa.me/59892566656" target="_blank" rel="noopener noreferrer">
+            <a className="mm-btn mm-btn-ghost" href={WHATSAPP_HREF} target="_blank" rel="noopener noreferrer">
               WhatsApp
             </a>
-            <Link className="mm-btn mm-btn-primary" to="/contacto" onClick={onNavigate}>
+            <Link className={"mm-btn mm-btn-primary" + (isMia ? " mm-btn-primary--mia" : "")} to="/contacto" onClick={onNavigate}>
               Agendar consulta
             </Link>
           </motion.div>

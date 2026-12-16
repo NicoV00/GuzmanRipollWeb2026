@@ -28,32 +28,16 @@ export default function LenisScrollTriggerSetup() {
     gsap.ticker.add(raf);
     gsap.ticker.lagSmoothing(0);
 
-    // Hacer que ScrollTrigger use el método de Lenis para obtener la posición de scroll
-    ScrollTrigger.scrollerProxy(document.documentElement, {
-      scrollTop(value) {
-        if (arguments.length) {
-          lenis.scrollTo(value, { immediate: true });
-        }
-        return lenis.scroll || 0;
-      },
-      getBoundingClientRect() {
-        return {
-          top: 0,
-          left: 0,
-          width: window.innerWidth,
-          height: window.innerHeight
-        };
-      }
-    });
-
-    // Refrescar ScrollTrigger cuando se redimensiona la ventana
-    ScrollTrigger.addEventListener('refresh', () => lenis.resize());
+    // Lenis mueve el scroll nativo de la ventana: ScrollTrigger lo lee directo, no hace falta
+    // scrollerProxy (forzaba scrollTo inmediatos y metía saltos al refrescar).
+    const onRefresh = () => lenis.resize();
+    ScrollTrigger.addEventListener('refresh', onRefresh);
     ScrollTrigger.refresh();
 
     return () => {
       lenis.off('scroll', update);
       gsap.ticker.remove(raf);
-      ScrollTrigger.removeEventListener('refresh', () => lenis.resize());
+      ScrollTrigger.removeEventListener('refresh', onRefresh);
     };
   }, [lenis]);
 

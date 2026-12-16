@@ -54,7 +54,8 @@
 .mm-divider { margin: 4px 0 14px; background: rgba(15,23,42,.1); }
 .mm-btn { font-family: 'Poppins', sans-serif; font-size: 15px; font-weight: 500; min-height: 46px; border-color: rgba(15,23,42,.16); }
 .mm-btn-ghost { color: var(--ink); background: rgba(255,255,255,.5); }
-.mm-btn-primary { color: #fff; background: #030a19; border-color: #030a19; }
+.mm-btn-primary { color: #fff; background: #0077B8; border-color: #0077B8; } /* celeste: acción principal en todo el sitio */
+.mm-btn-primary--mia { background: #B83E6E; border-color: #B83E6E; }
 .mm-row:active, .mm-sub a:active, .mm-close:active, .mm-btn-ghost:active { background: rgba(15,23,42,.06); }
 .mm-logo img { filter: invert(1); }
 .mm-scrim { background: rgba(10,14,24,.28); }

@@ -52,7 +52,7 @@ export default function CTAFinalHome() {
         // Contenedor alineado al del footer: maxWidth 1920, px 20/70
         maxWidth: "1920px",
         mx: "auto",
-        px: { xs: "10px", md: "70px" },
+        px: { xs: "10px", md: "var(--page-x)" },
         pb: { xs: "40px", md: "64px" },
         pt: { xs: "20px", md: "40px" },
       }}

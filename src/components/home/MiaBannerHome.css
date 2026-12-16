@@ -1,0 +1,32 @@
+/* CTA de Mia en la home: fondo rosa de la landing (MiaShader y el anillo de MiaFemtech.css) */
+.mia-home { position: relative; padding-bottom: clamp(48px, 6vw, 96px); background: #FAFFFF; font-family: Poppins, sans-serif; text-align: center; }
+.mia-home__probe { display: block; height: 0; padding-left: var(--page-x); }
+.mia-home__card {
+  position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden;
+  min-height: clamp(420px, 31vw, 560px);
+  background: #C4668F;
+  /* estado inicial (y final con movimiento reducido): ancho de Procedimientos */
+  clip-path: inset(16px var(--page-x) 16px var(--page-x) round 12px);
+  will-change: clip-path;
+}
+.mia-home__content { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; max-width: 760px; padding: 0 24px; color: #fff; }
+.mia-home h2 { margin: 20px 0 14px; font-size: var(--t-title); font-weight: 500; line-height: 1.15; letter-spacing: -.035em; color: #fff; } /* igual que el título de la landing */
+.mia-home p { margin: 0; font-size: 18px; line-height: 1.55; color: #fff; }
+.mia-home__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 28px; }
+.mia-home__btn { display: inline-flex; align-items: center; justify-content: center; height: 48px; padding: 0 22px; border-radius: 6px; font-size: 15px; font-weight: 500; white-space: nowrap; text-decoration: none; transition: background-color 160ms ease-out, transform 160ms ease-out; -webkit-tap-highlight-color: transparent; }
+.mia-home__btn:active { transform: scale(0.97); }
+.mia-home__btn--white { background: #fff; color: #0b1530; }
+.mia-home__btn--pink { background: #B83E6E; color: #fff; }
+@media (hover: hover) {
+  .mia-home__btn--white:hover { background: #F6F5F5; }
+  .mia-home__btn--pink:hover { background: #9E2F5B; }
+}
+@media (max-width: 599px) {
+  .mia-home__card { min-height: 420px; clip-path: inset(16px 20px 16px 20px round 12px); }
+  .mia-home__probe { padding-left: 20px; }
+  .mia-home h2 { font-size: min(7.7vw, 42px); }
+  .mia-home p { font-size: min(3.6vw, 16px); white-space: nowrap; } /* siempre en dos renglones */
+  .mia-home__actions { width: 100%; }
+  .mia-home__btn { flex: 1 1 0; padding: 0 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .mia-home__btn { transition: none; } }

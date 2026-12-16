@@ -22,7 +22,9 @@ const MUTED = "rgba(245,247,251,0.5)";
 const EASE = [0.23, 1, 0.32, 1];
 
 const TAB_LABELS = ["Confianza", "Simulación", "Tecnología", "Recuperación"];
-const AUTOPLAY_MS = 8000;
+// Duración de cada pestaña = una vuelta completa de su escena (loop perfecto al cambiar):
+// Tecnología: 4 equipos × 3 s. Recuperación: el video recupera.mp4 entero (22,7 s).
+const AUTOPLAY_MS = [8000, 8000, 12000, 22700];
 
 // Textos de la fila de abajo: frase clave + dos frases de apoyo (el texto largo queda en `cards`)
 const SHORT = [
@@ -131,7 +133,8 @@ export default function ResultadosTabs({ variant = "classic", infos: infosProp }
       {/* Fondo: el shader del hero en versión apagada (menos luz, trama más fina, mismo grano) */}
       {!tech && (
         <Box aria-hidden="true" sx={{ position: "absolute", inset: 0, zIndex: 0, pointerEvents: "none" }}>
-          <GrainFlowBackground muted timeOffset={24} />
+          {/* teléfono: la franja de luz más angosta (en pantalla chica la masa gris ocupaba demasiado) */}
+          <GrainFlowBackground muted timeOffset={24} lightSpread={isStacked ? 0.72 : 1} />
         </Box>
       )}
       <Box
@@ -148,8 +151,9 @@ export default function ResultadosTabs({ variant = "classic", infos: infosProp }
           variants={rise}
           sx={{
             fontFamily: "Poppins",
+            /* misma escala que todos los títulos de sección (FAQs, Testimonios…); peso 400 por ir sobre oscuro */
             fontWeight: 400,
-            fontSize: { xs: "clamp(30px, 8.4vw, 36px)", md: "46px", xl: "54px" },
+            fontSize: { xs: "clamp(34px, 9vw, 42px)", md: "clamp(40px, 3.2vw, 64px)" },
             lineHeight: { xs: 1.08, md: 1.06 },
             letterSpacing: { xs: "-0.03em", md: "-0.035em" },
             textAlign: "center",
@@ -328,7 +332,7 @@ export default function ResultadosTabs({ variant = "classic", infos: infosProp }
                   }}
                 >
                   {on && !reduce && (
-                    <Ring key={`${i}-${lap}`} paused={paused} onDone={next} />
+                    <Ring key={`${i}-${lap}`} ms={AUTOPLAY_MS[i]} paused={paused} onDone={next} />
                   )}
                   <Info card={c} tone={on ? "on" : "off"} info={infos?.[i]} />
                 </Box>
@@ -399,9 +403,9 @@ export default function ResultadosTabs({ variant = "classic", infos: infosProp }
   );
 }
 
-/* Anillo de progreso de la columna activa (arriba a la derecha): se completa en AUTOPLAY_MS
+/* Anillo de progreso de la columna activa (arriba a la derecha): se completa en AUTOPLAY_MS[i]
    y entonces pasa a la siguiente. Pausado = se congela donde está. */
-function Ring({ paused, onDone }) {
+function Ring({ ms, paused, onDone }) {
   const C = 2 * Math.PI * 6;
   return (
     <Box
@@ -419,7 +423,7 @@ function Ring({ paused, onDone }) {
         "& .arc": {
           strokeDasharray: C,
           strokeDashoffset: C,
-          animation: `resRing ${AUTOPLAY_MS}ms linear forwards`,
+          animation: `resRing ${ms}ms linear forwards`,
           animationPlayState: paused ? "paused" : "running",
         },
       }}

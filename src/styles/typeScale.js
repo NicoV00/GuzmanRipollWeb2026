@@ -20,11 +20,12 @@ export const T_DISPLAY = {
 
 export const T_TITLE = {
   fontFamily: font,
-  // = "Especialistas en cirugía mamaria" de la home: el eje de todo el sitio
-  fontSize: { xs: "clamp(34px, 9.4vw, 42px)", md: "clamp(44px, 3.6vw, 60px)" },
-  fontWeight: 400,
-  lineHeight: 1.04,
-  letterSpacing: "-0.04em",
+  // estilo spring.tech: escala 55/1728 del ancho, un solo color. Peso 500 sobre claro;
+  // sobre fondo oscuro usar 400 (blanco sobre oscuro se ve más grueso).
+  fontSize: { xs: "clamp(34px, 9vw, 42px)", md: "clamp(40px, 3.2vw, 64px)" },
+  fontWeight: 500,
+  lineHeight: 1.15,
+  letterSpacing: "-0.035em",
 };
 
 export const T_BODY = {
@@ -43,4 +44,16 @@ export const T_LABEL = {
   lineHeight: 1.2,
   letterSpacing: "0.01em",
   textTransform: "uppercase",
+};
+
+/* Rótulo de sección numerado ("02 CIRUGÍA", "03 PROCEDIMIENTOS"…): mismo tamaño y peso que los
+   rótulos del hero. Número en gris, nombre en el color del texto. */
+const SECTION_SIZE = { xs: "18px", sm: "16px", md: "20px" };
+export const T_SECTION_NUM = {
+  fontFamily: font, fontSize: SECTION_SIZE, fontWeight: 600, lineHeight: 1.2,
+  letterSpacing: "0.01em", fontVariantNumeric: "tabular-nums", color: "rgba(0,0,0,0.42)",
+};
+export const T_SECTION_NAME = {
+  fontFamily: font, fontSize: SECTION_SIZE, fontWeight: 600, lineHeight: 1.2,
+  letterSpacing: "0.01em", textTransform: "uppercase", color: "#000",
 };

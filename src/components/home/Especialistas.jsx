@@ -1,4 +1,5 @@
 import { Box, Typography } from "@mui/material";
+import { T_SECTION_NUM, T_SECTION_NAME } from "../../styles/typeScale";
 import GrainFlowBackground from "../UI/GrainFlowBackground";
 
 /* "Especialistas en cirugía mamaria": versión editorial.
@@ -75,11 +76,13 @@ export default function Especialistas() {
         {/* Fila de etiquetas, como un índice */}
         {/* como estaba: número + etiqueta a la izquierda, bajada a la derecha, en la misma fila */}
         <Box sx={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1.4fr)", columnGap: "24px", borderTop: `1px solid ${RULE}`, pt: "16px" }}>
-          <Typography sx={{ ...label, color: WHITE }}>
-            <Box component="span" sx={{ color: FAINT, mr: "10px", fontVariantNumeric: "tabular-nums" }}>/04</Box>
+          {/* mismo rótulo de sección que 02 Cirugía, 03 Procedimientos, 04 Testimonios, 06 FAQ */}
+          <Typography sx={{ ...T_SECTION_NAME, color: WHITE }}>
+            <Box component="span" sx={{ ...T_SECTION_NUM, color: FAINT, mr: "10px" }}>05</Box>
             Especialidad
           </Typography>
-          <Typography sx={{ ...label, color: MUTED }}>
+          {/* bajada: más chica y sin mayúsculas, para que mande el rótulo */}
+          <Typography sx={{ ...T_SECTION_NAME, color: MUTED, fontSize: { xs: "13px", sm: "14px", md: "16px" }, fontWeight: 500, textTransform: "none", letterSpacing: "-0.005em", lineHeight: 1.4, maxWidth: "44ch" }}>
             Historia clínica, simulación 3D y técnicas de vanguardia en cada paso.
           </Typography>
         </Box>
@@ -88,17 +91,19 @@ export default function Especialistas() {
           <Typography
             component="h2"
             sx={{
+              /* estilo spring.tech (igual que "FAQs"): un solo color, sin segunda línea atenuada.
+                 Peso 400 y no 500: blanco sobre oscuro se ve más grueso, así iguala ópticamente a los títulos oscuros */
               fontFamily: font,
               fontWeight: 400,
-              fontSize: { xs: "clamp(34px, 9.4vw, 42px)", md: "clamp(44px, 3.6vw, 60px)" },
-              lineHeight: 1.04,
-              letterSpacing: "-0.04em",
+              fontSize: { xs: "clamp(34px, 9vw, 42px)", md: "clamp(40px, 3.2vw, 64px)" },
+              lineHeight: 1.15,
+              letterSpacing: "-0.035em",
+              textWrap: "balance",
               m: 0,
               mb: { xs: "40px", md: "56px" },
             }}
           >
-            Especialistas en
-            <Box component="span" sx={{ display: "block", color: "rgba(245,247,251,0.5)" }}>cirugía mamaria</Box>
+            Especialistas en cirugía mamaria
           </Typography>
 
           <Box component="ol" sx={{ listStyle: "none", m: 0, p: 0, borderBottom: `1px solid ${RULE}` }}>

@@ -107,12 +107,13 @@
   -webkit-tap-highlight-color: transparent;
 }
 .tl-btn:active { transform: scale(0.97); }
+/* mismo primario que el resto del sitio (phoneBtnPrimary): celeste de la marca, plano */
 .tl-btn--primary {
   color: #fff;
-  background: var(--accent);
-  box-shadow: 0 0 0 1px #2459e0, 0 1px 2px 0 rgba(20, 31, 87, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  background: #0077B8;
+  box-shadow: none;
 }
-.tl-btn--primary:hover { background: #2459e8; }
+.tl-btn--primary:hover { background: #00669E; }
 /* secundario: blanco elevado por anillo + caída (nunca gris relleno) */
 .tl-btn--ghost { color: var(--ink); background: #fff; box-shadow: var(--shadow-raise); }
 .tl-btn--ghost:hover { background: #fafafb; }
@@ -378,7 +379,8 @@ html.tl-mode .mobile-glass-filter { display: none !important; }
 .tf__link { font-size: 13.5px; line-height: 20px; color: var(--ink); text-decoration: none; transition: color 160ms ease-out; }
 .tf__link:hover { color: var(--accent); }
 .tf__sig { position: relative; display: flex; align-items: center; justify-content: center; gap: 0.18em; padding: 0.12em 0; margin-inline: auto; width: fit-content; font-size: min(calc((100vw - 2 * var(--g, 12px) - 2 * var(--pad, 12px)) / 7.7), 126px); user-select: none; pointer-events: none; }
-.tf__iso { width: 0.86em; height: auto; opacity: 0.16; filter: grayscale(1); }
+/* isologo ya en gris (PNG): sin filter, que en Safari de iPhone pinta un cuadrado */
+.tf__iso { width: 0.86em; height: auto; opacity: 0.16; }
 .tl-hero .tl-h1 { font-size: clamp(34px, 3.4vw, 46px); }
 .tf__word { display: inline-flex; line-height: 1; font-weight: 400; letter-spacing: -0.045em; white-space: nowrap; color: transparent; -webkit-text-stroke: 1px #dcdde2; }
 .tf__word span { display: inline-block; }
@@ -462,7 +464,7 @@ html.tl-mode::-webkit-scrollbar-thumb, html.tl-mode body::-webkit-scrollbar-thum
 
 
 /* Footer alineado a la grilla del sitio (márgenes de 70px, contenido a la izquierda) y títulos neutros */
-.tf .tl-wrap { width: 100%; max-width: 1920px; padding-inline: 70px; }
+.tf .tl-wrap { width: 100%; max-width: 1920px; padding-inline: var(--page-x); }
 .tf__cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); justify-content: initial; gap: 32px 20px; }
 .tf__title { color: rgba(15, 23, 42, 0.45); }
 @media (max-width: 899.95px) { .tf .tl-wrap { padding-inline: 24px; } .tf__cols { grid-template-columns: 1fr 1fr; } }
@@ -476,7 +478,7 @@ html.tl-mode::-webkit-scrollbar-thumb, html.tl-mode body::-webkit-scrollbar-thum
    solo un filete fino que respeta los márgenes de la grilla (no corre de borde a borde). */
 .tl-home-foot .tf { border-top: 0; border-radius: 0; box-shadow: none; }
 .tl-home-foot .tf::before {
-  content: ""; position: absolute; top: 0; left: 70px; right: 70px; height: 1px;
+  content: ""; position: absolute; top: 0; left: var(--page-x); right: var(--page-x); height: 1px;
   background: rgba(16, 26, 59, 0.08); pointer-events: none;
 }
 @media (max-width: 899.95px) { .tl-home-foot .tf::before { left: 24px; right: 24px; } }
@@ -509,13 +511,11 @@ html.tl-mode::-webkit-scrollbar-thumb, html.tl-mode body::-webkit-scrollbar-thum
 .tf--shader .tf__link:hover { color: #fff !important; }
 .tf--shader .tf__bottom, .tf--shader .tf__legal .tf__link { color: rgba(245, 247, 251, 0.55) !important; }
 .tf--shader .tf__word { -webkit-text-stroke-color: rgba(245, 247, 251, 0.42) !important; }
-.tf--shader .tf__iso { filter: grayscale(1) brightness(6); opacity: 0.32 !important; }
 .tf--shader::before { background: rgba(245, 247, 251, 0.14) !important; }
 
 
 /* firma sobre shader: trazo un punto más tenue, isologo un poco más presente */
 .tf--shader .tf__word { -webkit-text-stroke-color: rgba(245, 247, 251, 0.32) !important; }
-.tf--shader .tf__iso { opacity: 0.45 !important; }
 /* fila de abajo (© y Datos y privacidad) en minúscula, como texto legal */
 .tf .tf__bottom, .tf .tf__bottom .tf__link { text-transform: none !important; }
 

@@ -132,4 +132,29 @@
 @media (prefers-reduced-motion: reduce) { .chat-bubble.typing span, .chat-caret { animation: none; } }
 /* teléfono: el celular se ve más grande dentro del panel */
 /* teléfono: panel más alto (ResultadosTabs) y el iPhone casi entero, para que el campo quede abajo y se vean los mensajes */
-@media (max-width: 899.95px) { .chat-phone { height: 112%; } .chat-dock { padding-bottom: calc(12cqh + 28px - 2px - 4.8cqw); } }
+/* teléfono: el iPhone entero dentro del panel, con el teclado abajo del campo (sin hueco vacío) */
+.chat-kb { display: none; }
+@media (max-width: 899.95px) {
+  .chat-phone { height: calc(100% - 14px); }
+  .chat-dock { padding-bottom: 2cqw; }
+  .chat-kb { position: relative; display: flex; flex-direction: column; gap: 2.5cqw; flex-shrink: 0; padding: 2.4cqw 0.9cqw 3cqw;
+    background: rgba(206,210,218,0.94); box-shadow: 0 -0.3cqw 0 rgba(255,255,255,0.6) inset; }
+  .chat-kb-row { display: flex; gap: 1.3cqw; }
+  .chat-kb-row.r2 .k-shift { margin-right: 2.2cqw; }
+  .chat-kb-row.r2 .k-del { margin-left: 2.2cqw; }
+  .chat-k { position: relative; flex: 1; min-width: 0; height: 10.2cqw; display: grid; place-items: center; border-radius: 1.3cqw;
+    background: #fff; box-shadow: 0 0.35cqw 0 rgba(60,64,75,0.32); font-size: 4.8cqw; line-height: 1; color: #0b0d12;
+    transition: background-color 90ms ease-out; }
+  .chat-k.fn { background: #abb0bc; font-size: 3.4cqw; color: #10131a; }
+  .chat-k.k-shift, .chat-k.k-del { flex: 1.35; font-size: 4.4cqw; }
+  .chat-k.k-123, .chat-k.k-emoji { flex: 1.25; }
+  .chat-k.k-space { flex: 5.2; background: #fff; color: #5d626e; }
+  .chat-k.k-intro { flex: 2.4; }
+  .chat-k.on { background: #e4e7ed; }
+  .chat-k.fn.on, .chat-k.k-space.on { background: #d6d9e0; }
+  /* vista ampliada de la letra (como el teclado real): globo blanco arriba de la tecla */
+  .chat-k[data-k].on::after { content: attr(data-k); position: absolute; left: 50%; bottom: 0; width: 150%; height: 205%;
+    transform: translateX(-50%); display: grid; place-items: start center; padding-top: 2.2cqw; border-radius: 1.8cqw 1.8cqw 1.3cqw 1.3cqw;
+    background: #fff; box-shadow: 0 0 0 0.25cqw rgba(60,64,75,0.12), 0 1.4cqw 3cqw rgba(15,25,60,0.22); font-size: 7.4cqw; color: #0b0d12; z-index: 2; }
+  .chat-kb-home { align-self: center; width: 34cqw; height: 1.3cqw; margin-top: 2.2cqw; border-radius: 99px; background: #0b0d12; }
+}

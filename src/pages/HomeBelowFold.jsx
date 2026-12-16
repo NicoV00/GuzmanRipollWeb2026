@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import VerMasProcedimientosHome from "../components/home/VerMasProcedimientosHome";
+import MiaBannerHome from "../components/home/MiaBannerHome";
 import ResultadosTabs from "../components/home/ResultadosTabs";
 import Testimonios from "../components/home/Testimonios";
 import Especialistas from "../components/home/Especialistas";
@@ -20,6 +21,7 @@ export default function HomeBelowFold({ techFooter }) {
   return (
     <>
       <ScrollReveal><VerMasProcedimientosHome /></ScrollReveal>
+      <MiaBannerHome />
 
       <ResultadosTabs />
 
@@ -27,7 +29,7 @@ export default function HomeBelowFold({ techFooter }) {
 
       <ScrollReveal><Especialistas /></ScrollReveal>
 
-      <ScrollReveal><Faq number="05" /></ScrollReveal>
+      <ScrollReveal><Faq /></ScrollReveal>
 
       {/* CTA + footer en un solo bloque oscuro con borde que se invierte al scrollear.
           Para volver al CTA en card + footer aparte: CTAFinalHome + Footer (ver git). */}

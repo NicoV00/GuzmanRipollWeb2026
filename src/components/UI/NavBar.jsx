@@ -75,6 +75,9 @@ export default function NavBar() {
   }
 
   const active = getActivePage()
+  // logo grande solo en el hero de la home; en el resto de las vistas tiene un único tamaño
+  const isHomeRoute = location.pathname === "/" || location.pathname === "/inicio"
+  const isLogoLarge = isHomeRoute && isInHero
   const navRef = useRef(null)
   const [underline, setUnderline] = useState({ width: 0, left: 0 })
 
@@ -87,6 +90,7 @@ export default function NavBar() {
 
   const procedureSubLinks = [
     { name: "Cirugía Mamaria", path: procedimientoPath("01") },
+    { name: "Mia Femtech®", path: procedimientoPath("01f") },
     { name: "Lipoescultura VASER", path: procedimientoPath("02") },
     { name: "Tratamientos No Invasivos", path: procedimientoPath("06") },
   ]
@@ -210,8 +214,10 @@ export default function NavBar() {
   }
 
   const navbarStyle = {
-    position: 'fixed',
+    // sticky con alto 0 (no ocupa lugar): arranca debajo de la barra de anuncio y sube con el scroll
+    position: 'sticky',
     top: 0,
+    height: 0,
     zIndex: 9999,
     width: '100%',
     backgroundColor: 'transparent',
@@ -251,15 +257,15 @@ export default function NavBar() {
 
   return (
     <>
-      <header ref={navRootRef} style={navbarStyle}>
+      <header ref={navRootRef} className="site-nav" style={navbarStyle}>
         <Box component="nav" sx={{
           margin: '0 auto',
           display: 'grid',
           gridTemplateColumns: 'repeat(12, minmax(0, 1fr))',
           alignItems: 'center',
           gap: '20px',
-          paddingLeft: { xs: '16px', md: '70px' },
-          paddingRight: { xs: '16px', md: '70px' },
+          paddingLeft: { xs: '16px', md: 'var(--page-x)' },
+          paddingRight: { xs: '16px', md: 'var(--page-x)' },
           paddingTop: { xs: '12px', sm: '24px', md: '28px', lg: '32px' },
           paddingBottom: '30px',
           fontFamily: "'Poppins', sans-serif",
@@ -273,7 +279,8 @@ export default function NavBar() {
           <Box sx={{
             gridColumn: { xs: '1 / 7', lg: '1 / 3' },
             display: { xs: (location.pathname === '/' || location.pathname === '/inicio') ? 'none' : 'flex', sm: 'flex' },
-            alignItems: 'center'
+            alignItems: 'center',
+            alignSelf: { lg: 'start' }
           }}>
             <Link to="/" style={{
               display: 'flex',
@@ -286,11 +293,13 @@ export default function NavBar() {
                 style={{
                   height: 'auto',
                   width: 'auto',
-                  maxHeight: isMobile ? '40px' : (isInHero ? '68px' : '43px'),
-                  transform: isInHero && !isMobile ? 'translateY(-5px)' : undefined,
+                  maxHeight: isMobile ? '40px' : '43px',
+                  // chico: centrado con los links (línea de 21.6px → (43 - 21.6) / 2); grande: 68px
+                  transformOrigin: 'top left',
+                  transform: isMobile ? undefined : (isLogoLarge ? 'translateY(-5px) scale(1.58)' : 'translateY(-10.7px) scale(1)'),
                   opacity: (isMenuOpen && isMobile) ? 0 : 1,
                   filter: navChips && !navOnDark ? 'invert(1)' : undefined,
-                  transition: 'opacity 0.2s ease, max-height 0.2s ease, filter 0.2s ease'
+                  transition: `opacity 0.2s ease, filter 0.2s ease${isHomeRoute ? ', transform 0.2s ease-out' : ''}`
                 }}
               />
             </Link>

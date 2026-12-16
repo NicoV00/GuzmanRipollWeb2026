@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { T_SECTION_NUM, T_SECTION_NAME } from "../../styles/typeScale";
 import { gsap } from 'gsap';
 import ReviewSummary from "./ReviewSummary";
 import { Box, Typography } from '@mui/material';
@@ -104,7 +105,8 @@ function TestimonioCard({ testimonio }) {
   );
 }
 
-const TestimoniosCarousel = () => {
+// number: el número del rótulo (en la home "04"); null lo oculta (p. ej. en la landing de Mia)
+const TestimoniosCarousel = ({ number = "04" }) => {
   const sectionRef = useRef(null);
   const trackRef = useRef(null); // contenedor con scroll horizontal nativo
   const [progress, setProgress] = useState(0);
@@ -134,7 +136,8 @@ const TestimoniosCarousel = () => {
     const cardStep = () => {
       const card = el.querySelector('[data-tcard]');
       if (!card) return el.clientWidth;
-      return card.getBoundingClientRect().width + parseFloat(getComputedStyle(el.firstElementChild).columnGap || '0');
+      // la grilla es el propio contenedor que scrollea: el gap se lee de él
+      return card.getBoundingClientRect().width + (parseFloat(getComputedStyle(el).columnGap) || 0);
     };
     const onDown = (e) => {
       if (e.pointerType !== 'mouse' || e.button !== 0) return;
@@ -197,7 +200,7 @@ const TestimoniosCarousel = () => {
         backgroundColor: '#FAFFFF'
       }}
     >
-      <Box sx={{ maxWidth: '1920px', mx: 'auto', px: { xs: '20px', md: '70px' } }}>
+      <Box sx={{ maxWidth: '1920px', mx: 'auto', px: { xs: '20px', md: 'var(--page-x)' } }}>
         {/* Header */}
         <Box
           className="testimonios-header"
@@ -212,48 +215,30 @@ const TestimoniosCarousel = () => {
         >
           {/* Eyebrow numerado — consistente con el resto de la home */}
           <Box sx={{ display: 'flex', alignItems: 'baseline', gap: '10px', mb: { xs: '20px', md: '24px' } }}>
-            <Typography component="span" sx={{
-              fontFamily: "Poppins, sans-serif", fontSize: { xs: "16px", md: "18px" },
-              fontWeight: 600, color: "rgba(0,0,0,0.42)", lineHeight: 1,
-            }}>
-              03
-            </Typography>
-            <Typography component="span" sx={{
-              fontFamily: "Poppins, sans-serif", fontSize: { xs: "16px", md: "18px" }, fontWeight: 500,
-              textTransform: "uppercase", color: "#000000", letterSpacing: "0.03em", lineHeight: 1,
-            }}>
+            {number && (
+              <Typography component="span" sx={T_SECTION_NUM}>
+                {number}
+              </Typography>
+            )}
+            <Typography component="span" sx={T_SECTION_NAME}>
               Testimonios
             </Typography>
           </Box>
           <Typography
             component="h2"
             sx={{
-              fontFamily: 'Poppins',
-              fontSize: { xs: 'clamp(30px, 8.4vw, 36px)', md: '44px', xl: '58px' },
-              lineHeight: 1.08,
-              letterSpacing: { xs: '-1px', md: '-2px' },
-              fontWeight: 400,
-              color: '#1F2937',
-              marginBottom: '16px',
+              /* estilo spring.tech (igual que "FAQs"): un solo color, peso 500, sin segunda línea gris */
+              fontFamily: 'Poppins, sans-serif',
+              fontSize: { xs: 'clamp(34px, 9vw, 42px)', md: 'clamp(40px, 3.2vw, 64px)' },
+              lineHeight: 1.15,
+              letterSpacing: '-0.035em',
+              fontWeight: 500,
+              color: '#0b1530',
+              marginBottom: '24px',
+              textWrap: 'balance',
             }}
           >
-            Confianza en
-            {/* gris como la 2da línea de los demás títulos (FAQ, Procedimientos); el celeste queda para detalles chicos */}
-            <Box component="span" sx={{ display: 'block', color: '#808080' }}>
-              cada proceso
-            </Box>
-          </Typography>
-
-          <Typography sx={{
-            width: '100%',
-            fontFamily: 'Poppins, sans-serif',
-            fontSize: { xs: '16px', md: '18px' },
-            lineHeight: '1.6',
-            color: '#6B7280',
-            fontWeight: 500,
-            maxWidth: '400px'
-          }}>
-            Cercanía y profesionalismo en cada etapa.
+            Confianza en cada proceso
           </Typography>
 
           <ReviewSummary />
@@ -267,9 +252,9 @@ const TestimoniosCarousel = () => {
           aria-label="Testimonios de pacientes"
           tabIndex={0}
           sx={{
-            mx: { xs: '-20px', md: '-70px' },
-            px: { xs: '20px', md: '70px' },
-            scrollPaddingInline: { xs: '20px', md: '70px' },
+            mx: { xs: '-20px', md: 'calc(-1 * var(--page-x))' },
+            px: { xs: '20px', md: 'var(--page-x)' },
+            scrollPaddingInline: { xs: '20px', md: 'var(--page-x)' },
             mb: '48px',
             overflowX: 'auto',
             overflowY: 'hidden',
@@ -281,34 +266,31 @@ const TestimoniosCarousel = () => {
             userSelect: 'none',
             '&.is-dragging': { cursor: 'grabbing', scrollSnapType: 'none' },
             '&:focus-visible': { outline: '2px solid #0081C7', outlineOffset: '4px' },
+            /* la grilla va en el mismo contenedor que scrollea: así el navegador respeta el padding
+               derecho y la última card termina con el mismo margen que el resto de la página */
+            display: 'grid',
+            gridAutoFlow: 'column',
+            // 1 card en teléfono (con la siguiente asomando), 2 en tablet, 4 en escritorio
+            gridAutoColumns: {
+              xs: 'calc(100% - 40px)',
+              sm: 'calc((100% - 24px) / 2)',
+              lg: 'calc((100% - 3 * 24px) / 4)',
+            },
+            columnGap: { xs: '16px', sm: '24px' },
           }}
         >
-          <Box
-            sx={{
-              display: 'grid',
-              gridAutoFlow: 'column',
-              // 1 card en teléfono (con la siguiente asomando), 2 en tablet, 4 en escritorio
-              gridAutoColumns: {
-                xs: 'calc(100% - 40px)',
-                sm: 'calc((100% - 24px) / 2)',
-                lg: 'calc((100% - 3 * 24px) / 4)',
-              },
-              columnGap: { xs: '16px', sm: '24px' },
-            }}
-          >
-            {testimonios.map((t, i) => (
-              <Box key={i} data-tcard sx={{ scrollSnapAlign: 'start' }}>
-                <TestimonioCard testimonio={t} />
-              </Box>
-            ))}
-          </Box>
+          {testimonios.map((t, i) => (
+            <Box key={i} data-tcard sx={{ scrollSnapAlign: 'start' }}>
+              <TestimonioCard testimonio={t} />
+            </Box>
+          ))}
         </Box>
       </Box>
 
       {/* Barra de progreso: sigue el scroll real del carrusel */}
       <Box
         className="testimonios-progress"
-        sx={{ maxWidth: '1920px', mx: 'auto', px: { xs: '20px', md: '70px' }, display: 'flex', alignItems: 'center', gap: '20px' }}
+        sx={{ maxWidth: '1920px', mx: 'auto', px: { xs: '20px', md: 'var(--page-x)' }, display: 'flex', alignItems: 'center', gap: '20px' }}
       >
         <span style={{
           color: '#000000',

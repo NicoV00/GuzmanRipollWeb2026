@@ -11,6 +11,9 @@ const MBox = motion.create(Box)
 export default function HowWeEvaluate({
   label = "Cómo evaluamos tu caso",
   text = "Analizamos tus rasgos, proporciones y calidad de piel con planificación digital y simulación 3D para diseñar un plan quirúrgico a medida.",
+  // fullWidth: en teléfono la pill se estira y la burbuja toma el ancho del contenedor
+  // posicionado más cercano (la fila de botones), con los mismos bordes que los botones
+  fullWidth = false,
 }) {
   const [open, setOpen] = useState(false)
   const rootRef = useRef(null)
@@ -34,7 +37,13 @@ export default function HowWeEvaluate({
   return (
     <Box
       ref={rootRef}
-      sx={{ position: "relative", display: "inline-block", maxWidth: "100%" }}
+      sx={{
+        position: fullWidth ? { xs: "static", sm: "relative" } : "relative",
+        display: fullWidth ? { xs: "block", sm: "inline-block" } : "inline-block",
+        flex: fullWidth ? { xs: "1 1 0", sm: "0 0 auto" } : undefined,
+        minWidth: 0,
+        maxWidth: "100%",
+      }}
     >
       <AnimatePresence>
         {open && (
@@ -49,10 +58,11 @@ export default function HowWeEvaluate({
               bottom: "calc(100% + 14px)",
               left: 0,
               transformOrigin: "bottom left",
-              width: { xs: "min(88vw, 400px)", md: "440px" },
+              right: fullWidth ? { xs: 0, sm: "auto" } : "auto",
+              width: fullWidth ? { xs: "auto", sm: "440px" } : { xs: "min(88vw, 400px)", md: "440px" },
               backgroundColor: "#252525",
-              borderRadius: "22px",
-              p: { xs: "20px 22px 22px", md: "22px 26px 24px" },
+              borderRadius: fullWidth ? { xs: "6px", sm: "22px" } : "22px",
+              p: { xs: "20px", md: "22px 26px 24px" },
               boxShadow: "0 18px 40px rgba(0,0,0,0.22), 0 2px 8px rgba(0,0,0,0.12)",
               zIndex: 5,
               // Colita apuntando hacia el pill
@@ -60,7 +70,7 @@ export default function HowWeEvaluate({
                 content: '""',
                 position: "absolute",
                 bottom: "-9px",
-                left: "38px",
+                left: "10px",
                 width: 0,
                 height: 0,
                 borderLeft: "10px solid transparent",
@@ -107,6 +117,7 @@ export default function HowWeEvaluate({
                 fontWeight: 400,
                 textAlign: "left",
                 letterSpacing: "-0.01em",
+                textWrap: "pretty",
               }}
             >
               {words.map((w, i) => (
@@ -115,9 +126,8 @@ export default function HowWeEvaluate({
                   initial={{ color: "rgba(255,255,255,0.22)" }}
                   animate={{ color: "rgba(255,255,255,1)" }}
                   transition={{ duration: 0.35, delay: 0.15 + i * 0.055 }}
-                  style={{ display: "inline-block", marginRight: "0.28em" }}
                 >
-                  {w}
+                  {w}{i < words.length - 1 ? " " : ""}
                 </motion.span>
               ))}
             </Box>
@@ -132,7 +142,8 @@ export default function HowWeEvaluate({
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         sx={{
-          display: "inline-flex",
+          display: fullWidth ? { xs: "flex", sm: "inline-flex" } : "inline-flex",
+          width: fullWidth ? { xs: "100%", sm: "auto" } : "auto",
           alignItems: "center",
           gap: "4px",
           border: 0,
@@ -186,6 +197,8 @@ export default function HowWeEvaluate({
             display: "flex",
             alignItems: "center",
             px: "16px",
+            flex: fullWidth ? { xs: 1, sm: "0 0 auto" } : "0 0 auto",
+            justifyContent: "center",
             borderRadius: "6px",
             fontFamily: "Poppins, sans-serif",
             fontSize: "14px",

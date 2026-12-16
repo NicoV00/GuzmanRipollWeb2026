@@ -1,31 +1,36 @@
 /* Página índice de Cirugía mamaria (usa la base .pe-* de ProcedimientosEditorial.css) */
 .cm-content { padding-top: 96px; padding-bottom: 40px; }
 
-.cm-feature { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 20px; align-items: end; padding-bottom: 96px; }
-.cm-feature__image { grid-column: 1 / 8; display: block; overflow: hidden; border-radius: 4px; aspect-ratio: 16 / 11; background: #e8e9e9; }
-.cm-feature__image img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 400ms ease-out; }
+.cm-feature { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 20px; align-items: stretch; padding-bottom: 96px; }
+/* la foto mide lo mismo de alto que el texto de al lado: no empuja la fila (la imagen va absoluta) */
+.cm-feature__image { grid-column: 1 / 7; position: relative; display: block; overflow: hidden; border-radius: 4px; background: #e8e9e9; }
+.cm-feature__image img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 400ms ease-out; }
 .cm-feature__text { grid-column: 8 / 13; padding-left: 20px; }
 .cm-eyebrow { display: block; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: .02em; color: #7a808b; }
-.cm-feature h2 { margin: 16px 0 18px; font-size: var(--t-title); font-weight: 400; line-height: 1.04; letter-spacing: -.04em; color: #0b0b0f; }
+.cm-feature h2 { margin: 16px 0 18px; font-size: var(--t-title); font-weight: 500; line-height: 1.15; letter-spacing: -.035em; color: #0b0b0f; }
 .cm-feature p { margin: 0; max-width: 460px; font-size: 16px; line-height: 1.6; color: #555b66; text-wrap: pretty; }
 .cm-feature ul { list-style: none; margin: 24px 0 0; padding: 0; border-top: 1px solid rgba(15,23,42,.14); }
 .cm-feature li { padding: 12px 0; border-bottom: 1px solid rgba(15,23,42,.14); font-size: 15px; color: #17191e; }
-.cm-feature__cta { display: inline-flex; align-items: center; gap: 14px; margin-top: 28px; padding: 13px 18px; background: #101a30; color: #fff; border-radius: 6px; text-decoration: none; font-size: 14px; }
+.cm-feature__cta { display: inline-flex; align-items: center; gap: 14px; margin-top: 28px; padding: 13px 18px; background: #0077B8; color: #fff; border-radius: 6px; text-decoration: none; font-size: 14px; font-weight: 500; transition: background-color 160ms ease-out; }
+@media (hover: hover) { .cm-feature__cta:hover { background: #00669E; } }
 
-.cm-head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 20px; align-items: end; padding-top: 80px; border-top: 1px solid rgba(15,23,42,.14); margin-bottom: 42px; }
-.cm-head h2 { grid-column: 1 / 8; margin: 0; font-size: var(--t-title); font-weight: 400; line-height: 1.04; letter-spacing: -.04em; color: #0b0b0f; }
+.cm-head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 20px; align-items: end; padding-top: 80px; margin-bottom: 42px; }
+.cm-head h2 { grid-column: 1 / 8; margin: 0; font-size: var(--t-title); font-weight: 500; line-height: 1.15; letter-spacing: -.035em; color: #0b0b0f; }
 .cm-head p { grid-column: 9 / 13; margin: 0; font-size: 15px; line-height: 1.6; color: #666b76; }
 
 .cm-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 20px; }
 .cm-card .pe-card__image { aspect-ratio: 4 / 3; }
+.cm-card .pe-card__info { padding-bottom: 0; border-bottom: 0; }
+.cm-card .pe-card__info svg { color: #0077B8; }
 
-.cm-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 72px; padding-top: 32px; border-top: 1px solid rgba(15,23,42,.14); }
+.cm-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 72px; }
+.cm-actions__row { position: relative; display: flex; align-items: center; gap: 8px; }
 .cm-actions > span { margin-right: 12px; font-size: 15px; font-weight: 500; color: #17191e; }
 
 @media (hover: hover) and (pointer: fine) { .cm-feature__image:hover img { transform: scale(1.02); } }
 
 @media (max-width: 1023px) {
-  .cm-feature__image { grid-column: 1 / -1; }
+  .cm-feature__image { grid-column: 1 / -1; aspect-ratio: 16 / 10; }
   .cm-feature__text { grid-column: 1 / -1; padding: 28px 0 0; }
   .cm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cm-head h2, .cm-head p { grid-column: 1 / -1; }
@@ -38,4 +43,28 @@
   .cm-head { padding-top: 56px; }
   .cm-actions { margin-top: 48px; }
   .cm-actions > span { width: 100%; margin-bottom: 8px; }
+  .cm-actions__row { width: 100%; }
 }
+
+/* teléfono: este titular es más largo que el de Procedimientos; se deja partir en líneas parejas */
+@media (max-width: 599px) {
+  .pe-hero h1.cm-hero-title { white-space: normal; font-size: clamp(34px, 9vw, 48px); text-wrap: balance; }
+  .pe-hero h1.cm-hero-title span { text-wrap: balance; }
+}
+
+/* Mia Femtech: bloque propio entre el aumento destacado y el resto */
+.cm-mia { position: relative; overflow: hidden; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 20px; align-items: center; padding: 40px; border-radius: 8px; background: #C4668F; color: #fff; text-decoration: none; }
+.cm-mia > :not(.mia-shader) { position: relative; }
+.cm-mia .mia-shader { opacity: .5; } /* acá el texto va sobre las líneas: más suaves, sobre el mismo rosa plano */
+.cm-mia__tag { grid-column: 1 / -1; justify-self: start; margin-bottom: 20px; }
+.cm-mia__text { grid-column: 1 / 9; }
+.cm-mia h2 { margin: 0 0 12px; font-size: var(--t-title); font-weight: 500; line-height: 1.15; letter-spacing: -.035em; }
+.cm-mia p { margin: 0; max-width: 620px; font-size: 16px; line-height: 1.6; color: #fff; }
+.cm-mia__cta { grid-column: 10 / 13; justify-self: end; display: inline-flex; align-items: center; gap: 12px; padding: 13px 18px; border-radius: 6px; background: #fff; color: #0b1530; font-size: 14px; font-weight: 500; }
+@media (hover: hover) { .cm-mia:hover .cm-mia__cta { background: #F6F5F5; } }
+@media (max-width: 1023px) {
+  .cm-mia { padding: 32px 24px; }
+  .cm-mia__text, .cm-mia__cta { grid-column: 1 / -1; }
+  .cm-mia__cta { justify-self: start; margin-top: 24px; }
+}
+@media (max-width: 599px) { .mia-home { padding-left: 20px !important; padding-right: 20px !important; } }

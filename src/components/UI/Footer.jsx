@@ -5,7 +5,9 @@ import { Instagram, Linkedin, Facebook } from 'lucide-react';
 import { procedimientoPath } from "../../data/procedimientos";
 import { TechFooter } from "../../pages/HomeTechChrome";
 import GrainFlowBackground from "./GrainFlowBackground";
+import ScrollEdge from "./ScrollEdge";
 import "../../pages/HomeTech.css";
+import { EMAIL_HREF } from "../../lib/contacto";
 
 /* Footer del sitio: estilo accessgrid en todas las páginas; ?footer=classic vuelve al anterior */
 function useClassicFooter() {
@@ -102,11 +104,15 @@ export default function Footer(props) {
   const classic = q === "classic";
   const plano = q === "plano"; // prueba: mismo footer sobre azul sólido, sin shader
   // Mismo footer que la home en todas las páginas (columnas al centro, firma contenida, sin curva)
+  // color de la sección clara de arriba (las páginas de procedimientos usan #fafafa)
+  const edgeColor = props.edgeColor ?? (props.variant === "contact" ? "#fafafa" : "#FAFFFF");
   if (!classic) return (
-    <div style={{ position: "relative", isolation: "isolate", background: "#030a19" }}>
+    <div style={{ position: "relative", isolation: "isolate", background: "#030a19", clipPath: "inset(-3px 0 0 0)" /* deja 3px arriba para el borde */ }}>
       <div aria-hidden="true" style={{ position: "absolute", inset: 0, zIndex: -1, pointerEvents: "none" }}>
         {!plano && <GrainFlowBackground muted level={0.22} timeOffset={77} />}
       </div>
+      {/* mismo borde con ángulo que el resto del sitio: entra con los costados mordidos y termina recto */}
+      {!props.noEdge && <ScrollEdge edge="top" mode="flatten" color={edgeColor} height={{ base: 22, md: "clamp(12px, 0.95vw, 18px)" }} x1={130} ramp={85} k={14} />}
       <div className="tl tl-home-foot" style={{ background: "transparent" }}><TechFooter onShader /></div>
     </div>
   );
@@ -121,7 +127,7 @@ function ClassicFooter({ backgroundColor = "transparent" }) {
     <Box sx={{
       maxWidth: "1920px",
       mx: "auto",
-      px: { xs: "10px", md: "70px" },
+      px: { xs: "10px", md: "var(--page-x)" },
       pt: { xs: "14px", md: "60px" },
       pb: { xs: "calc(8px + env(safe-area-inset-bottom))", md: "8px" },
       width: "100%",
@@ -187,7 +193,7 @@ function ClassicFooter({ backgroundColor = "transparent" }) {
               <MuiLink href="tel:+59892566656" underline="none" sx={colLinkStyles}>
                 +598 92 566 656
               </MuiLink>
-              <MuiLink href="mailto:info@guzmanripoll.com" underline="none" sx={colLinkStyles}>
+              <MuiLink href={EMAIL_HREF} underline="none" sx={colLinkStyles}>
                 info@guzmanripoll.com
               </MuiLink>
             </Box>

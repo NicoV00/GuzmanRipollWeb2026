@@ -144,7 +144,7 @@ export default function CTAhome() {
         gridTemplateColumns: "repeat(12, 1fr)",
         flexDirection: { xs: "column", md: "row" },
         columnGap: { xs: "16px", md: "20px" },
-        paddingInline: { xs: "18px", md: "70px" },
+        paddingInline: { xs: "18px", md: "var(--page-x)" },
         paddingTop: { xs: "36px", md: 0 },
         paddingBottom: { xs: "44px", md: 0 },
         marginBottom: { xs: "6vh", md: "4vh" },
@@ -277,7 +277,7 @@ export default function CTAhome() {
             <Typography
               sx={{
                 fontFamily: "Poppins",
-                fontSize: { xs: "clamp(30px, 8.4vw, 36px)", md: "44px", xl: "58px" },
+                fontSize: { xs: "clamp(34px, 9vw, 42px)", md: "clamp(40px, 3.2vw, 64px)" },
                 fontWeight: 400,
                 color: "#F5F7FB",
                 lineHeight: { xs: 1.04, md: 1.1 },

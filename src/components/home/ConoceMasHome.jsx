@@ -67,7 +67,7 @@ export default function ConoceMasHome({ sharedBackground = false }) {
      Mezcla al cirujano con la clínica: especialidad, lugar y cómo se trabaja. */
   const statement =
     // Los dos pilares del manual de marca ("Conexión humana, innovación tecnológica"), con el Dr. como sujeto
-    "En Punta del Este, el Dr. Guzmán Ripoll se dedica a la cirugía mamaria con la precisión de la tecnología y la cercanía de un equipo que te acompaña de la primera consulta al alta.";
+    "El Dr. Guzmán Ripoll es cirujano plástico dedicado a la cirugía mamaria estética y reconstructiva, con formación en microcirugía y un equipo que te acompaña de la primera consulta al alta, en Punta del Este.";
 
   // Reveal por líneas (mismo efecto de máscara que el hero/contacto):
   // cada línea entra desde abajo dentro de su propia línea, al scrollear.
@@ -225,7 +225,7 @@ export default function ConoceMasHome({ sharedBackground = false }) {
         overflow: "hidden",
         backgroundColor: sharedBackground ? "transparent" : "#030a19",
         color: WHITE,
-        px: { xs: "16px", md: "70px" },
+        px: { xs: "16px", md: "var(--page-x)" },
         pt: { xs: "24px", sm: "24px", md: "28px", lg: "32px" },   // = distancia del texto del hero a la línea (arriba), así es simétrico
         pb: { xs: "64px", md: "104px" },
       }}
@@ -300,7 +300,7 @@ export default function ConoceMasHome({ sharedBackground = false }) {
         <Box
           sx={{
             width: "100%",
-            aspectRatio: { xs: "4 / 5", md: "4 / 3" },
+            aspectRatio: { xs: "1 / 1", md: "4 / 3" },
             borderRadius: "6px",
             overflow: "hidden",
             bgcolor: "#0b1633",

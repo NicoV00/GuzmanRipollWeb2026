@@ -1,11 +1,12 @@
+import useEditorialMotion from "../../hooks/useEditorialMotion";
 import { useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
 import { Send } from 'lucide-react';
 import { TurnstileWidget } from './TurnstileWidget.jsx';
 import useSEO from '../../hooks/useSEO.js';
 import { trackEvent, attributionParams, getGaClientId, getGaSessionId, newLeadId } from '../../lib/ga4.js';
 import { PAGE_SEO } from "../../seo/seo.js";
 import { getAttribution, getTrafficSource } from '../../utils/trafficSource.js';
+import { EMAIL_HREF } from '../../lib/contacto.js';
 
 // Renderizar solo la variante (desktop o mobile) que corresponde al viewport:
 // evita duplicar el form + widget Turnstile (dos iframes) y reduce el costo
@@ -49,8 +50,8 @@ const VALUE = {
 };
 
 export function ContactSection({ id }) {
-  const rootRef = useRef(null);
   const isMobile = useIsMobile();
+  const rootRef = useEditorialMotion({ intro: ".contact-title-line", blocks: "[data-reveal]", route: isMobile });
 
   useSEO(PAGE_SEO["/contacto"]);
 
@@ -137,65 +138,7 @@ export function ContactSection({ id }) {
     }
   };
 
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root) return;
 
-    const ctx = gsap.context(() => {
-      const titleLines = root.querySelectorAll('.contact-title-line');
-      const revealItems = root.querySelectorAll('[data-reveal]');
-      const imageWraps = root.querySelectorAll('.contact-image-wrap img');
-
-      gsap.set(titleLines, {
-        yPercent: 110,
-        opacity: 0,
-      });
-
-      gsap.set(revealItems, {
-        y: 26,
-        opacity: 0,
-        filter: 'blur(8px)',
-      });
-
-      gsap.set(imageWraps, {
-        scale: 1.08,
-      });
-
-      const tl = gsap.timeline({
-        defaults: { ease: 'power4.out' },
-      });
-
-      tl.to(titleLines, {
-        yPercent: 0,
-        opacity: 1,
-        duration: 1.08,
-        stagger: 0.1,
-      })
-        .to(
-          revealItems,
-          {
-            y: 0,
-            opacity: 1,
-            filter: 'blur(0px)',
-            duration: 0.9,
-            stagger: 0.075,
-          },
-          '-=0.65'
-        )
-        .to(
-          imageWraps,
-          {
-            scale: 1.025,
-            duration: 1.2,
-            ease: 'power3.out',
-            stagger: 0.05,
-          },
-          '-=0.95'
-        );
-    }, root);
-
-    return () => ctx.revert();
-  }, [isMobile]);
 
   const formTitle = (
     <>
@@ -290,47 +233,47 @@ export function ContactSection({ id }) {
       {/* DESKTOP */}
       {!isMobile && (
       <div className="contact-desktop">
-        {/* fila 1: título | datos */}
-        <h3 data-reveal className="contact-form-title contact-d-title">{formTitle}</h3>
-
-        <div className="contact-info contact-d-info">
-          <div data-reveal className="contact-row">
-            <span style={LABEL}>CONSULTAS</span>
-            <a href="mailto:info@guzmanripoll.com" style={VALUE}>
-              info@guzmanripoll.com
-            </a>
-          </div>
-
-          <div data-reveal className="contact-row">
-            <span style={LABEL}>TELÉFONO</span>
-            <a href="tel:+59892566656" style={VALUE}>
-              +598 92 566 656
-            </a>
-          </div>
+        <div className="contact-left">
+          {renderFormCard('')}
         </div>
 
-        {/* fila 2: formulario | clínica + imagen (misma altura que el formulario) */}
-        {renderFormCard('', 'contact-d-form', false)}
+        <div className="contact-right">
+          <div className="contact-info">
+            <div data-reveal className="contact-row">
+              <span style={LABEL}>CONSULTAS</span>
+              <a href={EMAIL_HREF} style={VALUE}>
+                info@guzmanripoll.com
+              </a>
+            </div>
 
-        <div data-reveal className="contact-bottom contact-d-bottom">
-          <div className="contact-address">
-            <span style={LABEL}>CLÍNICA</span>
-            <p>
-              Clínica Select
-              <br />
-              Av. Roosevelt, 20100
-              <br />
-              Maldonado, Uruguay.
-            </p>
+            <div data-reveal className="contact-row">
+              <span style={LABEL}>TELÉFONO</span>
+              <a href="tel:+59892566656" style={VALUE}>
+                +598 92 566 656
+              </a>
+            </div>
           </div>
 
-          <div className="contact-image-wrap">
-            <img
-              src="/images/contacto.webp"
-              alt="Clínica Guzmán Ripoll"
-              loading="lazy"
-              decoding="async"
-            />
+          <div data-reveal className="contact-bottom">
+            <div className="contact-address">
+              <span style={LABEL}>CLÍNICA</span>
+              <p>
+                Clínica Select
+                <br />
+                Av. Roosevelt, 20100
+                <br />
+                Maldonado, Uruguay.
+              </p>
+            </div>
+
+            <div className="contact-image-wrap">
+              <img
+                src="/images/contacto.webp"
+                alt="Clínica Guzmán Ripoll"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
           </div>
         </div>
       </div>
@@ -364,7 +307,7 @@ export function ContactSection({ id }) {
         <div className="contact-mobile-info">
           <div data-reveal className="contact-mobile-row">
             <span style={LABEL}>CONSULTAS</span>
-            <a href="mailto:info@guzmanripoll.com" style={VALUE}>
+            <a href={EMAIL_HREF} style={VALUE}>
               info@guzmanripoll.com
             </a>
           </div>
@@ -404,7 +347,7 @@ export function ContactSection({ id }) {
 const CONTACT_CSS = `
         .contact-section {
           width: 100%;
-          min-height: 100dvh;
+          min-height: calc(100dvh - var(--bar-h));
           position: relative;
           isolation: isolate;
           background: #d4d3d0;
@@ -417,26 +360,38 @@ const CONTACT_CSS = `
            DESKTOP
         ========================= */
         .contact-desktop {
-          /* Un frame: dos filas. Arriba título | datos; abajo formulario | clínica + imagen.
-             Todo centrado en el alto de la pantalla, con una separación contenida entre filas. */
-          min-height: max(100dvh, 640px);
+          height: calc(100dvh - var(--bar-h));
           display: grid;
           grid-template-columns: repeat(12, 1fr);
-          grid-template-rows: auto auto;
-          align-content: center;
           column-gap: 24px;
-          row-gap: clamp(56px, 8vh, 96px);
-          padding: 132px 64px 64px;
+          padding: 132px var(--page-x) 64px;
           box-sizing: border-box;
           overflow: hidden;
           position: relative;
           z-index: 1;
+          align-items: center;
         }
 
-        .contact-d-title { grid-column: 1 / 7; grid-row: 1; margin-bottom: 0 !important; }
-        .contact-d-info  { grid-column: 8 / 13; grid-row: 1; align-self: start; padding-top: 4px; /* óptico: mayúscula con mayúscula del título */ }
-        .contact-d-form  { grid-column: 1 / 7; grid-row: 2; height: auto !important; }
-        .contact-d-bottom { grid-column: 8 / 13; grid-row: 2; }
+        .contact-left {
+          grid-column: 1 / 7;
+          display: flex;
+          flex-direction: column;
+          justify-content: flex-start;
+          align-items: flex-start;
+          height: 100%;
+          padding-top: 8%;
+        }
+
+        .contact-right {
+          grid-column: 8 / 13;
+          display: flex;
+          flex-direction: column;
+          justify-content: flex-start;
+          align-items: stretch;
+          height: 100%;
+          gap: 44px;
+          padding-top: 8%;
+        }
 
         .contact-title {
           margin: 0;
@@ -459,7 +414,6 @@ const CONTACT_CSS = `
 
         .contact-title-line {
           display: block;
-          will-change: transform, opacity;
         }
 
         .contact-socials {
@@ -467,7 +421,6 @@ const CONTACT_CSS = `
           gap: 4px;
           align-items: center;
           justify-content: flex-start;
-          will-change: transform, opacity, filter;
         }
 
         .contact-socials a {
@@ -503,7 +456,6 @@ const CONTACT_CSS = `
           column-gap: 24px;
           align-items: start;
           text-align: left;
-          will-change: transform, opacity, filter;
         }
 
         .contact-row a {
@@ -518,9 +470,10 @@ const CONTACT_CSS = `
           display: grid;
           grid-template-columns: 2fr 3fr;
           column-gap: 24px;
-          align-items: stretch;
+          align-items: end;
           width: 100%;
-          will-change: transform, opacity, filter;
+          height: 400px;
+          margin-bottom: 40px;
         }
 
         .contact-address {
@@ -550,8 +503,8 @@ const CONTACT_CSS = `
 
         .contact-image-wrap {
           width: 100%;
-          height: 100%;
-          min-height: 260px;
+          height: calc(100% - 70px);
+          margin-top: 70px;
           overflow: hidden;
           border-radius: 4px;
           background: #bdbdb9;
@@ -574,10 +527,9 @@ const CONTACT_CSS = `
         .contact-form-wrapper {
           width: 100%;
           max-width: 760px;
-          will-change: transform, opacity, filter;
           display: flex;
           flex-direction: column;
-          justify-content: space-between;  /* título arriba, campos abajo */
+          justify-content: flex-start;
           height: 100%;
         }
 
@@ -603,6 +555,7 @@ const CONTACT_CSS = `
           display: grid;
           grid-template-columns: repeat(3, minmax(0, 1fr));
           gap: 6px;
+          margin-top: 90px;
         }
 
         .contact-form-field {
@@ -746,7 +699,6 @@ const CONTACT_CSS = `
           width: 100%;
           gap: 8px;
           text-align: left;
-          will-change: transform, opacity, filter;
         }
 
         .contact-mobile-row span,
@@ -775,7 +727,7 @@ const CONTACT_CSS = `
             display: flex;
             flex-direction: column;
             align-items: flex-start;
-            min-height: 100dvh;
+            min-height: calc(100dvh - var(--bar-h));
             width: 100%;
             padding: 156px 28px 108px;
             box-sizing: border-box;

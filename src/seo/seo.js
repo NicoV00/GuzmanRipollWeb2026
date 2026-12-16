@@ -153,6 +153,12 @@ export const PROCEDIMIENTO_SEO = {
       "Aumento mamario con implantes en Punta del Este: simulación 3D Crisalix, protocolo de rápida recuperación y 7 días de reposo laboral. Dr. Guzmán Ripoll, máster en Cirugía Mamaria.",
     bodyLocation: "Mamas",
   },
+  "01f": {
+    title: "Mia Femtech® en Uruguay · Punta del Este | Dr. Guzmán Ripoll",
+    description:
+      "Mia Femtech® en Punta del Este: armonización mamaria mínimamente invasiva, sin anestesia general, con dos microincisiones en la axila y regreso a casa el mismo día. Dr. Guzmán Ripoll.",
+    bodyLocation: "Mamas",
+  },
   "01b": {
     title: "Mastopexia (Levantamiento de Mamas) en Punta del Este | Dr. Guzmán Ripoll",
     description:

@@ -108,7 +108,6 @@ const todosLosProcedimientos = {
   // BORRADOR: los datos marcados "A CONFIRMAR" tienen que validarse con el Dr. Ripoll antes de publicar.
   "01a": {
     number: "01a",
-    borrador: true,
     parent: "01",
     title: "Aumento Mamario",
     subtitle: "Implantes de gel cohesivo",
@@ -143,6 +142,25 @@ const todosLosProcedimientos = {
     ],
     relacionados: ["01b", "01c"],
     casos: ["aumento-315-un-ano", "aumento-320-deportista", "aumento-255-un-ano"],
+  },
+  // Mia Femtech®: página propia (landing) armada según el checklist de Establishment Labs.
+  // Los textos de beneficios siguen sus claims oficiales; lo marcado "A CONFIRMAR" lo valida el Dr. Ripoll.
+  "01f": {
+    number: "01f",
+    parent: "01",
+    title: "Mia Femtech®",
+    subtitle: "Armonización mamaria mínimamente invasiva",
+    category: "Cirugía Mamaria",
+    imageSrc: "/images/mamaria.webp",
+    catchPhrase: "Un aumento sutil y natural, sin anestesia general y sin cicatrices en el pecho.",
+    description: "Mia Femtech® es una experiencia de armonización mamaria mínimamente invasiva: implantes de nueva generación colocados a través de dos microincisiones en la axila, con preservación del tejido mamario, sin anestesia general y con regreso a casa el mismo día.",
+    specs: {
+      tipo: "Ambulatoria",
+      lugar: "Block quirúrgico", // A CONFIRMAR
+      anestesia: "Sin anestesia general",
+      duracion: "90 minutos de principio a fin",
+    },
+    relacionados: ["01a", "01b"],
   },
   "01b": {
     number: "01b",
@@ -294,6 +312,7 @@ export const PROCEDIMIENTO_SLUGS = {
   "01c": "reduccion-mamaria",
   "01d": "reconstruccion-mamaria",
   "01e": "ginecomastia",
+  "01f": "mia-femtech",
 }
 
 // Solo los procedimientos "madre" (los que tienen pill de navegación y card en el listado).

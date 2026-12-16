@@ -1,10 +1,9 @@
+import useEditorialMotion from "../hooks/useEditorialMotion";
 "use client"
 
 import React, { useRef, useLayoutEffect, useState, useEffect, useMemo } from "react"
 import { useParams, Link as RouterLink } from "react-router-dom"
 import { fetchProcedimiento, fetchProcedimientos, mergeProcedimiento } from "../lib/sanity"
-import { gsap } from "gsap"
-import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { Box, Typography } from "@mui/material"
 import { Sparkles, ShieldCheck, HeartPulse, Users, Cpu, Check } from "lucide-react"
 import useSEO from "../hooks/useSEO"
@@ -19,11 +18,11 @@ import BeforeAfterSlider from "../components/procedimientos/BeforeAfterSlider"
 import HowWeEvaluate from "../components/procedimientos/HowWeEvaluate"
 import { phoneBtnPrimary } from "../components/UI/phoneButtons"
 import CirugiaMamariaHub from "../components/procedimientos/CirugiaMamariaHub"
+import MiaFemtech from "../components/procedimientos/MiaFemtech"
 import { CasosProcedimiento } from "../components/resultados/CasosInstagram"
+import { whatsappHref } from "../lib/contacto"
 
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger)
-}
+
 
 
 
@@ -44,8 +43,7 @@ export default function ProcedimientoDetalle() {
   const parentId = procedimientosData[id]?.parent || id
   // Crisalix (simulación 3D) solo aplica a aumento mamario y a la página general de cirugía mamaria.
   const usaCrisalix = id === "01" || id === "01a"
-  const containerRef = useRef(null)
-  const heroImageRef = useRef(null)
+  const containerRef = useEditorialMotion({ intro: ".hero-text-reveal", images: "[data-hero-photo]", route: id })
   const leftColumnRef = useRef(null)
   const secondaryImageWrapRef = useRef(null)
 
@@ -113,37 +111,13 @@ export default function ProcedimientoDetalle() {
 
   useLayoutEffect(() => {
     window.scrollTo(0, 0)
-    const ctx = gsap.context(() => {
-      if (heroImageRef.current) {
-        gsap.fromTo(heroImageRef.current,
-          { clipPath: "inset(25% 20% 25% 20%)", scale: 1.1 },
-          {
-            clipPath: "inset(0% 0% 0% 0%)",
-            scale: 1,
-            duration: 1.5,
-            ease: "power3.inOut",
-            delay: 0.1
-          }
-        )
-      }
-
-      // Orden de entrada por IMPORTANCIA, no por posición en el DOM:
-      // título (h1) → catchphrase (descripción) → meta (nº/categoría) → nav pills.
-      // Las pills están más arriba pero son lo menos importante, así que entran últimas.
-      const revealEls = gsap.utils.toArray(".hero-text-reveal")
-        .sort((a, b) => Number(a.dataset.revealOrder) - Number(b.dataset.revealOrder))
-      gsap.fromTo(revealEls,
-        { y: 50, opacity: 0 },
-        { y: 0, opacity: 1, duration: 1, stagger: 0.1, ease: "power3.out", delay: 0.5 }
-      )
-
-    }, containerRef)
-    return () => ctx.revert()
   }, [id])
 
   if (!procedimiento) return <Box>No encontrado</Box>
   // Cirugía mamaria es una página índice (todas las cirugías mamarias, aumento destacado)
   if (id === "01") return <CirugiaMamariaHub />
+  // Mia Femtech: landing propia (checklist de Establishment Labs)
+  if (id === "01f") return <MiaFemtech />
 
   // Procedimientos relacionados — links internos (mismo estilo de pill que "Consultar").
   // En la página general de Cirugía Mamaria van arriba de todo; en el resto, al final de la columna.
@@ -195,7 +169,7 @@ export default function ProcedimientoDetalle() {
       <Box sx={{
         pt: { xs: 15, md: 20 },
         pb: { xs: 6, md: 8 },
-        px: { xs: "20px", md: "70px" },
+        px: { xs: "20px", md: "var(--page-x)" },
       }}>
         {/* ─── Procedure Nav: pestañas de texto con subrayado (mismo patrón que Tecnología y el menú) ─── */}
         <Box className="hero-text-reveal" data-reveal-order="4" component="nav" aria-label="Procedimientos" sx={{
@@ -300,7 +274,7 @@ export default function ProcedimientoDetalle() {
         display: "grid",
         gridTemplateColumns: { xs: "1fr", md: "repeat(12, 1fr)" },
         gap: { xs: 6, md: 4 },
-        px: { xs: "20px", md: "70px" },
+        px: { xs: "20px", md: "var(--page-x)" },
         pb: { xs: 8, md: 24 }   // teléfono: 64px, el mismo ritmo entre secciones
       }}>
         {/* Left Column: Image (Sticky + Reveal Animation). Si hay comparativa,
@@ -323,7 +297,7 @@ export default function ProcedimientoDetalle() {
             flexShrink: 0,
           }}>
             <Box
-              ref={heroImageRef}
+              data-hero-photo=""
               component="img"
               src={procedimiento.imageSrc}
               alt={procedimiento.title}
@@ -457,9 +431,7 @@ export default function ProcedimientoDetalle() {
             />
             <Box
               component="a"
-              href={`https://wa.me/59892566656?text=${encodeURIComponent(
-                `Hola! Quiero hacer una consulta por ${procedimiento.title}.`
-              )}`}
+              href={whatsappHref(procedimiento.title.toLowerCase())}
               target="_blank"
               rel="noopener noreferrer"
               sx={{ ...phoneBtnPrimary, gap: "6px", "&:focus-visible": { outline: "2px solid #285df5", outlineOffset: "3px" } }}
@@ -571,7 +543,7 @@ export default function ProcedimientoDetalle() {
         <Box sx={{
           backgroundColor: "#FAFFFF",
           py: { xs: 8, md: 15 },
-          px: { xs: "20px", md: "70px" },
+          px: { xs: "20px", md: "var(--page-x)" },
           borderTop: "1px solid rgba(0,0,0,0.05)"
         }}>
           <Box sx={{
@@ -689,11 +661,11 @@ export default function ProcedimientoDetalle() {
             <Box sx={{ gridColumn: { xs: "1 / -1", md: "7 / 12" } }}>
               <Typography variant="h2" sx={{
                 fontFamily: "Poppins",
-                fontSize: { xs: "32px", md: "48px" },
+                fontSize: { xs: "clamp(34px, 9vw, 42px)", md: "clamp(40px, 3.2vw, 64px)" },
                 fontWeight: 500,
-                lineHeight: 1.1,
+                lineHeight: 1.15,
                 color: "#111",
-                letterSpacing: "-0.02em",
+                letterSpacing: "-0.035em",
                 textAlign: "left",
                 mb: 4
               }}>
@@ -711,9 +683,9 @@ export default function ProcedimientoDetalle() {
 
       {/* ─── TECNOLOGÍAS (no invasivos): un bloque por equipo, mismo patrón que la página de procedimientos ─── */}
       {procedimiento.comparativa && (
-        <Box component="section" aria-label="Tecnologías" sx={{ px: { xs: "20px", md: "70px" }, pb: { xs: 10, md: 16 } }}>
+        <Box component="section" aria-label="Tecnologías" sx={{ px: { xs: "20px", md: "var(--page-x)" }, pb: { xs: 10, md: 16 } }}>
           <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "repeat(12, minmax(0, 1fr))" }, columnGap: "20px", rowGap: "16px", alignItems: "end", mb: { xs: "28px", md: "40px" }, textAlign: "left" }}>
-            <Typography component="h2" sx={{ gridColumn: { md: "1 / 7" }, m: 0, fontFamily: "Poppins, sans-serif", fontWeight: 500, fontSize: { xs: "clamp(29px, 8.2vw, 36px)", md: "clamp(36px, 3.9vw, 72px)" }, lineHeight: { xs: 1.06, md: 1.02 }, letterSpacing: "-0.04em" }}>
+            <Typography component="h2" sx={{ gridColumn: { md: "1 / 7" }, m: 0, fontFamily: "Poppins, sans-serif", fontWeight: 500, fontSize: { xs: "clamp(34px, 9vw, 42px)", md: "clamp(40px, 3.2vw, 64px)" }, lineHeight: 1.15, letterSpacing: "-0.035em" }}>
               Tres tecnologías, un plan a medida
             </Typography>
             <Typography sx={{ gridColumn: { md: "9 / 13" }, m: 0, fontFamily: "Poppins, sans-serif", fontWeight: 500, fontSize: { xs: "17px", md: "18px", lg: "20px" }, lineHeight: 1.4, letterSpacing: "-0.01em", color: "#5d5e68", textWrap: "pretty" }}>
@@ -729,12 +701,16 @@ export default function ProcedimientoDetalle() {
                 {/* equipo sobre fondo claro con luz suave */}
                 <Box sx={{
                   gridColumn: { md: i % 2 ? "7 / 13" : "1 / 7" }, gridRow: { md: 1 },
-                  aspectRatio: { xs: "16 / 11", md: "16 / 10" }, borderRadius: "8px", overflow: "hidden",
+                  aspectRatio: { xs: "4 / 5", md: "16 / 10" }, borderRadius: "8px", overflow: "hidden",
                   background: "radial-gradient(120% 90% at 50% 30%, #ffffff 0%, #f2f3f5 55%, #e3e5e9 100%)",
                   display: "grid", placeItems: "center",
                 }}>
                   <Box component="img" src={c.image} alt={c.name} loading="lazy" decoding="async"
-                    sx={{ maxWidth: "62%", maxHeight: "82%", objectFit: "contain", mixBlendMode: "multiply" }} />
+                    sx={{
+                      maxWidth: { xs: "92%", md: "62%" }, maxHeight: { xs: "92%", md: "82%" }, objectFit: "contain", mixBlendMode: "multiply",
+                      // Morpheus8: el PNG trae mucho aire arriba; en teléfono se sube y se agranda para que se vea el mango entero
+                      ...(c.name === "Morpheus8" && { transform: { xs: "translateY(-7%) scale(1.12)", md: "none" } }),
+                    }} />
                 </Box>
                 <Box sx={{ gridColumn: { md: i % 2 ? "2 / 6" : "8 / 12" }, gridRow: { md: 1 }, px: { xs: "8px", md: 0 }, pb: { xs: "12px", md: 0 } }}>
                   <Box sx={{ display: "flex", gap: "10px", fontFamily: "Poppins, sans-serif", fontSize: { xs: "14px", md: "15px" }, fontWeight: 600, letterSpacing: "0.02em", textTransform: "uppercase" }}>
@@ -752,7 +728,7 @@ export default function ProcedimientoDetalle() {
                   {/* solo 3 puntos clave: lo demás se conversa en la consulta */}
                   <Box sx={{ display: "flex", flexWrap: "wrap", gap: "6px", mb: "18px" }}>
                     {c.items.slice(0, 3).map((it) => (
-                      <Box key={it} component="span" sx={{ display: "inline-flex", alignItems: "center", minHeight: "28px", py: "4px", px: "12px", borderRadius: "3px", bgcolor: "#F5F6F8", lineHeight: 1.3, fontFamily: "Poppins, sans-serif", fontSize: "14px", fontWeight: 500, color: "#0b0b0f" }}>{it}</Box>
+                      <Box key={it} component="span" sx={{ display: "inline-flex", alignItems: "center", minHeight: "28px", py: "4px", px: { xs: "9px", md: "12px" }, borderRadius: "3px", bgcolor: "#F5F6F8", lineHeight: 1.3, fontFamily: "Poppins, sans-serif", fontSize: { xs: "13px", md: "14px" }, letterSpacing: { xs: "-0.01em", md: 0 }, maxWidth: "100%", fontWeight: 500, color: "#0b0b0f" }}>{it}</Box>
                     ))}
                   </Box>
                   <Box sx={{ display: "flex", gap: "8px", alignItems: "baseline", fontFamily: "Poppins, sans-serif", fontSize: "14px" }}>
@@ -769,7 +745,7 @@ export default function ProcedimientoDetalle() {
       {/* ─── PHILOSOPHY SECTION ─── */}
       <Box component="section" id="filosofia" sx={{
         position: "relative", isolation: "isolate", bgcolor: "#030a19", color: "#f5f7fb",
-        px: { xs: "20px", md: "70px" }, py: { xs: 7, md: 12 },
+        px: { xs: "20px", md: "var(--page-x)" }, py: { xs: 7, md: 12 },
       }}>
         <Box aria-hidden="true" sx={{ position: "absolute", inset: 0, zIndex: -1 }}>
           <GrainFlowBackground muted level={0.18} timeOffset={36} />
@@ -783,7 +759,7 @@ export default function ProcedimientoDetalle() {
           columnGap: "20px", rowGap: "24px", alignItems: "end",
           pt: { xs: "24px", md: "32px" }, borderTop: "1px solid rgba(255,255,255,.26)", textAlign: "left",
         }}>
-          <Typography component="h2" sx={{ gridColumn: { md: "1 / 7" }, fontFamily: "Poppins, sans-serif", fontWeight: 500, fontSize: { xs: "calc((100vw - 40px) / 12.2)", md: "clamp(36px, 3.9vw, 72px)" }, lineHeight: { xs: 1.08, md: 1.02 }, letterSpacing: "-0.04em", textAlign: "left", m: 0 }}>
+          <Typography component="h2" sx={{ gridColumn: { md: "1 / 7" }, fontFamily: "Poppins, sans-serif", fontWeight: 500, fontSize: { xs: "clamp(34px, 9vw, 42px)", md: "clamp(40px, 3.2vw, 64px)" }, lineHeight: 1.15, letterSpacing: "-0.035em", textAlign: "left", m: 0 }}>
             {/* teléfono: una frase por línea, a todo el ancho */}
             <Box component="span" sx={{ display: { xs: "block", md: "inline" }, whiteSpace: { xs: "nowrap", md: "normal" } }}>Construyendo confianza, </Box>
             <Box component="span" sx={{ display: { xs: "block", md: "inline" }, whiteSpace: { xs: "nowrap", md: "normal" } }}>inspirando seguridad, </Box>
@@ -796,7 +772,7 @@ export default function ProcedimientoDetalle() {
       </Box>
 
       {/* ─── BENEFITS GRID (Approach-style) ─────────────────────── */}
-      <Box sx={{ backgroundColor: "#FAFFFF", px: { xs: "20px", md: "70px" }, py: { xs: 8, md: 12 } }}>
+      <Box sx={{ backgroundColor: "#FAFFFF", px: { xs: "20px", md: "var(--page-x)" }, py: { xs: 8, md: 12 } }}>
         <Box sx={{
           maxWidth: { md: "1100px" },
           mx: { md: "auto" },

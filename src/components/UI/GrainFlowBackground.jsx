@@ -116,7 +116,12 @@ uniform vec2 u_repV;     // repulsión: hacia dónde se mueve el cursor (uv, sua
 uniform vec4 u_rep2;     // repulsión: hueco · presencia del cursor (0..1) · borde de arena · grano de la repulsión
 uniform float u_scrollOn;  // 1: el apagado también sigue al scroll (cambio de luz al salir del hero)
 uniform float u_scrollDim; // 0 arriba de todo · 1 ya pasado el hero
+uniform float u_weave;   // fuerza de la trama (teléfono: más suave, si no se lee como tela de jean)
 uniform float u_px;      // px de dispositivo por px CSS (teléfono a 2x): trama y ruido se miden en px CSS
+uniform float u_pass;      // 0: campo suave (luz + pliegues) a 1/4 de resolución · 1: imagen final
+uniform vec2 u_fscale;     // px del canvas final por px de este pase (≈4 en el campo, 1 en la imagen)
+uniform sampler2D u_field; // el campo suave del pase 0 (luz en 16 bits + corrimiento de la trama)
+uniform float u_trailOn;   // 0: no hay estela viva → se saltean las lecturas de la textura y el ruido del humo
 uniform float u_dimLevel;  // intensidad a la que baja cuando está apagado por scroll (= la de la sección de abajo)
 
 // Rampa medida pixel a pixel de la referencia y girada de verde agua a nuestro azul:
@@ -165,31 +170,46 @@ float fbm2(vec2 p) {
 }
 
 void main() {
-  vec2 uv = gl_FragCoord.xy / u_res;
+  // Dos pases con el mismo programa. La luz, las cintas, las máscaras y los pliegues son campos
+  // suaves (cambian a lo largo de cientos de px): se calculan a 1/4 de resolución y se interpolan.
+  // La trama, el grano y el humo son de 1 px: se calculan a resolución completa. Mismo dibujo,
+  // ~4 veces menos trabajo por pixel.
+  vec2 fcd = gl_FragCoord.xy * u_fscale;   // px del canvas final (en el pase 1 es gl_FragCoord)
+  vec2 uv = fcd / u_res;
   // coordenadas de la tela compartida: en continuación seguimos el mismo dibujo del hero hacia abajo
-  vec2 fcv = gl_FragCoord.xy + u_offset;
+  vec2 fcv = fcd + u_offset;
   vec2 p = (fcv - 0.5 * u_vres) / u_vres.y;   // y: -0.5..0.5 en el hero
   // cuánto apagado: fijo (u_fine) o creciendo desde arriba (continuación del hero)
-  float fz = u_fadeLen > 0.0 ? u_fine * smoothstep(0.0, u_fadeLen, u_res.y - gl_FragCoord.y) : u_fine;
+  float fz = u_fadeLen > 0.0 ? u_fine * smoothstep(0.0, u_fadeLen, u_res.y - fcd.y) : u_fine;
   // cambio de luz con el scroll: al pasar el hero todo baja junto (hero y sección), al volver arriba se prende
   // con scroll manda SOLO el scroll (sin fundido propio por altura): hero y sección quedan siempre iguales en la unión
   if (u_scrollOn > 0.5) fz = u_scrollDim;
   float t = u_time;
 
   // Estela del cursor: humo. Ya viene difuminada, así que no hace anillos.
+  // Sin estela viva (u_trailOn = 0) todo esto vale 0: se saltea (rama uniforme, igual en todos los píxeles)
+  float tr = 0.0, tx = 0.0, ty = 0.0, smoke = 0.0;
+  if (u_trailOn > 0.5) {
   vec2 px = 6.0 / u_res;
-  float tr = texture2D(u_trail, uv).r;
-  float tx = texture2D(u_trail, uv + vec2(px.x, 0.0)).r - texture2D(u_trail, uv - vec2(px.x, 0.0)).r;
-  float ty = texture2D(u_trail, uv + vec2(0.0, px.y)).r - texture2D(u_trail, uv - vec2(0.0, px.y)).r;
+  tr = texture2D(u_trail, uv).r;
+  tx = texture2D(u_trail, uv + vec2(px.x, 0.0)).r - texture2D(u_trail, uv - vec2(px.x, 0.0)).r;
+  ty = texture2D(u_trail, uv + vec2(0.0, px.y)).r - texture2D(u_trail, uv - vec2(0.0, px.y)).r;
+  if (u_pass > 0.5) {
   // La estela se compara contra ruido: con valor alto cubre todo; al apagarse quedan islas que se parten
   // se disuelve en grano: el umbral es mayormente ruido por pixel
   float nz = fbm2(gl_FragCoord.xy / (60.0 * u_px) + vec2(t * 0.12, -t * 0.08)) * 0.4 + hash(gl_FragCoord.xy + 17.0) * 0.6;
   // multiplicativo: sin estela no hay efecto (antes el ruido solo podía prender manchas fijas)
   // humo suave: semitransparente, sin bordes duros; el ruido solo lo motea un poco
-  float smoke = smoothstep(0.0, 0.4, tr * (0.75 + 0.5 * (1.0 - nz)));   // humo suave, semitransparente
+  smoke = smoothstep(0.0, 0.4, tr * (0.75 + 0.5 * (1.0 - nz)));   // humo suave, semitransparente
+  }
+  }
   // sin desplazar la masa: eso generaba relieve
 
   float T = t * 2.0;   // la masa se reacomoda en pocos segundos, siempre suave
+  float L;
+  vec2 bend;
+  if (u_pass < 0.5) {
+  // ───── pase 0: campo suave ─────
 
   // Warp suave (solo para curvar la trama del tejido más abajo)
   vec2 wq = p * 0.85;
@@ -201,7 +221,7 @@ void main() {
   // se cruzan se funden (mezcla "screen"). Entre ellas quedan lóbulos oscuros grandes y convexos.
   vec2 q = p + 0.07 * vec2(sin(p.y * 2.3 + t * 0.13), sin(p.x * 1.9 - t * 0.11));   // curva orgánica, muy lenta
   q += vec2(tx, ty) * 0.16;
-  float L = 0.0;
+  L = 0.0;
   {
     // cinta 1: banda empinada que baja en curva (la que cruza la pantalla de arriba hacia abajo-izq.)
     float a = 1.02; vec2 r = vec2(q.x * cos(a) + q.y * sin(a), -q.x * sin(a) + q.y * cos(a));
@@ -239,6 +259,17 @@ void main() {
   // apagado: la luz se curva (L²) para que quede casi todo en sombra y solo los picos brillen como un resplandor
   float lev = u_fine > 0.5 ? mix(1.0, u_level, fz) : (u_scrollOn > 0.5 ? mix(u_level, u_dimLevel, fz) : u_level);
   L = mix(L, 0.12 + 0.88 * L * L * L, fz) * lev;   // base 0.12: la sombra queda azul, no negra
+  // corrimiento de la trama por los pliegues (en px)
+  bend = vec2((w2.x - 0.5) * 22.0 + (w1.y - 0.5) * 8.0, (w2.y - 0.5) * 14.0);
+  // luz en 16 bits repartida en dos canales (r alto, g bajo): la interpolación lineal la reconstruye exacta
+  float v = clamp(L, 0.0, 2.0) * 0.5;
+  gl_FragColor = vec4(floor(v * 255.0) / 255.0, fract(v * 255.0), bend.x / 32.0 + 0.5, bend.y / 16.0 + 0.5);
+  return;
+  }
+  // ───── pase 1: imagen final, sobre el campo interpolado ─────
+  vec4 F = texture2D(u_field, uv);
+  L = (F.r + F.g / 255.0) * 2.0;
+  bend = vec2((F.b - 0.5) * 32.0, (F.a - 0.5) * 16.0);
 
   // Cursor (medido contra la referencia): hunde la tela. La estela OSCURECE la luz (no la agrisa),
   // la trama sigue viéndose adentro, y en el borde queda un filo claro como el lomo de un pliegue.
@@ -252,7 +283,7 @@ void main() {
   // que se dobla con los pliegues. Se ve en medios tonos y luces; el humo la borra.
   vec2 fc = fcv / u_px;
   // La estela también ondula la trama (los hilos se corren por donde pasó el cursor)
-  vec2 bend = vec2((w2.x - 0.5) * 22.0 + (w1.y - 0.5) * 8.0, (w2.y - 0.5) * 14.0);
+  // (bend viene del campo)
   // Medida sobre la referencia (FFT + autocorrelación): red de nudos de 8px x 5px girada ~7°.
   vec2 fr = mat2(0.9925, 0.1219, -0.1219, 0.9925) * (fc + bend);   // ~7°, medido por autocorrelación
   // dos redes (8x5px del hero y ~5x3px del apagado) que se funden según fz: así la trama se achica sin saltos
@@ -265,7 +296,7 @@ void main() {
   float knotB = smoothstep(0.42, 0.10, cx2) * (0.35 + 0.65 * smoothstep(0.50, 0.04, cy2));
   float knot = mix(knotA, knotB, fz);   // puntos de ~2-3px en una red de 8x5px
   // Más marcada en los medios, más sutil en la luz plena (como la referencia); la estela la borra
-  float wAmt = smoothstep(0.0, 0.22, L) * (1.0 - 0.7 * smoothstep(0.45, 0.9, L)) * mix(1.0, 0.55, fz);
+  float wAmt = smoothstep(0.0, 0.22, L) * (1.0 - 0.7 * smoothstep(0.45, 0.9, L)) * mix(1.0, 0.55, fz) * u_weave;
   // Energía de cada hilo calibrada por FFT contra la referencia, por rango de brillo
   L *= 1.0 + (knot - 0.24) * 0.58 * wAmt;
 
@@ -279,47 +310,46 @@ void main() {
     vec2 wind = vec2(fbm2(fc / 90.0 + t * 0.4), fbm2(fc / 90.0 + 7.3 - t * 0.35)) - 0.5;
     vec2 disp = vec2(tx, ty) * 0.09 * u_lp.x + gj * storm * 0.16 * u_lp.y + wind * storm * 0.05 * u_lp.z;
     disp.x *= u_res.y / u_res.x;
-    // Repulsión: alrededor del cursor la arena se corre hacia afuera. Cada pixel muestra el grano que
-    // estaba más cerca del cursor (el dibujo se abre en anillo) y el centro queda hueco.
+    // Repulsión limpia: los granos del logo se corren hacia afuera del cursor y se juntan en el borde
+    // del círculo (sin copias, sin polvo ni granos que se apagan al azar). Es un mapeo radial que
+    // conserva el área: un punto que estaba a distancia s del cursor se ve a d = sqrt(s² + h²·g(d)).
+    // Al irse el cursor (presencia → 0) el hueco se cierra y cada grano vuelve a su lugar.
     vec2 asp = vec2(u_res.x / u_res.y, 1.0);
     vec2 dm = (uv - u_rep.xy) * asp;
-    float rr = length(dm) / max(u_rep.z, 1e-4);
-    float fall = exp(-rr * rr) * u_rep2.y;
-    // cada grano tiene su propio peso: unos vuelan más lejos que otros (partículas, no una lupa)
-    float gw = 0.55 + 0.9 * hash(fc * 2.31 + 1.7);
-    vec2 src = uv + disp - (dm / asp) * fall * u_rep.w * gw;
-    // estela: al moverse, la arena se arrastra en la dirección del cursor (se toma de atrás)
-    src -= u_repV * fall * 1.6 * gw;
-    // cada grano se corre distinto: el borde del hueco no es un círculo limpio, es arena
-    src += gj * fall * u_rep2.w * 0.06 / asp;
+    float d = length(dm);
+    float R = max(u_rep.z, 1e-4);
+    float h = R * u_rep.w * u_rep2.y;              // radio del hueco (0 sin cursor)
+    float g = exp(-pow(d / (R * 1.7), 2.0));       // el empuje se apaga lejos del cursor
+    // cada grano tiene su peso (u_rep2.w = cuánto varía): unos vuelan más lejos que otros, así el
+    // borde del hueco es arena y no un círculo perfecto
+    float gw = 1.0 + u_rep2.w * (hash(fc * 2.31 + 1.7) - 0.5);
+    float hh = h * h * g * gw * gw;
+    float s = sqrt(max(d * d - hh, 0.0));
+    vec2 src = uv + disp - (dm / asp) * (1.0 - s / max(d, 1e-5));
+    // al mover el cursor la arena se arrastra un poco en esa dirección (se toma de atrás)
+    src -= u_repV * g * u_rep2.y * 1.3 * gw;
+    float px = 1.5 / u_res.y;
+    float open = smoothstep(hh, hh + 2.0 * d * px + px * px, d * d);
     vec2 luv = (src - u_logoBox.xy) / u_logoBox.zw + 0.5;
     float inside = step(0.0, luv.x) * step(luv.x, 1.0) * step(0.0, luv.y) * step(luv.y, 1.0);
-    float lm = texture2D(u_logo, luv).a * inside;
-    // en la tormenta sobreviven menos granos: el logo se deshace en arena suelta
-    float hole = 1.0 - u_rep2.x * u_rep2.y * smoothstep(0.62, 0.0, rr + (hash(fc * 1.7) - 0.5) * 0.35);
-    // la arena empujada se junta en el borde y brilla un poco más
-    lm *= hole * (1.0 + u_rep2.z * fall * smoothstep(0.3, 0.8, rr));
-    // granos sueltos: la arena que salió del hueco cae alrededor, como polvo, del lado hacia donde va el cursor
-    vec2 inw = uv - (dm / asp) * 0.5;
-    vec2 luv2 = (inw - u_logoBox.xy) / u_logoBox.zw + 0.5;
-    float in2 = step(0.0, luv2.x) * step(luv2.x, 1.0) * step(0.0, luv2.y) * step(luv2.y, 1.0);
-    float d0 = texture2D(u_logo, luv2).a * in2;
-    float ring = smoothstep(0.5, 0.95, rr) * smoothstep(1.9, 1.05, rr) * u_rep2.y;
-    float lead = 0.6 + 0.8 * clamp(dot(normalize(dm + 1e-5), normalize(u_repV * asp + 1e-5)) * step(1e-4, length(u_repV)), 0.0, 1.0);
-    float spray = step(hash(fc * 3.17 + 7.7), d0 * ring * 0.32 * lead * u_rep2.w);
-    lm = max(lm, spray * (0.8 + 0.4 * hash(fc * 1.9 + 2.0)));
-    float drop = max(storm, fall * 0.6) * u_lp.w;
+    float lm = texture2D(u_logo, luv).a * inside * open;
+    // la arena comprimida contra el borde brilla apenas más (se ve que fue empujada)
+    lm *= 1.0 + u_rep2.z * u_rep2.y * smoothstep(0.0, 1.0, hh / max(d * d, 1e-6));
+    // la estela del cursor (no la repulsión) puede seguir apagando granos si se pide
+    float drop = storm * u_lp.w;
     float keep = step(hash(fc + 41.7 + floor(t * 12.0)), 1.0 - 0.7 * drop);
     lm *= mix(1.0, keep, drop);
     // la luz de la tela respira adentro del logo: nunca es un sello plano
-    float lb = 0.75 + 0.45 * fbm2(p * 2.2 + w1 * 1.1 + vec2(T * 0.02, 0.0));
+    vec2 w1l = vec2(fbm2(p * 0.85 + vec2(0.0, T * 0.030)), fbm2(p * 0.85 + vec2(5.2, 1.3) - vec2(T * 0.026, 0.0)));
+    float lb = 0.75 + 0.45 * fbm2(p * 2.2 + w1l * 1.1 + vec2(T * 0.02, 0.0));
     L += lm * u_logoAmt * lb * (0.7 + 0.6 * hash(fc * 0.91 + 5.0));
   }
 
   // Arena: dither con grano fijo (no vibra). Más fino que antes para que la trama se lea.
   // Grano asimétrico como la referencia (sesgo +1 medido): base más oscura con destellos claros sueltos.
   // En las luces vuelve a ser parejo.
-  float hn = hash(fc + u_grainSeed * 61.7);
+  // grano por píxel de dispositivo (no por px CSS): en teléfono queda más chico y definido; en desktop (1x) es igual
+  float hn = hash(fcv + u_grainSeed * 61.7);
   float skewAmt = 1.0 - 0.75 * smoothstep(0.55, 0.9, L);
   // granos más separados: más píxeles quedan en la base y los destellos claros aparecen sueltos (cúbico)
   float n = mix(hn - 0.5, (hn * hn * hn - 0.25) * 1.12, skewAmt);
@@ -403,11 +433,13 @@ export default function GrainFlowBackground({ poster, className = "", style = {}
     if (!canvas) return;
     // desktopOnly: en teléfono no corre WebGL (batería); queda el color de fondo
     if (desktopOnly && window.matchMedia("(max-width:599.95px)").matches) return;
-    const gl = canvas.getContext("webgl", { antialias: false, alpha: false, powerPreference: "low-power", preserveDrawingBuffer: false });
+    const gl = canvas.getContext("webgl", { antialias: false, alpha: false, powerPreference: "low-power", preserveDrawingBuffer: true });   // true: se redibuja solo la franja visible y el resto conserva lo último
     // Avisa a la pantalla de carga (index.html) que el fondo ya está listo
     const signalReady = () => { if (announce) window.dispatchEvent(new Event("grainflow:ready")); };
     if (!gl) { signalReady(); return; } // queda el poster
 
+    // sin dither: el campo guarda la luz en 16 bits repartida en dos canales de 8 y el dither la ensuciaría
+    gl.disable(gl.DITHER);
     const prog = link(gl, FRAG);
     const trailProg = link(gl, TRAIL_FRAG);
     if (!prog || !trailProg) return;
@@ -425,7 +457,7 @@ export default function GrainFlowBackground({ poster, className = "", style = {}
       res: U(prog, "u_res"), debug: U(prog, "u_debug"), time: U(prog, "u_time"), seed: U(prog, "u_grainSeed"), trail: U(prog, "u_trail"),
       tPrev: U(trailProg, "u_prev"), tRes: U(trailProg, "u_res"), tA: U(trailProg, "u_a"), tB: U(trailProg, "u_b"),
       logo: U(prog, "u_logo"), logoOn: U(prog, "u_logoOn"), logoBox: U(prog, "u_logoBox"), logoAmt: U(prog, "u_logoAmt"), gray: U(prog, "u_gray"), lp: U(prog, "u_lp"), shape: U(prog, "u_shape"), rep: U(prog, "u_rep"), rep2: U(prog, "u_rep2"), repV: U(prog, "u_repV"),
-      scrollOn: U(prog, "u_scrollOn"), px: U(prog, "u_px"), scrollDim: U(prog, "u_scrollDim"), dimLevel: U(prog, "u_dimLevel"),
+      scrollOn: U(prog, "u_scrollOn"), trailOn: U(prog, "u_trailOn"), pass: U(prog, "u_pass"), fscale: U(prog, "u_fscale"), field: U(prog, "u_field"), px: U(prog, "u_px"), weave: U(prog, "u_weave"), scrollDim: U(prog, "u_scrollDim"), dimLevel: U(prog, "u_dimLevel"),
       tAspect: U(trailProg, "u_aspect"), tRadius: U(trailProg, "u_radius"), tForce: U(trailProg, "u_force"), tTime: U(trailProg, "u_time"),
     };
 
@@ -457,17 +489,37 @@ export default function GrainFlowBackground({ poster, className = "", style = {}
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let running = false;
     let targets = [];
+    let field = null;
 
     let pxScale = 1;
+    // Medidas que el dibujo usa en cada cuadro: se cachean y se actualizan con ResizeObserver.
+    // Leer clientHeight/offsetHeight a 30 fps forzaba layout sincrónico en pleno scroll.
+    let cw = canvas.clientWidth, ch = canvas.clientHeight;
+    const hostSel = continueFrom || coverHero;
+    let hostEl = hostSel ? document.querySelector(hostSel) : null;
+    let hostH = hostEl ? hostEl.clientHeight : 0;
+    let heroEl = dimOnScroll ? document.querySelector("#hero-home") : null;
+    let heroH = heroEl ? heroEl.offsetHeight : window.innerHeight;
+    const measureHosts = () => {
+      if (hostSel && !hostEl) hostEl = document.querySelector(hostSel);
+      if (dimOnScroll && !heroEl) heroEl = document.querySelector("#hero-home");
+      hostH = hostEl ? hostEl.clientHeight : 0;
+      heroH = heroEl ? heroEl.offsetHeight : window.innerHeight;
+    };
     const resize = () => {
+      cw = canvas.clientWidth; ch = canvas.clientHeight;
+      measureHosts();
       // canvas chicos (íconos): se dibujan a la densidad real de la pantalla para que el grano tenga definición
       // teléfono: a 1x el shader se estiraba ~3x y se veía borroso; 1.5x lo define sin trabar la GPU
       // (2x eran 4 veces los píxeles y el teléfono perdía frames). Tope de ~1.1 MP por canvas.
       const phone = window.matchMedia("(max-width:899.95px)").matches;
-      let dpr = canvas.clientWidth < 240 ? Math.min(window.devicePixelRatio || 1, 3) * 2 : phone ? Math.min(window.devicePixelRatio || 1, 1.5) : 1;
+      // teléfono a 2x: como solo se dibuja la franja visible, el costo ya no depende del alto del canvas.
+      // Topes por memoria y por el máximo de la GPU (alto ≤ 8192 px, área ≤ 4.2 MP).
+      let dpr = canvas.clientWidth < 240 ? Math.min(window.devicePixelRatio || 1, 3) * 2 : phone ? Math.min(window.devicePixelRatio || 1, 2) : 1;
       if (phone && canvas.clientWidth >= 240) {
         const area = canvas.clientWidth * canvas.clientHeight * dpr * dpr;
-        if (area > 1.1e6) dpr = Math.max(1, dpr * Math.sqrt(1.1e6 / area));
+        if (area > 4.2e6) dpr = dpr * Math.sqrt(4.2e6 / area);
+        dpr = Math.max(1, Math.min(dpr, 8192 / Math.max(canvas.clientHeight, 1)));
       }
       pxScale = canvas.clientWidth < 240 ? 1 : dpr;
       const w = Math.min(Math.round(canvas.clientWidth * dpr), 1920);
@@ -477,6 +529,8 @@ export default function GrainFlowBackground({ poster, className = "", style = {}
         canvas.width = w;
         canvas.height = h;
         targets.forEach((t) => { gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fb); });
+        if (field) { gl.deleteTexture(field.tex); gl.deleteFramebuffer(field.fb); }
+        field = makeTarget(gl, Math.max(1, Math.ceil(w / 4)), Math.max(1, Math.ceil(h / 4)));   // campo suave: 1/16 de los píxeles
         const tw = Math.max(1, Math.round(w / (2 * pxScale))), th = Math.max(1, Math.round(h / (2 * pxScale)));   // la estela es humo: no necesita la densidad extra   // estela a media resolución: se difumina menos por paso
         targets = [makeTarget(gl, tw, th), makeTarget(gl, tw, th)];
       }
@@ -492,15 +546,27 @@ export default function GrainFlowBackground({ poster, className = "", style = {}
       if (!cur.has) { last.x = cur.x; last.y = cur.y; cur.has = true; }
     };
     window.addEventListener("pointermove", onMove, { passive: true });
+    // Teléfono: el navegador corta pointermove apenas el dedo scrollea; con touchmove la estela sigue
+    // al dedo también mientras se desliza la página. Cada toque nuevo arranca un trazo (sin línea
+    // desde donde quedó el anterior).
+    const coarse = window.matchMedia("(pointer: coarse)").matches;
+    const onTouchMove = (e) => { const t = e.touches[0]; if (t) onMove(t); };
+    const onTouchStart = (e) => { cur.has = false; onTouchMove(e); };
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: true });
     // teléfono: las secciones apagadas casi no se veían; más luz (la velocidad queda igual: más rápida a 30 fps se ve a saltos)
     const phoneBoost = window.matchMedia("(max-width:599.95px)").matches;
+    const phoneWeave = window.matchMedia("(max-width:899.95px)").matches;
     const speed = reduced ? 0.35 : 1;
     const rep = { x: 0.5, y: 0.5, p: 0 };   // cursor suavizado para la repulsión del logo
 
     let lastT = 6.0 + timeOffset + ((performance.now() - CLOCK0) / 1000) * speed;
     let prevT = lastT;
     let vel = 0; // velocidad del gesto en altos de pantalla por segundo, suavizada
-    const draw = (t) => {
+    let lastStamp = -1e9, trailLive = false;
+    // franja visible (px CSS) con margen, para no dibujar las partes del canvas que están fuera de pantalla
+    const BAND_MARGIN = 220;
+    const draw = (t, band = false) => {
       // 1) estela: dos pasos por frame (el humo evoluciona a 60 pasos/s aunque dibujemos a 30 fps)
       const dt = Math.max(t - prevT, 1 / 120);
       prevT = t;
@@ -510,9 +576,12 @@ export default function GrainFlowBackground({ poster, className = "", style = {}
       // más rápido → trazo más ancho y más fuerte (gesto lento = marca leve, como la referencia)
       // live: objeto que se lee en cada frame (el lab lo cambia con sliders)
       const LV = live || {};
-      const trailHost = coverHero ? document.querySelector(coverHero) : null;
-      const trailHeightScale = trailHost ? trailHost.clientHeight / Math.max(canvas.clientHeight, 1) : 1;
-      const radius = 0.038 * trailHeightScale * (LV.trailScale ?? trailScale) * (0.4 + 0.6 * Math.min(vel / 1.2, 1));   // trazo fino
+      const trailHeightScale = coverHero && hostEl ? hostH / Math.max(ch, 1) : 1;
+      const radius = 0.038 * trailHeightScale * (LV.trailScale ?? trailScale) * (0.4 + 0.6 * Math.min(vel / 1.2, 1)) * (coarse ? 0.55 : 1);   // trazo fino; con el dedo, más fino todavía
+      if (moving) lastStamp = t;
+      // la estela se apaga sola en ~6 s: sin trazos nuevos en 9 s no hay nada que simular ni muestrear
+      trailLive = debugTrail || t - lastStamp < 9;
+      if (trailLive) {
       gl.useProgram(trailProg);
       gl.uniform1f(u.tAspect, canvas.width / canvas.height);
       gl.uniform1i(u.tPrev, 0);
@@ -531,6 +600,7 @@ export default function GrainFlowBackground({ poster, className = "", style = {}
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         targets = [dst, src];
       }
+      }
       last.x = cur.x; last.y = cur.y;
       const trailTex = targets[0].tex;
 
@@ -542,16 +612,19 @@ export default function GrainFlowBackground({ poster, className = "", style = {}
       gl.uniform1i(u.trail, 0);
       gl.uniform2f(u.res, canvas.width, canvas.height);
       // continuación: la tela mide lo que el hero y este canvas va pegado debajo
-      const host = (continueFrom || coverHero) ? document.querySelector(continueFrom || coverHero) : null;
-      const k = canvas.width / Math.max(canvas.clientWidth, 1);
-      const vh = host ? host.clientHeight * k : canvas.height;
+      const host = hostEl;
+      const k = canvas.width / Math.max(cw, 1);
+      const vh = host ? hostH * k : canvas.height;
       gl.uniform2f(u.vres, canvas.width, vh);
       gl.uniform2f(u.offset, 0, host ? (coverHero ? vh - canvas.height : -canvas.height) : 0);
       gl.uniform1f(u.fadeLen, host ? fadeLen * k : 0);
       gl.uniform1f(u.time, t);
+      gl.uniform1f(u.trailOn, trailLive ? 1 : 0);
       gl.uniform1f(u.debug, debugTrail ? 1 : 0);
-      gl.uniform1f(u.px, pxScale);
-      gl.uniform1f(u.level, (LV.level ?? level) * (phoneBoost && muted ? 1.45 : 1));
+      // teléfono: la trama un poco más chica (en 390 px de ancho la de escritorio se leía como tela de jean)
+      gl.uniform1f(u.px, pxScale * (phoneWeave ? 1.35 : 1));
+      gl.uniform1f(u.weave, phoneWeave ? (muted ? 0 : 0.5) : 1);
+      gl.uniform1f(u.level, (LV.level ?? level) * (phoneBoost && muted ? 1.25 : 1));
       gl.uniform1f(u.grainAmount, grainAmount);
       gl.uniform1f(u.cover, coverHero ? 1 : 0);
       gl.uniform1f(u.lightSpread, lightSpread);
@@ -563,7 +636,7 @@ export default function GrainFlowBackground({ poster, className = "", style = {}
       gl.uniform1f(u.logoOn, logoReady ? 1 : 0);
       if (logoReady) {
         const ar = canvas.width / Math.max(canvas.height, 1);
-        const lh = (typeof logo.h === "function" ? logo.h(canvas.clientWidth) : logo.h) ?? 1;
+        const lh = (typeof logo.h === "function" ? logo.h(cw) : logo.h) ?? 1;
         const lx = (typeof logo.x === "function" ? logo.x(canvas.clientWidth) : logo.x) ?? 0.5;
         gl.uniform4f(u.logoBox, lx, logo.y ?? 0.5, lh / ar, lh);
         gl.uniform1f(u.logoAmt, LV.amount ?? logo.amount ?? 0.45);
@@ -592,8 +665,7 @@ export default function GrainFlowBackground({ poster, className = "", style = {}
       // scroll: 0 con el hero entero en pantalla, 1 cuando ya se pasó buena parte (cambio de luz)
       let sd = 0;
       if (dimOnScroll) {
-        const hero = document.querySelector("#hero-home");
-        const hh = hero ? hero.offsetHeight : window.innerHeight;
+        const hh = heroH;
         // tramo largo (del 10% al 100% del hero) y curva suave en las dos puntas: el cambio de luz no se nota como barrido
         const x = Math.min(Math.max((window.scrollY - hh * 0.1) / (hh * 0.9), 0), 1);
         sd = x * x * x * (x * (x * 6 - 15) + 10);
@@ -602,14 +674,53 @@ export default function GrainFlowBackground({ poster, className = "", style = {}
       gl.uniform1f(u.scrollDim, sd);
       gl.uniform1f(u.dimLevel, dimLevel * (phoneBoost ? 1.4 : 1));
       gl.uniform1f(u.seed, 0.0); // grano fijo: no vibra; cambia de color solo cuando la luz se mueve encima (arena)
+      // El buffer de WebGL puede descartarse después de cada presentación. Dibujar solo
+      // una franja deja zonas sin contenido al hacer scroll, especialmente en móviles.
+      // pase 0: campo suave a 1/4 (la textura del campo no puede estar enlazada mientras se escribe)
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, null);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, field.fb);
+      gl.viewport(0, 0, field.w, field.h);
+      gl.uniform1i(u.field, 2);
+      gl.uniform1f(u.pass, 0);
+      gl.uniform2f(u.fscale, canvas.width / field.w, canvas.height / field.h);
+      let by = 0, bh = canvas.height;
+      if (band) {
+        const r = canvas.getBoundingClientRect();
+        const y0 = Math.max(0, -r.top - BAND_MARGIN), y1 = Math.min(ch, window.innerHeight - r.top + BAND_MARGIN);
+        if (y1 <= y0) return;
+        const kk = canvas.height / Math.max(ch, 1);
+        by = Math.max(0, Math.floor((ch - y1) * kk)); bh = Math.min(canvas.height - by, Math.ceil((y1 - y0) * kk) + 1);
+      }
+      const clip = band && bh < canvas.height;
+      if (clip) {
+        gl.enable(gl.SCISSOR_TEST);
+        const fk = field.h / canvas.height;
+        const fy = Math.max(0, Math.floor(by * fk) - 2);
+        gl.scissor(0, fy, field.w, Math.min(field.h - fy, Math.ceil(bh * fk) + 4));
+      }
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (clip) gl.scissor(0, by, canvas.width, bh);
+      // pase 1: imagen final a resolución completa
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, field.tex);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.uniform1f(u.pass, 1);
+      gl.uniform2f(u.fscale, 1, 1);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (clip) gl.disable(gl.SCISSOR_TEST);
     };
 
     const ro = new ResizeObserver(() => {
       resize();
-      if (reduced || !running) draw(lastT);
+      draw(lastT);
     });
     ro.observe(canvas);
+    if (hostEl) ro.observe(hostEl);
+    if (heroEl && heroEl !== hostEl) ro.observe(heroEl);
 
     resize();
     draw(lastT);
@@ -630,7 +741,7 @@ export default function GrainFlowBackground({ poster, className = "", style = {}
       prev = now - (dt % FRAME);
       elapsed = 6.0 + timeOffset + ((now - CLOCK0) / 1000) * speed;
       lastT = elapsed;
-      draw(elapsed);
+      draw(elapsed, true);
     };
     const start = () => {
       if (running || !visible || document.hidden) return;
@@ -647,7 +758,7 @@ export default function GrainFlowBackground({ poster, className = "", style = {}
       visible = e.isIntersecting;
       if (visible) start();
       else stop();
-    }, { threshold: 0.01 });
+    }, { threshold: 0, rootMargin: "240px 0px" });
     io.observe(canvas);
     const onVis = () => (document.hidden ? stop() : start());
     document.addEventListener("visibilitychange", onVis);
@@ -659,9 +770,12 @@ export default function GrainFlowBackground({ poster, className = "", style = {}
       ro.disconnect();
       document.removeEventListener("visibilitychange", onVis);
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
       // Sin loseContext(): en StrictMode el efecto corre dos veces y el segundo getContext
       // devolvería el mismo contexto ya perdido (canvas en blanco).
       targets.forEach((t) => { gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fb); });
+      if (field) { gl.deleteTexture(field.tex); gl.deleteFramebuffer(field.fb); field = null; }
       if (logoTex) { gl.deleteTexture(logoTex); logoTex = null; }
       gl.deleteProgram(prog);
       gl.deleteProgram(trailProg);

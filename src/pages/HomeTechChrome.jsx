@@ -10,6 +10,7 @@ import {
   Linkedin,
 } from "lucide-react";
 import { procedimientoPath } from "../data/procedimientos";
+import { WHATSAPP_HREF, EMAIL_HREF } from "../lib/contacto";
 
 /* Nav y footer propios de la home "look tech" (sistema accessgrid.com):
    barra blanca de 64px con hilo inferior que aparece al bajar, links de 14px con una
@@ -17,7 +18,7 @@ import { procedimientoPath } from "../data/procedimientos";
    y footer de columnas con hilos finos y la firma grande recortada abajo. */
 
 const EASE = [0.23, 1, 0.32, 1];
-const WHATSAPP = "https://wa.me/59892566656";
+const WHATSAPP = WHATSAPP_HREF;
 
 const PROCS = [
   {
@@ -29,6 +30,11 @@ const PROCS = [
     to: procedimientoPath("01a"),
     name: "Aumento mamario",
     sub: "Implantes de gel cohesivo",
+  },
+  {
+    to: procedimientoPath("01f"),
+    name: "Mia Femtech®",
+    sub: "Armonización mamaria mínimamente invasiva",
   },
   {
     to: procedimientoPath("02"),
@@ -343,7 +349,7 @@ const FOOT_COLS = [
         label: "Punta del Este, Uruguay",
       },
       { href: "tel:+59892566656", label: "+598 92 566 656" },
-      { href: "mailto:info@guzmanripoll.com", label: "info@guzmanripoll.com" },
+      { href: EMAIL_HREF, label: "info@guzmanripoll.com" },
     ],
   },
 ];
@@ -416,10 +422,10 @@ export function TechFooter({ onShader = false } = {}) {
         <div className="tf__sig" ref={markRef} aria-hidden="true">
           <motion.img
             className="tf__iso"
-            src="/images/GR_9_Isologo.png"
+            src="/images/GR_9_Isologo_Gris.png"
             alt=""
-            initial={reduce ? false : { opacity: 0, filter: "blur(8px) grayscale(1)" }}
-            animate={markIn || reduce ? { opacity: 0.16, filter: "blur(0px) grayscale(1)" } : undefined}
+            initial={reduce ? false : { opacity: 0 }}
+            animate={markIn || reduce ? { opacity: onShader ? 0.45 : 0.16 } : undefined}
             transition={{ duration: 0.9, ease: EASE, delay: 0.2 }}
           />
           <span className="tf__word">

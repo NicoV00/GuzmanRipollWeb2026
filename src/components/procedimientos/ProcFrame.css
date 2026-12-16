@@ -4,12 +4,12 @@
 
 /* rótulo: número gris + categoría en mayúsculas, mismo tamaño y peso que las mayúsculas del hero
    (HERO_LABEL_SIZE en IntroHome: 16px, 20px desde 900px; 600) */
-.pe-frame.pf .pf-meta { display: flex; gap: 10px; font-size: 16px; font-weight: 600; line-height: 1.2; letter-spacing: .01em; text-transform: uppercase; }
-@media (min-width: 900px) { .pe-frame.pf .pf-meta { font-size: 20px; } }
+.pe-frame.pf .pf-meta { display: flex; gap: 8px; font-size: 13px; font-weight: 600; line-height: 1.2; letter-spacing: .04em; text-transform: uppercase; }
+@media (min-width: 900px) { .pe-frame.pf .pf-meta { font-size: 14px; } }
 .pe-frame.pf .pf-meta span:first-child { color: rgba(11, 11, 15, .4); font-variant-numeric: tabular-nums; }
 
 /* título liviano (400, como los títulos de sección) y bajada regular en gris */
-.pe-frame.pf h3 { margin: 18px 0 12px; font-size: clamp(32px, 2.9vw, 48px); font-weight: 400; line-height: 1.04; letter-spacing: -.04em; }
+.pe-frame.pf h3 { margin: 18px 0 12px; font-size: clamp(32px, 2.9vw, 48px); font-weight: 500; line-height: 1.1; letter-spacing: -.035em; }
 .pe-frame.pf p { margin: 0; max-width: 34ch; font-size: 16px; font-weight: 400; line-height: 1.55; color: #5d5e68; text-wrap: pretty; }
 
 /* datos: tres columnas con un filete arriba; etiqueta gris chica, valor oscuro */
@@ -22,7 +22,15 @@
 /* destacado (Cirugía mamaria en la página de Procedimientos): la lista va donde irían los datos */
 .pe-frame.pf .pe-frame__badge { margin-top: 20px; height: 24px; padding: 0 10px; background: rgba(11, 11, 15, .06); color: #0b0b0f; font-size: 11px; font-weight: 500; letter-spacing: .04em; }
 .pe-frame.pf .pe-frame__list { margin: 24px 0 0; }
-.pe-frame.pf .pe-frame__list a { font-weight: 500; font-size: 15px; }
+.pe-frame.pf .pe-frame__list a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; row-gap: 2px; padding: 12px 0; font-weight: 500; font-size: 15px; }
+.pe-frame.pf .pe-frame__list-t { display: flex; align-items: center; gap: 8px; }
+.pe-frame.pf .pe-frame__list-n { grid-column: 1; font-size: 13px; font-weight: 400; color: #6b6c75; }
+.pe-frame.pf .pe-frame__list a svg { grid-column: 2; grid-row: 1 / span 2; }
+/* Aumento mamario: mini destaque en el celeste de la marca (#0081C7): filete a la izquierda + sello */
+.pe-frame.pf .pe-frame__list li.is-featured a { position: relative; padding-left: 14px; }
+.pe-frame.pf .pe-frame__list li.is-featured a::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 2px; border-radius: 1px; background: #0081C7; }
+.pe-frame.pf .pe-frame__pick { font-style: normal; font-size: 10px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+  padding: 3px 7px; border-radius: 4px; background: rgba(0, 129, 199, .1); color: #0081C7; }
 .pe-frame.pf.pe-frame--featured h3 { font-size: clamp(36px, 3.4vw, 56px); }
 
 @media (max-width: 899px) {
@@ -31,10 +39,11 @@
 }
 
 /* ── Variante tarjeta (home, 2 por fila) ── */
+.pf-list { display: grid; gap: 20px; }
 .pf-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .pe-frame.pf--card { display: flex; flex-direction: column; align-items: stretch; padding: 12px; }
 .pe-frame.pf--card .pe-frame__image { aspect-ratio: 16 / 9; }
-.pe-frame.pf--card .pe-frame__text { padding: 24px 20px 20px; display: flex; flex-direction: column; flex: 1; }
+.pe-frame.pf--card .pe-frame__text { padding: 22px 20px 18px; display: flex; flex-direction: column; flex: 1; }
 /* rótulo más chico en la tarjeta para que el título mande */
 .pe-frame.pf--card .pf-meta { font-size: 13px; gap: 8px; letter-spacing: .04em; }
 .pe-frame.pf--card h3 { margin: 12px 0 8px; font-size: clamp(24px, 1.9vw, 32px); letter-spacing: -.035em; }
@@ -52,15 +61,29 @@
 /* contenedores del texto: transparentes salvo en la tarjeta ancha */
 .pf-main, .pf-side { display: contents; }
 
-/* tarjeta ancha: rótulo y título a todo el ancho; abajo, la bajada (máx. 2 líneas) a la izquierda
-   y a la derecha los datos en fila con el link, apoyados en la misma base que la bajada */
-@media (min-width: 1360px) {
-  .pe-frame.pf--card .pe-frame__text { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 32px; align-items: end; align-content: start; }
-  .pe-frame.pf--card .pf-meta, .pe-frame.pf--card h3 { grid-column: 1 / -1; }
-  .pe-frame.pf--card h3 { margin-bottom: 12px; }
-  .pe-frame.pf--card p { grid-column: 1; max-width: 36ch; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
-  .pe-frame.pf--card .pf-side { display: flex; flex-direction: column; grid-column: 2; }
-  .pe-frame.pf--card .pf-facts { margin: 0; padding: 0; border: 0; column-gap: 20px; }
-  .pe-frame.pf--card .pf-link { margin-top: 14px; padding-top: 0; }
+/* tarjeta: sin rótulo. Fila 1: título | datos (misma altura). Fila 2: bajada | "Ver procedimiento"
+   (misma altura). En tarjetas angostas todo va en una columna. */
+.pe-frame.pf--card .pe-frame__text { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 32px; row-gap: 6px; align-content: start; }
+.pe-frame.pf--card .pf-main, .pe-frame.pf--card .pf-side { display: contents; }
+.pe-frame.pf--card h3 { grid-column: 1; grid-row: 1; margin: 0; align-self: center; }
+.pe-frame.pf--card .pf-facts { grid-column: 2; grid-row: 1; align-self: center; margin: 0; padding: 0; border: 0; column-gap: 20px; }
+.pe-frame.pf--card p { grid-column: 1; grid-row: 2; max-width: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pe-frame.pf--card .pf-link { grid-column: 2; grid-row: 2; align-self: start; margin: 0; padding-top: 12px; font-size: 13px; }
+@media (max-width: 1199px) {
+  .pe-frame.pf--card .pe-frame__text { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
+  .pe-frame.pf--card h3, .pe-frame.pf--card .pf-facts, .pe-frame.pf--card p, .pe-frame.pf--card .pf-link { grid-column: 1; grid-row: auto; }
+  .pe-frame.pf--card h3 { margin-bottom: 8px; }
+  .pe-frame.pf--card p { white-space: normal; }
+  .pe-frame.pf--card .pf-facts { margin-top: 16px; order: 3; }
+  .pe-frame.pf--card .pf-link { margin-top: 16px; order: 4; padding-top: 0; }
 }
 @media (max-width: 899px) { .pf-grid { gap: 16px; } .pe-frame.pf--card .pe-frame__text { padding: 22px 12px 14px; } }
+
+/* sin rótulo arriba: el título arranca pegado al borde superior del texto */
+.pe-frame.pf:not(.pf--card) h3 { margin-top: 0; }
+/* destacada (cirugía mamaria): la foto ocupa todo el alto de la tarjeta, sin aire arriba ni abajo */
+@media (min-width: 900px) {
+  .pe-frame.pf.pe-frame--featured { align-items: stretch; }
+  .pe-frame.pf.pe-frame--featured .pe-frame__image { aspect-ratio: auto; align-self: stretch; height: auto; min-height: clamp(420px, 34vw, 640px); }
+  .pe-frame.pf.pe-frame--featured .pe-frame__text { align-self: center; }
+}

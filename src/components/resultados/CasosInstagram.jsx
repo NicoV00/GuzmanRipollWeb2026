@@ -1,3 +1,4 @@
+import useEditorialMotion from "../../hooks/useEditorialMotion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { casosInstagram } from "../../data/casosInstagram";
@@ -10,6 +11,9 @@ const INK = "#0b0b0c";
 const MUTED = "rgba(11,11,12,0.55)";
 const LINE = "rgba(11,11,12,0.12)";
 const FONT = "Poppins, sans-serif";
+// links cortos ("Ver caso", "Ver todos los resultados"): mayúscula como las etiquetas del sitio, en celeste
+const CELESTE = "#0077B8";
+const linkSx = { fontSize: 13, fontWeight: 600, letterSpacing: "0.02em", textTransform: "uppercase", whiteSpace: "nowrap", color: CELESTE };
 
 const fmtFecha = (iso) =>
   new Date(iso + "T12:00:00").toLocaleDateString("es-UY", { day: "numeric", month: "long", year: "numeric" });
@@ -35,7 +39,7 @@ function Par({ par, alto }) {
   return (
     <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", gap: 4, minWidth: 0 }}>
       {[["Antes", par.antes], ["Después", par.despues]].map(([label, src]) => (
-        <div key={label} style={{ position: "relative", height: alto, overflow: "hidden", background: "#e6e6e6" }}>
+        <div key={label} style={{ position: "relative", height: alto, overflow: "hidden", borderRadius: 6, background: "#e6e6e6" }}>
           <img src={src} alt={`${label} — ${par.vista}`} loading="lazy" decoding="async"
             style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center top", display: "block" }} />
           <span style={tag}>{label}</span>
@@ -59,7 +63,7 @@ export function Tarjeta({ caso, onOpen, mobile }) {
           <div style={{ fontSize: mobile ? 16 : 15, fontWeight: 600, color: INK, textTransform: "uppercase", letterSpacing: "0.01em", lineHeight: 1.3 }}>{caso.titulo}</div>
           <div style={{ fontSize: 13, color: MUTED, marginTop: 4 }}>{caso.datos.join(" · ")}</div>
         </div>
-        <span style={{ fontSize: 12, color: INK, whiteSpace: "nowrap", borderBottom: `1px solid ${hover ? INK : "transparent"}`, transition: "border-color .2s" }}>
+        <span style={{ ...linkSx, borderBottom: `1px solid ${hover ? CELESTE : "transparent"}`, transition: "border-color .2s" }}>
           Ver caso
         </span>
       </div>
@@ -152,20 +156,21 @@ export function Detalle({ caso, onClose, mobile }) {
 }
 
 export default function CasosInstagram() {
+  const motionRef = useEditorialMotion({ intro: ":scope > header", blocks: "[data-case-card]" });
   const mobile = useIsMobile();
   const [abierto, setAbierto] = useState(null);
   const caso = casosInstagram.find((c) => c.slug === abierto);
   const cerrar = useCallback(() => setAbierto(null), []);
 
   return (
-    <section style={{ padding: mobile ? "75px 20px 40px" : "100px 70px 60px", maxWidth: 1920, margin: "0 auto", fontFamily: FONT }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 20, marginBottom: mobile ? 32 : 56 }}>
+    <section ref={motionRef} style={{ padding: mobile ? "75px 20px 40px" : "100px var(--page-x) 60px", maxWidth: 1920, margin: "0 auto", fontFamily: FONT }}>
+      <header style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 20, marginBottom: mobile ? 32 : 56 }}>
         <h1 style={{ margin: 0, fontSize: mobile ? 24 : 20, fontWeight: 600, textTransform: "uppercase", color: INK }}>Casos recientes</h1>
         <span style={{ fontSize: mobile ? 14 : 20, fontWeight: 600, color: "#9CA3AF" }}>{String(casosInstagram.length).padStart(2, "0")}</span>
-      </div>
+      </header>
       <div style={{ display: "grid", gridTemplateColumns: mobile ? "minmax(0,1fr)" : "repeat(12, minmax(0,1fr))", columnGap: 20, rowGap: mobile ? 40 : 56 }}>
         {casosInstagram.map((c) => (
-          <div key={c.slug} style={{ gridColumn: mobile ? "auto" : "span 6", minWidth: 0 }}>
+          <div data-case-card="" key={c.slug} style={{ gridColumn: mobile ? "auto" : "span 6", minWidth: 0 }}>
             <Tarjeta caso={c} mobile={mobile} onOpen={() => setAbierto(c.slug)} />
           </div>
         ))}
@@ -184,10 +189,13 @@ export function CasosProcedimiento({ slugs = [], titulo = "Casos reales" }) {
   if (!lista.length) return null;
   const caso = lista.find((c) => c.slug === abierto);
   return (
-    <section style={{ padding: mobile ? "56px 20px" : "96px 70px", background: "#FAFFFF", fontFamily: FONT, textAlign: "left" }}>
+    <section style={{ padding: mobile ? "56px 20px" : "96px var(--page-x)", background: "#FAFFFF", fontFamily: FONT, textAlign: "left" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 20, marginBottom: mobile ? 28 : 44 }}>
         <h2 style={{ margin: 0, fontSize: mobile ? 18 : 20, fontWeight: 600, textTransform: "uppercase", color: INK }}>{titulo}</h2>
-        <a href="/resultados" style={{ fontSize: 14, color: INK, textDecoration: "none", borderBottom: `1px solid ${INK}` }}>Ver todos los resultados</a>
+        {/* teléfono: "Ver todo" corto y en una línea (el largo se partía en dos con la rayita rota) */}
+        <a href="/resultados" style={{ ...linkSx, flexShrink: 0, lineHeight: 1.3, textDecoration: "none" }}>
+          {mobile ? "Ver todo" : "Ver todos los resultados"}
+        </a>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: mobile ? "minmax(0,1fr)" : `repeat(${Math.min(lista.length, 3)}, minmax(0, 1fr))`, gap: mobile ? 36 : 20 }}>
         {lista.map((c) => <Tarjeta key={c.slug} caso={c} mobile={mobile} onOpen={() => setAbierto(c.slug)} />)}

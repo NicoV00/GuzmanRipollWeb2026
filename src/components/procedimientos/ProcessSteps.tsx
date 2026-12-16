@@ -84,7 +84,7 @@ export default function ProcessSteps({ procedureId }: { procedureId?: string }) 
       ref={containerRef}
       sx={{
         py: { xs: 8, md: 12 },
-        px: { xs: "20px", md: "70px" },
+        px: { xs: "20px", md: "var(--page-x)" },
         backgroundColor: "transparent",
       }}
     >
