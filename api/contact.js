@@ -1,5 +1,5 @@
 export const config = {
-  maxDuration: 10,
+  maxDuration: 15,
 };
 
 const json = (res, data, status = 200) => {
@@ -145,6 +145,47 @@ async function sendNotificationEmail(consulta) {
   }
 }
 
+// Canal de la planilla a partir del origen que manda el formulario ("ig / social", "google (organico)", "chatgpt.com"...).
+function describeChannel(trafficSource) {
+  const t = trafficSource.toLowerCase();
+  const isPaid = /\b(cpc|ppc|paid|ads?)\b/.test(t);
+  const social = [
+    [/instagram|^ig\b/, 'instagram'],
+    [/facebook|^fb\b/, 'facebook'],
+    [/whatsapp|^l\.wl\.co|^wa\.me/, 'whatsapp'],
+  ].find(([re]) => re.test(t));
+  if (social) return { channel: isPaid ? 'Paid Social' : 'Organic Social', source: social[1] };
+  if (/chatgpt|openai|perplexity|gemini|copilot|claude/.test(t)) return { channel: 'AI Assistant', source: t };
+  if (/google|bing|yahoo|duckduckgo|ecosia/.test(t)) return { channel: isPaid ? 'Paid Search' : 'Organic Search', source: t };
+  if (t === 'directo') return { channel: 'Direct', source: '' };
+  return { channel: 'Referral', source: t };
+}
+
+// Suma la consulta a la planilla de Google de la clinica. Requiere SHEETS_WEBHOOK_URL y SHEETS_SECRET.
+// Nunca lanza: si falla, la consulta ya quedo en Sanity.
+async function sendLeadToSheet(consulta) {
+  const url = process.env.SHEETS_WEBHOOK_URL;
+  const secreto = process.env.SHEETS_SECRET;
+  if (!url || !secreto) {
+    console.warn('[contact] Planilla sin configurar (SHEETS_WEBHOOK_URL / SHEETS_SECRET).');
+    return false;
+  }
+  try {
+    const sheetRes = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ secreto, ...consulta, ...describeChannel(consulta.trafficSource) }),
+      signal: AbortSignal.timeout(6000),
+    });
+    const data = await sheetRes.json().catch(() => ({}));
+    if (!data.ok) console.error(`[contact] La planilla no registro la consulta (${sheetRes.status}): ${data.error || ''}`);
+    return Boolean(data.ok);
+  } catch (error) {
+    console.error('[contact] No se pudo enviar la consulta a la planilla:', error);
+    return false;
+  }
+}
+
 const getSanityConfig = () => ({
   projectId: process.env.SANITY_CONTACT_PROJECT_ID || process.env.SANITY_PROJECT_ID || 'nzg7h3zh',
   dataset: process.env.SANITY_CONTACT_DATASET || 'consultas',
@@ -225,14 +266,16 @@ export default async function handler(req, res) {
     return json(res, { error: 'No se pudo guardar la consulta. Intenta mas tarde.' }, 502);
   }
 
-  await sendNotificationEmail({
+  const consulta = {
     firstName: String(firstName).trim(),
     email: String(email).trim(),
     phone: String(phone).trim(),
     message: String(message).trim(),
     trafficSource: trafficSource ? String(trafficSource).trim().slice(0, 120) : 'directo',
     createdAt,
-  });
+  };
+
+  await Promise.all([sendNotificationEmail(consulta), sendLeadToSheet(consulta)]);
 
   return json(res, { ok: true });
 }
